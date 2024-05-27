@@ -1,0 +1,150 @@
+name: Release GitOps
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: unique identifier for this release. eg - production, test-au, pr-9000
+        required: true
+        type: string
+      aws_region:
+        description: The AWS region eg - ap-southeast-2
+        required: false
+        default: ap-southeast-2
+        type: string
+      version:
+        description: Custom version name to be used (set for preview deployments)
+        required: false
+        type: string
+      repo_filter:
+        required: false
+        type: string
+        description: Turborepo filter value. ref https://turbo.build/repo/docs/core-concepts/monorepos/filtering#filter-by-changed-workspaces
+        # select all apps and packages changed since main branch's last commit
+        default: '[origin/main~1]'
+      tag_latest:
+        required: false
+        default: false
+        type: boolean
+        description: If yes, adds a latest tag to all docker images built. Use for main branch builds
+
+    secrets:
+      aws_access_key:
+        required: true
+        description: AWS_ACCESS_KEY_ID
+      aws_access_secret:
+        required: true
+        description: AWS_SECRET_ACCESS_KEY
+      npm_token:
+        required: true
+        description: token used to publish packages
+      gitops_token:
+        required: true
+        description: token used to update gitops. This must be a PAT
+
+jobs:
+  # TODO: use the matrix strat to build and publish in parallel
+  build_images:
+    name: Build apps and docker images
+    runs-on: ubuntu-latest-4-cores
+    outputs:
+      images: ${{ steps['list_images'].outputs.semver_imgs }}
+      registry: ${{ steps.login-ecr.outputs.registry }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Setup environment
+        uses: ./.github/actions/prepare-ci
+        with:
+          npm_token: ${{ secrets.npm_token }}
+          repo_filter: ${{ inputs.repo_filter }}
+
+      - name: Download package.json version updates if available
+        uses: actions/download-artifact@v3
+        with:
+          name: ${{ inputs.version }}
+
+      - name: Build docker images of changed apps & services
+        run: nix-shell --command 'npx -y turbo run docker-build --filter="${{ inputs.repo_filter }}"'
+        env:
+          GITHUB_TOKEN: ${{ secrets.npm_token }}
+          IS_LATEST_TAG: ${{ inputs.tag_latest }}
+      - name: List generated docker images
+        id: list_images
+        # List and filter semantic versioned docker images conforming to oolio tag pattern
+        # eg: oolio-payfac/merchant-service:0.1.2
+        run: |
+          images=$(docker image ls --format "{{.Repository}}:{{.Tag}}" "oolio-*/*")
+          semver_imgs=$(docker image ls --format "{{.Repository}}:{{.Tag}}" "oolio-*/*:*.*.*")
+          echo "::set-output name=images::$(echo $images)"
+          echo "::set-output name=semver_imgs::$(echo $semver_imgs)"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.aws_access_key }}
+          aws-secret-access-key: ${{ secrets.aws_access_secret }}
+          aws-region: ${{ inputs.aws_region }}
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Tag and push images to ECR in parallel
+        run: echo "$IMAGE_TAGS" | xargs -n1 | parallel ./common/scripts/docker-push-ecr.sh $ECR_REGISTRY {}
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAGS: "${{ steps['list_images'].outputs.images }}"
+          AWS_REGION: ${{ inputs.aws_region }}
+
+  update_gitops:
+    name: Updates gitops with latest image tags
+    runs-on: ubuntu-latest
+    needs:
+      - build_images
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          repository: oolio-group/oolio-dev-gitops
+          token: ${{ secrets.npm_token }}
+          persist-credentials: false
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.aws_access_key }}
+          aws-secret-access-key: ${{ secrets.aws_access_secret }}
+          aws-region: ${{ inputs.aws_region }}
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: For each image do kustomize edit image tag
+        run: ./common/scripts/update-gitops.sh ${{ inputs.environment }} $ECR_REGISTRY "${{ needs.build_images.outputs['images'] }}"
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+
+      - name: Commit changes
+        continue-on-error: true
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add resources
+          git commit -am "chore(release): bump app image tags (${{ needs.build_images.outputs['images'] }})"
+      - name: Push changes
+        uses: oolio-group/github-push-action@master
+        with:
+          branch: main
+          repository: oolio-group/oolio-dev-gitops
+          github_token: ${{ secrets.gitops_token }}
+  update_deployment_status:
+    runs-on: ubuntu-latest
+    needs: [update_gitops]
+    environment:
+      name: ${{ inputs.environment }}
+      url: https://oolio.dev
+    steps:
+      - run: echo Done. TODO - exit 1 if failure.

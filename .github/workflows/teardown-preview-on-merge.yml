@@ -1,0 +1,43 @@
+name: Teardown PR previews
+
+on:
+  pull_request:
+    types: [closed, converted_to_draft]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  update_gitops:
+    name: Remove pr environment from gitops repo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          repository: oolio-group/oolio-dev-gitops
+          token: ${{ secrets.NPM_TOKEN }}
+          persist-credentials: false
+
+      - name: Destroy environment
+        shell: bash
+        # Delete all environments with pr-xxx in the name eg: payfac-pr-1044 tags-pr-1055
+        run: rm -rf ./resources/envs/*-pr-${{ github.event.number }}
+
+      - name: Commit changes
+        continue-on-error: true
+        shell: bash
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add resources
+          git commit -m "chore(release): remove env pr-${{ inputs.environment }}"
+
+      - name: Push changes
+        uses: oolio-group/github-push-action@master
+        with:
+          branch: main
+          repository: oolio-group/oolio-dev-gitops
+          github_token: ${{ secrets.NPM_TOKEN }}

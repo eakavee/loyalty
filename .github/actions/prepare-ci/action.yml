@@ -1,0 +1,40 @@
+name: prepare-ci-install-build-cache
+description: Do yarn install and run build on affected packages. cache both node_modules and turbo output
+
+inputs:
+  npm_token:
+    description: required for downloading private packages
+    default: ${{ github.token }}
+    required: false
+  repo_filter:
+    description: Turborepo filter value. ref https://turbo.build/repo/docs/core-concepts/monorepos/filtering#filter-by-changed-workspaces
+    # select all apps and packages changed since main branch
+    default: '[origin/main]'
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - uses: oolio-group/install-nix-action@master
+      with:
+        github_access_token: ${{ inputs.npm_token }}
+        nix_path: nixpkgs=channel:nixos-unstable
+    - name: Get node modules cached data
+      id: node_modules_cache
+      uses: actions/cache@v3
+      with:
+        path: '**/node_modules'
+        key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+    - name: Install dependencies
+      shell: bash
+      if: steps.node_modules_cache.outputs.cache-hit != 'true'
+      run: nix-shell --command 'yarn install --immutable' --keep GITHUB_TOKEN
+      env:
+        GITHUB_TOKEN: ${{ inputs.npm_token }}
+
+    - name: Configure dotenv
+      shell: bash
+      run: nix-shell --command 'yarn configure'
+    - name: Build affected shared packages
+      shell: bash
+      run: nix-shell --command 'yarn turbo run build --filter="@oolio-group/*...${{ inputs.repo_filter }}"'

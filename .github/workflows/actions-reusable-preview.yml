@@ -1,0 +1,99 @@
+name: Deploy preview for project
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        type: string
+        required: true
+        description: which stack to deploy (payfac|tags|pos)
+      name:
+        type: string
+        required: true
+        description: 'deployment name eg: pr-1105'
+
+  workflow_dispatch:
+    inputs:
+      project:
+        type: choice
+        required: true
+        description: which stack to deploy (payfac|tags|pos)
+        default: payfac
+        options:
+          - payfac
+      name:
+        type: string
+        required: true
+        description: 'deployment name eg: pr-1105'
+
+concurrency:
+  group: deploy-preview-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  release_packages:
+    name: Release pre-release packages for the branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Install dependencies
+        uses: ./.github/actions/prepare-ci
+        with:
+          npm_token: ${{ secrets.NPM_TOKEN }}
+
+      - name: Creating .npmrc
+        run: |
+          cat << EOF > "$HOME/.npmrc"
+            @oolio-group:registry=https://npm.pkg.github.com
+            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+          EOF
+
+      - name: Check for changesets
+        run: nix-shell --command 'yarn changeset status --since=origin/main'
+
+      - name: Version changed packages (based on changesets)
+        run: nix-shell --command 'yarn changeset version --snapshot ${{ inputs.name }} --no-git-tag'
+        env:
+          GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Published versioned packages (pre release snapshot)
+        run: nix-shell --command 'yarn changeset publish --tag ${{ inputs.name }} --no-git-tag'
+        env:
+          GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Upload package.json artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: ${{ inputs.project }}-${{ inputs.name }}
+          retention-days: 1
+          path: |
+            **/package.json
+            !node_modules
+            !**/node_modules/**/package.json
+
+  release_apps:
+    uses: ./.github/workflows/actions-reusable-release.yml
+    needs: [release_packages]
+    with:
+      environment: ${{ inputs.project }}-${{ inputs.name }}
+      aws_region: ap-southeast-2
+      version: ${{ inputs.project }}-${{ inputs.name }}
+      # All packages under selected stack changed since main branch
+      # Example all payfac apps since main branch
+      repo_filter: '@oolio/${{ inputs.project }}-*...[origin/main]'
+    secrets:
+      npm_token: ${{ secrets.NPM_TOKEN }}
+      gitops_token: ${{ secrets.NPM_TOKEN }}
+      aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      aws_access_secret: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+  update_deployment_status:
+    runs-on: ubuntu-latest
+    needs: [release_apps]
+    environment:
+      name: ${{ inputs.project }}-${{ inputs.name }}
+      url: https://${{ inputs.project }}-${{ inputs.name }}.oolio.dev
+    steps:
+      - run: echo Done. TODO - exit 1 if failure.

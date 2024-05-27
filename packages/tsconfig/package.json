@@ -1,12 +1,11 @@
 {
-  "name": "@hitz-group/monorepo-tsconfig",
+  "name": "@oolio-group/oolio-tsconfig",
   "version": "0.0.0",
-  "private": false,
   "main": "index.js",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "repository": "git://github.com/hitz-group/monorepo.git",
+  "repository": "git://github.com/oolio-group/oolio.git",
   "scripts": {
     "build": "echo success"
   },
@@ -17,6 +16,6 @@
     "react-library.json"
   ],
   "dependencies": {
-    "typescript": "4.5.5"
+    "typescript": "^4.5.5"
   }
 }

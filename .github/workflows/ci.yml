@@ -1,0 +1,57 @@
+name: CI Checks
+
+on:
+  merge_group:
+  pull_request:
+    types: [opened, auto_merge_enabled, unlocked, synchronize]
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Install dependencies
+        uses: ./.github/actions/prepare-ci
+        with:
+          npm_token: ${{ secrets.NPM_TOKEN }}
+          repo_filter: '[origin/main]'
+
+  unit_tests:
+    runs-on: ubuntu-latest-4-cores
+    name: Build and test packages
+    needs: [setup]
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Install dependencies
+        uses: ./.github/actions/prepare-ci
+        with:
+          npm_token: ${{ secrets.NPM_TOKEN }}
+          repo_filter: '[origin/main]'
+
+      - name: Run tests
+        run: nix-shell --command 'yarn turbo run test --filter=[origin/main]'
+
+      - uses: actions/upload-artifact@v2
+        if: always()
+        with:
+          name: coverage
+          path: '**/coverage/'
+          retention-days: 30
+
+  ci_checks:
+    name: CI Checks summary
+    runs-on: ubuntu-latest
+    needs: [setup, unit_tests]
+    steps:
+      - run: echo Done
