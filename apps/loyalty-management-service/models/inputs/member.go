@@ -9,7 +9,7 @@ type CreateCustomerInput struct {
 	Email            string          `json:"email" validate:"required_without_all=Phone FirstName LastName,omitempty,email"`
 	Phone            string          `json:"phone" validate:"required_without_all=Email FirstName LastName,omitempty"`
 	Code             string          `json:"code"`
-	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=POS MPOS KIOSK CDS 'Online Store'"`
+	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=POS MPOS Kiosk CDS 'Online Store' 'Loyalty App'"`
 	ExternalId       string          `json:"externalId"`
 	PreferredAddress *models.Address `json:"preferredAddress,omitempty"`
 	Enrolled         *bool           `json:"enrolled"`
@@ -25,7 +25,7 @@ type UpdateCustomerInput struct {
 	ExternalId       string          `json:"externalId,omitempty"`
 	PreferredAddress *models.Address `json:"preferredAddress,omitempty"`
 	Enrolled         *bool           `json:"enrolled"`
-	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=POS MPOS KIOSK CDS 'Online Store'"`
+	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=POS MPOS Kiosk CDS 'Online Store' 'Loyalty App'"`
 }
 
 type EnrollCustomerInput struct {
