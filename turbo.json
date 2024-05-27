@@ -16,17 +16,33 @@
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
     },
+    "docker-build": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": false
+    },
     "test": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
+    },
+    "e2e": {
+      "dependsOn": ["^build"],
+      "outputs": ["playwright-report/**"]
+    },
+    "deploy": {
+      "dependsOn": ["^build"]
     },
     "lint": {
       "outputs": []
     },
     "dev": {
-      "cache": false
+      "cache": false,
+      "dependsOn": ["^build"]
     },
     "clean": {
+      "cache": false
+    },
+    "format": {
       "cache": false
     }
   }
