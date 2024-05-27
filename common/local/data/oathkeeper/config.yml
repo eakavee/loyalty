@@ -1,0 +1,67 @@
+serve:
+  api:
+    port: 4456 # run the api at port 4456
+
+access_rules:
+  repositories:
+    - file:///etc/config/oathkeeper/rules.json
+
+errors:
+  fallback:
+    - json
+  handlers:
+    json:
+      enabled: true
+      config:
+        verbose: true
+    redirect:
+      enabled: false
+
+mutators:
+  header:
+    enabled: true
+    config:
+      headers:
+        X-User: '{{ print .Subject }}'
+        X-Auth-Request-User: '{{ print .Subject }}'
+        X-Auth-Request-Access-Token: '{{ .MatchContext.Header.Get "Authorization" }}'
+        # not working
+        X-Auth-Request-Email: '{{ print .Extra.email }}'
+  noop:
+    enabled: true
+  id_token:
+    enabled: false
+
+authorizers:
+  allow:
+    enabled: true
+  deny:
+    enabled: true
+
+authenticators:
+  noop:
+    enabled: true
+  anonymous:
+    enabled: true
+    config:
+      subject: guest
+  oauth2_introspection:
+    enabled: false
+  jwt:
+    # Set enabled to true if the authenticator should be enabled and false to disable the authenticator. Defaults to false.
+    enabled: true
+
+    config:
+      jwks_urls:
+        - https://till.au.auth0.com/.well-known/jwks.json
+        # - https://till-x.au.auth0.com/.well-known/jwks.json
+      scope_strategy: none
+      target_audience:
+        - https://staging.tillpos.xyz/api/gateway
+        # - https://app.tillpos.xyz/api/gateway
+      trusted_issuers:
+        # - https://till-x.au.auth0.com/
+        - https://till.au.auth0.com/
+        - https://auth.oolio.dev/
+      allowed_algorithms:
+        - RS256

@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: oolio-loyalty-test-au
+
+resources:
+  - ingress-apis.yml
+  - management-service.yml
+  - management-app.yml
+  - event-handler-service.yml
+  - management-env.yml
+  - management-secrets.yml
+  - ingress-apps.yml

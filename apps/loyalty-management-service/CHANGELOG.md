@@ -1,0 +1,125 @@
+# @oolio/loyalty-management-service
+
+## 0.1.12
+
+### Patch Changes
+
+- [#2780](https://github.com/oolio-group/oolio/pull/2780) [`749c192c`](https://github.com/oolio-group/oolio/commit/749c192c70e641a0eb2d777188cba9d470763a2c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: return members' balance with members listing API
+
+## 0.1.11
+
+### Patch Changes
+
+- [#2776](https://github.com/oolio-group/oolio/pull/2776) [`124116cd`](https://github.com/oolio-group/oolio/commit/124116cd64112fdfaafc7b42399754e10b3edae3) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: make redemption sk unique
+
+## 0.1.10
+
+### Patch Changes
+
+- [#2772](https://github.com/oolio-group/oolio/pull/2772) [`cd7bf60d`](https://github.com/oolio-group/oolio/commit/cd7bf60db04b86fbbad16fb28a43e4ed920b3c23) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-member-service): update customer validation
+
+## 0.1.9
+
+### Patch Changes
+
+- [#2768](https://github.com/oolio-group/oolio/pull/2768) [`289d43da`](https://github.com/oolio-group/oolio/commit/289d43dacd1d758d2836825d07529290589636f0) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): update model for product and category reward rule
+
+- [#2767](https://github.com/oolio-group/oolio/pull/2767) [`1d17a258`](https://github.com/oolio-group/oolio/commit/1d17a258e2bfef45c09735a98579cadf8e7aae70) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: revise member APIs to make it compatible for POS customer
+
+## 0.1.8
+
+### Patch Changes
+
+- [#2759](https://github.com/oolio-group/oolio/pull/2759) [`58d4ae50`](https://github.com/oolio-group/oolio/commit/58d4ae50e530e28001a54b9b5686cd82cc896c15) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: correct Amount spent rule calculation
+
+## 0.1.7
+
+### Patch Changes
+
+- [#2757](https://github.com/oolio-group/oolio/pull/2757) [`20b5af84`](https://github.com/oolio-group/oolio/commit/20b5af8408b809f75e5128867cd9359b3d15d605) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: consider amountSpent and pointsEarned in points calculation
+
+## 0.1.6
+
+### Patch Changes
+
+- [#2753](https://github.com/oolio-group/oolio/pull/2753) [`9625c719`](https://github.com/oolio-group/oolio/commit/9625c719dd75d769e5464930cb13e8e5f0149aca) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): add category validation and fix earnBy not validating
+
+## 0.1.5
+
+### Patch Changes
+
+- [#2748](https://github.com/oolio-group/oolio/pull/2748) [`da29dafd`](https://github.com/oolio-group/oolio/commit/da29dafd0bc1cb3e062060efe53bdb2317aa07b5) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): add validation response for earning and reward rule api
+
+## 0.1.4
+
+### Patch Changes
+
+- [#2732](https://github.com/oolio-group/oolio/pull/2732) [`098ae416`](https://github.com/oolio-group/oolio/commit/098ae416fc2d32b40dea003cb252b8d29d3fe80a) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): add earning rules and reward rules validations
+
+## 0.1.3
+
+### Patch Changes
+
+- [#2725](https://github.com/oolio-group/oolio/pull/2725) [`6c4b0b79`](https://github.com/oolio-group/oolio/commit/6c4b0b791cd8e2ce064572f112467f3bb74c457a) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): add endpoint to update member balance
+
+## 0.1.2
+
+### Patch Changes
+
+- [#2714](https://github.com/oolio-group/oolio/pull/2714) [`8c21d884`](https://github.com/oolio-group/oolio/commit/8c21d884d05d24422574fd25636ce5af911e515e) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): added functionality to create and fetch member activities
+
+## 0.1.1
+
+### Patch Changes
+
+- [#2711](https://github.com/oolio-group/oolio/pull/2711) [`33568491`](https://github.com/oolio-group/oolio/commit/33568491422db3008e02dd190981ac1ec9e23e2a) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: redemptions calculation and history
+
+- [#2710](https://github.com/oolio-group/oolio/pull/2710) [`6e47aa58`](https://github.com/oolio-group/oolio/commit/6e47aa58fe683d39da1f8d383841ec8116d4c018) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): add new endpoint to get estimated redemption points
+
+## 0.1.0
+
+### Minor Changes
+
+- [#2705](https://github.com/oolio-group/oolio/pull/2705) [`291b4027`](https://github.com/oolio-group/oolio/commit/291b40278b6635151288a0dd6da6be93d104c1bb) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add logic to get applicable rewards
+
+## 0.0.7
+
+### Patch Changes
+
+- [#2701](https://github.com/oolio-group/oolio/pull/2701) [`1f76990a`](https://github.com/oolio-group/oolio/commit/1f76990ae6ac2f2d4c929d1c43bd9b7248b9043e) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: points estimation and allocation
+
+## 0.0.6
+
+### Patch Changes
+
+- [#2694](https://github.com/oolio-group/oolio/pull/2694) [`84984c67`](https://github.com/oolio-group/oolio/commit/84984c675364f1ddcd22136a8d01125c8a7b1da4) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: mandating both email and phone number for member creation
+
+## 0.0.5
+
+### Patch Changes
+
+- [#2688](https://github.com/oolio-group/oolio/pull/2688) [`a82a892b`](https://github.com/oolio-group/oolio/commit/a82a892b7c7eb7f1e0c4955a64e8ad338ef7a128) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: members search and duplicate check functionalities
+
+## 0.0.4
+
+### Patch Changes
+
+- [#2658](https://github.com/oolio-group/oolio/pull/2658) [`707f1c96`](https://github.com/oolio-group/oolio/commit/707f1c96ee86acdcf38aff5bf898c506be9595eb) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty): api spec for program and earning rules
+
+## 0.0.3
+
+### Patch Changes
+
+- [#2683](https://github.com/oolio-group/oolio/pull/2683) [`5dbd3482`](https://github.com/oolio-group/oolio/commit/5dbd3482eecabbb38d5358e53b661389b0e2d644) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty): implement API for program, earning, and reward rules
+
+## 0.0.2
+
+### Patch Changes
+
+- [#2641](https://github.com/oolio-group/oolio/pull/2641) [`24f69f69`](https://github.com/oolio-group/oolio/commit/24f69f698cd18cc287057d53909d93787fa79eab) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: implement members API
+
+## 0.0.1
+
+### Patch Changes
+
+- [#2627](https://github.com/oolio-group/oolio/pull/2627) [`9893c474`](https://github.com/oolio-group/oolio/commit/9893c474c4b00a6ba3b1284d7b945283d97330cf) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore(loyalty): init loyalty service with API specs

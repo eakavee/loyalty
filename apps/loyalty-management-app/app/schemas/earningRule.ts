@@ -1,0 +1,56 @@
+import * as yup from 'yup';
+import { EarnBy } from '~/models/earning-rules';
+
+const schema = yup.object({
+  name: yup.string().required('Name is required'),
+  locations: yup.array().required('Location is required').min(1),
+  earnBy: yup.string().required('Earn By is required'),
+  pointsEarned: yup
+    .number()
+    .integer()
+    .min(1, '')
+    .when('earnBy', {
+      is: EarnBy.AMOUNT_SPENT,
+      then(schema) {
+        return schema.required('Points earned is required');
+      },
+    })
+    .positive('Points earned cannot be negative')
+    .typeError(''),
+  payload: yup.object().when('earnBy', {
+    is: EarnBy.AMOUNT_SPENT,
+    then: schema =>
+      schema.shape({
+        amountSpent: yup
+          .number()
+          .typeError('Must be a valid number')
+          .integer()
+          .min(1, 'Must be greater than zero')
+          .required('Amount spent is required')
+          .typeError(''),
+        includeTaxInAmountSpent: yup.bool().default(false),
+      }),
+    otherwise: schema =>
+      schema
+        .shape({
+          applicableItems: yup.array().of(
+            yup
+              .object()
+              .required()
+              .default(undefined)
+              .shape({
+                refId: yup.string().uuid().required('Must enter item id'),
+                type: yup.string().required('Must enter item type'),
+                pointsEarned: yup
+                  .number()
+                  .integer()
+                  .positive('Points earned cannot be negative')
+                  .min(1, ''),
+              }),
+          ),
+        })
+        .default(undefined),
+  }),
+});
+
+export default schema;

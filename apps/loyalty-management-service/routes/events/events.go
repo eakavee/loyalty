@@ -1,0 +1,127 @@
+package events
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+	"oolio/loyalty-management-service/constants"
+	"oolio/loyalty-management-service/core"
+	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/repositories"
+	"sync"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/render"
+)
+
+func Routes(r chi.Router) {
+	r.Post("/{memberId}/order-paid", handlePaidEvent)
+}
+
+func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	memberId := chi.URLParam(r, "memberId")
+
+	memberRepo := repositories.GetMemberRepository()
+
+	member, err := memberRepo.GetMemberBySingleId(ctx, memberId)
+	if err != nil {
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member's info",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid Member ID",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+	if !member.Enrolled || member.Status == constants.INACTIVE {
+		// member is not active, or not enrolled, gracefully stop the point allocation
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, member.GetOrgId())
+	if err != nil {
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting program's info",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		// program is not enabled, gracefully stop the point allocation
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	var order models.Order
+	json.NewDecoder(r.Body).Decode(&order)
+	// handling point operations parallelly (allocation/deduction)
+	var wg sync.WaitGroup
+	// Note: the channels have to be buffered according to the no. of operations (2). Otherwise, unbuffered channels would block the routine
+	pointChannel := make(chan int32, 2)
+	errorChannel := make(chan error, 2)
+
+	handlePointOperation(func() (int32, error) {
+		return core.ClaimEarnedPoints(ctx, member.GetOrgId(), order, memberId)
+	}, pointChannel, errorChannel, &wg)
+	handlePointOperation(func() (int32, error) {
+		return core.RedeemRewards(ctx, member.GetOrgId(), memberId, order)
+	}, pointChannel, errorChannel, &wg)
+
+	wg.Wait()
+	close(pointChannel)
+	close(errorChannel)
+
+	if len(errorChannel) > 0 {
+		for err := range errorChannel {
+			log.Println("Error processing points:", err)
+		}
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error processing points",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	var totalPoints int32 = 0
+	for points := range pointChannel {
+		totalPoints += points
+	}
+	if totalPoints != 0 {
+		_, err := memberRepo.IncreaseMemberBalance(ctx, memberId, totalPoints)
+		if err != nil {
+			log.Println("Error updating balance:", err)
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "Error updating balance",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+			return
+		}
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func handlePointOperation(fn func() (int32, error), pointChannel chan int32, errorChannel chan error, wg *sync.WaitGroup) {
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		points, err := fn()
+		if err != nil {
+			errorChannel <- err
+		} else {
+			pointChannel <- points
+		}
+	}()
+}

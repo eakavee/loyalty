@@ -1,0 +1,164 @@
+import {
+  InputText,
+  InputToggle,
+  Select,
+  SelectMultiple,
+} from '@oolio-group/design-ui-react';
+import { Controller, useFormContext } from 'react-hook-form';
+import { CURRENCY } from '~/constants/common';
+import { EarnBy, EarningRule } from '~/models/earning-rules';
+import { Program } from '~/models/program';
+
+const EARN_BY_OPTIONS = [
+  {
+    label: 'Amount Spent',
+    value: EarnBy.AMOUNT_SPENT,
+  },
+  {
+    label: 'Product Purchase',
+    value: EarnBy.PRODUCT_PURCHASE,
+  },
+  {
+    label: 'Category Purchase',
+    value: EarnBy.CATEGORY_PURCHASE,
+  },
+];
+interface Props {
+  onCreateAndUpdate: (data: EarningRule) => void;
+  allLocations: { value: string; label: string }[];
+  program: Program;
+  reference: React.RefObject<HTMLFormElement>;
+  ruleType?: EarnBy;
+}
+
+export default function CreateAndUpdateEarningRule(props: Props) {
+  const { allLocations, program, onCreateAndUpdate, reference, ruleType } =
+    props;
+  const { control, handleSubmit } = useFormContext<EarningRule>();
+
+  return (
+    <>
+      <form
+        data-test-id="form-create-or-update-earning-rule"
+        ref={reference}
+        onSubmit={handleSubmit(onCreateAndUpdate)}
+      >
+        <div className="formRow">
+          <Controller
+            name="name"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputText
+                {...field}
+                title="Name"
+                errorMessage={fieldState.error?.message}
+                containerStyles="inputHalf"
+                placeholder="Enter name..."
+                data-test-id="input-rule-name"
+              />
+            )}
+          />
+          <Controller
+            name="locations"
+            control={control}
+            render={({ field, fieldState }) => (
+              <SelectMultiple
+                {...field}
+                id="location"
+                title="Location"
+                containerStyles="inputHalf"
+                errorMessage={fieldState.error?.message}
+                options={allLocations}
+                selectedOptions={field?.value || []}
+                data-test-id="select-rule-location"
+                placeholder="Select locations..."
+              />
+            )}
+          />
+        </div>
+        <div className="formRow">
+          <Controller
+            name="earnBy"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Select
+                {...field}
+                id="Earn On"
+                title="Earn On"
+                containerStyles="inputHalf"
+                errorMessage={fieldState.error?.message}
+                options={EARN_BY_OPTIONS}
+                data-test-id="select-rule-type"
+              />
+            )}
+          />
+          <Controller
+            name={'pointsEarned'}
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputText
+                {...field}
+                value={(field.value || 0).toString()}
+                numericOnly
+                title={
+                  ruleType === EarnBy.AMOUNT_SPENT
+                    ? `${program.pluralTerm}/Purchase`
+                    : `Default ${program.pluralTerm}/Purchase`
+                }
+                errorMessage={fieldState.error?.message}
+                containerStyles="inputHalf"
+                placeholder="Enter points..."
+                onChange={e => {
+                  field.onChange(parseInt(e.target.value));
+                }}
+                data-test-id="input-points-earned"
+              />
+            )}
+          />
+        </div>
+        {ruleType === EarnBy.AMOUNT_SPENT && (
+          <>
+            <div className="formRow">
+              <Controller
+                name="payload.amountSpent"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <InputText
+                    {...field}
+                    value={(field.value || 0).toString()}
+                    numericOnly
+                    title="Amount Spent"
+                    label={CURRENCY.Dollar}
+                    errorMessage={fieldState.error?.message}
+                    containerStyles="inputHalf"
+                    placeholder="Enter amount..."
+                    onChange={e => {
+                      field.onChange(parseInt(e.target.value));
+                    }}
+                    data-test-id="input-amount-spent"
+                  />
+                )}
+              />
+            </div>
+            <div className="formRow">
+              <Controller
+                name="payload.includeTaxInAmountSpent"
+                control={control}
+                render={({ field }) => (
+                  <InputToggle
+                    id="includeTaxInAmountSpent"
+                    state={field.value === true ? 'on' : 'off'}
+                    onToggle={() => field.onChange(!field.value)}
+                    title="Include Tax in Amount Spent"
+                    containerStyles="inputFluid"
+                    data-test-id="toggle-include-tax"
+                  />
+                )}
+              />
+            </div>
+          </>
+        )}
+      </form>
+    </>
+  );
+}

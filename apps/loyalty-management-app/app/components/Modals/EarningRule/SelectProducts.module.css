@@ -1,0 +1,32 @@
+.search {
+  margin-bottom: 20px;
+}
+
+.inputPoints {
+  width: 80px;
+}
+
+.empty {
+  height: 150px;
+  margin-top: 8px;
+  display: grid;
+  place-content: center;
+  border-radius: var(--radius);
+  background-color: var(--elevation1);
+}
+
+.empty p {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text-light);
+}
+
+.entityName {
+  display: flex;
+  align-items: center;
+}
+
+.entityName p {
+  margin-left: 10px;
+}

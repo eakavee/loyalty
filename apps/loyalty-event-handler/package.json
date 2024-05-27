@@ -1,0 +1,17 @@
+{
+  "name": "@oolio/loyalty-event-handler",
+  "version": "0.0.2",
+  "private": true,
+  "scripts": {
+    "dev": "nodemon --exec go run main.go --signal SIGTERM --ext js,json,go,mod",
+    "build": "make build",
+    "clean": "make clean",
+    "format": "make format",
+    "test": "make test",
+    "start": "./dist/bin",
+    "docker-build": "../../common/scripts/docker-build.sh go loyalty event-handler"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.15"
+  }
+}

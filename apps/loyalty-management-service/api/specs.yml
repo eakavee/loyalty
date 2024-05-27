@@ -1,0 +1,1234 @@
+openapi: '3.0.2'
+info:
+  title: Loyalty management API
+  version: '1.0'
+# servers: # TBD
+# - url: https://api.server.test/v1
+paths:
+  /organization/{orgId}/members/{id}:
+    get:
+      tags:
+        - Members
+      summary: get loyalty member details
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+    patch:
+      tags:
+        - Members
+      summary: update member information
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: new information to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateMember'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+  /organization/{orgId}/members/{id}/balance:
+    get:
+      tags:
+        - Members
+      summary: get member balance - including outstanding and lifetime totals
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
+    patch:
+      tags:
+        - Members
+      summary: adjust member's balance
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: The new balance to adjust to
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BalanceUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
+  /organization/{orgId}/members/{id}/rewards:
+    get:
+      tags:
+        - Members
+      summary: get member available rewards
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RewardList'
+  /organization/{orgId}/members/search:
+    get:
+      tags:
+        - Members
+      summary: search for members
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: query
+          in: query
+          description: query to search for
+          required: true
+          schema:
+            type: string
+        - name: group
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/CustomerGroup'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CursorPage'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Member'
+  /organization/{orgId}/members/:
+    get:
+      tags:
+        - Members
+      summary: get member list
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: group
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/CustomerGroup'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CursorPage'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Member'
+    post:
+      tags:
+        - Members
+      summary: create a new member
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: The new member to create
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateMember'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+  /organization/{orgId}/members/{memberId}/enroll:
+    post:
+      tags:
+        - Members
+      summary: enroll a new member
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: memberId
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+  /organization/{orgId}/members/{id}/deactivate:
+    post:
+      tags:
+        - Members
+      summary: deactivate a member
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+  /organization/{orgId}/members/{id}/estimate-redemption:
+    post:
+      tags:
+        - Members
+      summary: estimate points prior to transaction
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: the redeemed rewards to estimate for
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderEvent'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstimatedResult'
+  /organization/{orgId}/members/{id}/estimate-points:
+    post:
+      tags:
+        - Members
+      summary: estimate points prior to transaction
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: the order object to estimate for
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderEvent'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstimatedResult'
+  /organization/{orgId}/members/{id}/redemptions:
+    get:
+      tags:
+        - Members
+      summary: Get member redemptions
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CursorPage'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        $ref: '#/components/schemas/Redemption'
+  /organization/{orgId}/members/{id}/redemptions/search:
+    get:
+      tags:
+        - Members
+      summary: Search for member redemptions
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+        - name: orderId
+          in: query
+          description: the associated order ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Redemption'
+  /organization/{orgId}/members/{id}/activities:
+    get:
+      tags:
+        - Members
+      summary: Get member activities
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          description: Member ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                # TODO: this might need revision for cursor pagination
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+  /organization/{orgId}/program:
+    get:
+      tags:
+        - Loyalty Program
+      summary: get loyalty program details
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+    post:
+      tags:
+        - Loyalty Program
+      summary: enable loyalty program
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: enable loyalty program
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateLoyaltyProgram'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+    patch:
+      tags:
+        - Loyalty Program
+      summary: update loyalty program information
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: new infomation to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateLoyaltyProgram'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoyaltyProgram'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+  /organization/{orgId}/earning-rules:
+    get:
+      tags:
+        - Loyalty Program
+      summary: get earning rules details
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CursorPage'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        $ref: '#/components/schemas/EarningRule'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+    post:
+      tags:
+        - Loyalty Program
+      summary: create a earning rule
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: The new rule to create
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateEarningRule'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarningRule'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+  /organization/{orgId}/earning-rules/{ruleId}:
+    patch:
+      tags:
+        - Loyalty Program
+      summary: update a earning rule
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: ruleId
+          in: path
+          description: Rule Id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: The new rule to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateEarningRule'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarningRule'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+    delete:
+      tags:
+        - Loyalty Program
+      summary: delete a earning rule
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization Id
+          required: true
+          schema:
+            type: string
+        - name: ruleId
+          in: path
+          description: Rule Id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+  /organization/{orgId}/reward-rules/:
+    get:
+      tags:
+        - Loyalty Program
+      summary: get reward rules details
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: number
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/CursorPage'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        $ref: '#/components/schemas/RewardRule'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+    post:
+      tags:
+        - Loyalty Program
+      summary: create a reward rule
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization ID
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: The new rule to create
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateRewardRule'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RewardRule'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+  /organization/{orgId}/reward-rules/{ruleId}:
+    patch:
+      tags:
+        - Loyalty Program
+      summary: update a reward rule
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization Id
+          required: true
+          schema:
+            type: string
+        - name: ruleId
+          in: path
+          description: Rule Id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        description: The new rule to update
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrUpdateRewardRule'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RewardRule'
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+    delete:
+      tags:
+        - Loyalty Program
+      summary: delete a reward rule
+      parameters:
+        - name: orgId
+          in: path
+          description: Organization Id
+          required: true
+          schema:
+            type: string
+        - name: ruleId
+          in: path
+          description: Rule Id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Bad Request
+        '500':
+          description: Internal Server Error
+components:
+  schemas:
+    Member:
+      type: object
+      properties:
+        id:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+        dob:
+          type: string
+          format: date
+        code:
+          type: string
+        balance:
+          $ref: '#/components/schemas/Balance'
+        externalId:
+          type: string
+        status:
+          type: string
+        enrolledThrough:
+          $ref: '#/components/schemas/EnrolledThroughEnum'
+        enrolledAt:
+          type: string
+          format: datetime
+        createdAt:
+          type: string
+          format: datetime
+        updatedAt:
+          type: string
+          format: datetime
+        preferredAddress:
+          $ref: '#/components/schemas/Address'
+        enrolled:
+          type: boolean
+      required:
+        - 'id'
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        suburb:
+          type: string
+        state:
+          type: string
+        postalCode:
+          type: string
+        country:
+          type: string
+        isoCountryCode:
+          type: string
+    CreateOrUpdateMember:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+        dob:
+          type: string
+          format: date
+        code:
+          type: string
+        externalId:
+          type: string
+        enrolledThrough:
+          $ref: '#/components/schemas/EnrolledThroughEnum'
+        preferredAddress:
+          $ref: '#/components/schemas/Address'
+        enrolled:
+          type: boolean
+    Balance:
+      type: object
+      properties:
+        availableBalance:
+          type: integer
+        lifetimeBalance:
+          type: integer
+      required:
+        - 'availableBalance'
+        - 'lifetimeBalance'
+    BalanceUpdate:
+      type: object
+      properties:
+        balance:
+          type: integer
+          description: the new balance to update to
+    Reward:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Reward ID
+        name:
+          type: string
+          description: The name of the reward
+        rewardType:
+          $ref: '#/components/schemas/RewardRuleType'
+        payload:
+          $ref: '#/components/schemas/RewardRulePayload'
+        maximumDiscount:
+          type: number
+        pointsRequired:
+          type: number
+        locations:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - rewardType
+        - payload
+        - pointsRequired
+    RewardList:
+      type: object
+      properties:
+        # Note: this is defined as an object for forward compatibility, so that we can introduce new properties easier should we need it
+        availableRewards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reward'
+        availableBalance:
+          type: number
+      required:
+        - availableRewards
+        - availableBalance
+    RedeemedReward:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          description: Redeemed quantity
+        reward:
+          $ref: '#/components/schemas/Reward'
+    Redemption:
+      type: object
+      properties:
+        id:
+          type: string
+        orderId:
+          type: string
+        memberId:
+          type: string
+        locationId:
+          type: string
+        redeemedReward:
+          $ref: '#/components/schemas/RedeemedReward'
+        balanceConsumed:
+          type: integer
+          description: the total number of points consumed for the redemption
+        timestamp:
+          type: string
+          format: date-time
+    EstimatedResult:
+      type: object
+      properties:
+        balanceChange:
+          type: integer
+    Order:
+      type: object
+      additionalProperties: true
+      # TODO: link to OOM order schema
+    OrderEvent:
+      type: object
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+        action:
+          type: string
+          enum:
+            [
+              'ENROLLED',
+              'DELISTED',
+              'ADJUSTED',
+              'EARNED_POINTS',
+              'REFUNDED_POINTS',
+              'REDEEMED_REWARDS',
+              'REFUNDED_REWARDS',
+            ]
+        orgId:
+          type: string
+        locationId:
+          type: string
+        memberId:
+          type: string
+        balanceChanged:
+          type: integer
+        payload:
+          type: object
+          additionalProperties: true
+          description: the payload of the activity, depending on the activity type
+          oneOf:
+            - $ref: '#/components/schemas/RedeemedRewardActivityPayload'
+        timestamp:
+          type: string
+          format: date-time
+    EnrolledThroughEnum:
+      type: string
+      enum:
+        - POS
+        - MPOS
+        - KIOSK
+        - CDS
+        - Online Store
+    CursorPage:
+      type: object
+      properties:
+        nextCursor:
+          type: string
+        limit:
+          type: number
+    LoyaltyProgram:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        singularTerm:
+          type: string
+        pluralTerm:
+          type: string
+      required:
+        - enabled
+        - singularTerm
+        - pluralTerm
+    CreateOrUpdateLoyaltyProgram:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        singularTerm:
+          type: string
+        pluralTerm:
+          type: string
+      required:
+        - enabled
+        - singularTerm
+        - pluralTerm
+    EarnByEnum:
+      type: string
+      enum:
+        - AMOUNT_SPENT
+        - PRODUCT_PURCHASE
+        - CATEGORY_PURCHASE
+    ApplicableOnEnum:
+      type: string
+      enum:
+        - PRODUCT
+        - CATEGORY
+        - ENTIRE_SALE
+    EarningRule:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        earnBy:
+          $ref: '#/components/schemas/EarnByEnum'
+        payload:
+          $ref: '#/components/schemas/EarningRulePayload'
+        pointsEarned:
+          type: integer
+        locations:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - earnBy
+        - payload
+    CreateOrUpdateEarningRule:
+      type: object
+      properties:
+        earnBy:
+          $ref: '#/components/schemas/EarnByEnum'
+        payload:
+          $ref: '#/components/schemas/EarningRulePayload'
+        pointsEarned:
+          type: integer
+        locations:
+          type: array
+          items:
+            type: string
+      required:
+        - earnBy
+        - payload
+    RewardRuleType:
+      type: string
+      enum:
+        - DISCOUNT_ENTIRE_SALE
+        - DISCOUNT_PRODUCT
+        - DISCOUNT_CATEGORY
+    DiscountAmountType:
+      type: string
+      enum:
+        - PERCENTAGE
+        - AMOUNT
+    EarningRulePayload:
+      type: object
+      properties:
+        amountSpent:
+          type: number
+        includeTaxInAmountSpent:
+          type: boolean
+        pointsEarned:
+          type: integer
+        applicableItems:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                $ref: '#/components/schemas/ApplicableOnEnum'
+              pointsEarned:
+                type: integer
+    RewardRule:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        rewardType:
+          $ref: '#/components/schemas/RewardRuleType'
+        payload:
+          $ref: '#/components/schemas/RewardRulePayload'
+        maximumDiscount:
+          type: number
+        pointsRequired:
+          type: number
+        locations:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - rewardType
+        - payload
+        - pointsRequired
+    CreateOrUpdateRewardRule:
+      type: object
+      properties:
+        name:
+          type: string
+        rewardType:
+          $ref: '#/components/schemas/RewardRuleType'
+        payload:
+          $ref: '#/components/schemas/RewardRulePayload'
+        maximumDiscount:
+          type: number
+        pointsRequired:
+          type: number
+        locations:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - rewardType
+        - payload
+        - pointsRequired
+    RewardRulePayload:
+      type: object
+      properties:
+        discountAmount:
+          type: object
+          properties:
+            type:
+              $ref: '#/components/schemas/DiscountAmountType'
+            amount:
+              type: number
+        applicableItems:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                $ref: '#/components/schemas/ApplicableOnEnum'
+              discountAmount:
+                type: object
+                properties:
+                  type:
+                    $ref: '#/components/schemas/DiscountAmountType'
+                  amount:
+                    type: number
+    RedeemedRewardActivityPayload:
+      type: object
+      properties:
+        appliedRewards:
+          type: object
+          properties:
+            reward:
+              $ref: '#/components/schemas/RewardRule'
+            appliedRewardQuantity:
+              type: number
+    CustomerGroup:
+      type: string
+      enum:
+        - loyalty
+        - regular
+        - all

@@ -1,0 +1,51 @@
+version: "3.7"
+services:
+  oauth2-proxy:
+    container_name: oauth2-proxy
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.3.0
+    command:
+      - "--config=/oauth2-proxy.cfg"
+      - "--code-challenge-method=S256"
+      - "--set-xauthrequest"
+      - "--insecure-oidc-allow-unverified-email=true"
+      - "--client-id=$AUTH0_CLIENT_ID"
+      - "--client-secret=$AUTH0_CLIENT_SECRET"
+      - "--oidc-issuer-url=https://auth.oolio.dev/"
+    ports:
+      - 4180:4180/tcp
+    hostname: oauth2-proxy
+    volumes:
+      - "./data/oauth2-proxy.cfg:/oauth2-proxy.cfg"
+    restart: unless-stopped
+
+  gateway:
+    container_name: traefik
+    image: traefik:2.4.2
+    volumes:
+      - "./data/traefik:/etc/traefik"
+      # So that Traefik can listen to the Docker events
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "80:80"
+      - "9090:8080"
+    depends_on:
+      - oauth2-proxy
+
+  oathkeeper:
+    container_name: oathkeeper
+    image: oryd/oathkeeper:v0.39.4
+    ports:
+      - "4456:4456"
+    command: serve --config=/etc/config/oathkeeper/config.yml --disable-telemetry --sqa-opt-out
+    volumes:
+      - type: bind
+        source: ./data/oathkeeper
+        target: /etc/config/oathkeeper
+
+  whoami:
+    image: williamyeh/json-server
+    command: --watch /data/db.json
+    volumes:
+      - ./data/userinfo.json:/data/db.json
+    ports:
+      - 4196:3000/tcp

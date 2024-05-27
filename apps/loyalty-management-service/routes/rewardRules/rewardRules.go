@@ -1,0 +1,187 @@
+package rewardrules
+
+import (
+	"log"
+	"net/http"
+	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/models/inputs"
+	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/utils"
+	"strconv"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/render"
+)
+
+func Routes(router chi.Router) {
+	router.Get("/", getRewardRules)
+	router.Post("/", createRewardRules)
+	router.Patch("/{ruleId}", updateRewardRules)
+	router.Delete("/{ruleId}", deleteRewardRules)
+}
+
+func getRewardRules(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	cursor := r.URL.Query().Get("cursor")
+	limit := int32(20)
+
+	if r.URL.Query().Has("limit") {
+		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
+		limit = int32(parsed)
+	}
+	repo := repositories.GetRewardRuleRepository()
+
+	rewardRules, err := repo.GetRewardRules(ctx, orgId, cursor, limit)
+	if err != nil {
+		log.Printf("Error getting reward rules: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, rewardRules)
+}
+
+func createRewardRules(w http.ResponseWriter, r *http.Request) {
+	var input inputs.CreateRewardRuleInput
+	validationError := utils.ValidateRequestBody(r, &input)
+	if validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+
+	if err != nil {
+		log.Printf("Error while getting program: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if program == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Program for org does not exist",
+		})
+		return
+	}
+
+	repo := repositories.GetRewardRuleRepository()
+	payload, payloadValErr, err := utils.TransformPayload(input.RewardType, input.Payload)
+	if err != nil {
+		log.Printf("Error while transforming payload: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if payloadValErr != nil {
+		log.Printf("Invalid Payload: %s", payloadValErr)
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, payloadValErr)
+		return
+	}
+	input.Payload = payload
+	rewardRules, err := repo.CreateRewardRule(ctx, orgId, input)
+
+	if err != nil {
+		log.Printf("Error creating reward rule: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, rewardRules)
+}
+
+func updateRewardRules(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	ruleId := chi.URLParam(r, "ruleId")
+	var input inputs.UpdateRewardRuleInput
+
+	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+
+	if err != nil {
+		log.Printf("Error while getting program: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if program == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Program for org does not exist",
+		})
+		return
+	}
+	repo := repositories.GetRewardRuleRepository()
+	rewardRule, err := repo.GetRewardRuleById(ctx, orgId, ruleId)
+
+	if err != nil {
+		log.Printf("Error getting reward rule: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	if rewardRule == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Invalid reward rule ID",
+		})
+		return
+	}
+	payload, payloadValErr, err := utils.TransformPayload(input.RewardType, input.Payload)
+	if err != nil {
+		log.Printf("Error while transforming payload: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if payloadValErr != nil {
+		log.Printf("Invalid Payload: %s", payloadValErr)
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, payloadValErr)
+		return
+	}
+	input.Payload = payload
+	rewardRule, err = repo.UpdateRewardRule(ctx, rewardRule, input)
+
+	if err != nil {
+		log.Printf("Error updating reward rule: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, rewardRule)
+}
+
+func deleteRewardRules(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	ruleId := chi.URLParam(r, "ruleId")
+
+	repo := repositories.GetRewardRuleRepository()
+	rewardRule, err := repo.GetRewardRuleById(ctx, orgId, ruleId)
+
+	if err != nil {
+		log.Printf("Error getting earning rule: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	rewardRule, err = repo.DeleteRewardRule(ctx, rewardRule)
+
+	if err != nil {
+		log.Printf("Error deleting reward rule: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, rewardRule)
+}

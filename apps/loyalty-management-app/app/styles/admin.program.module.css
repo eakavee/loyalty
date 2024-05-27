@@ -1,0 +1,19 @@
+.emptyProgram {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: center;
+  align-items: center;
+}
+
+.emptyProgram p {
+  text-align: center;
+}
+
+.dock {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 1;
+}

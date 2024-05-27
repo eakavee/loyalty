@@ -1,0 +1,811 @@
+package members
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"log/slog"
+	"net/http"
+	"oolio/loyalty-management-service/constants"
+	"oolio/loyalty-management-service/core"
+	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/models/inputs"
+	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/utils"
+	"strconv"
+	"sync"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/render"
+)
+
+func Routes(router chi.Router) {
+	router.Group(func(r chi.Router) {
+		r.Get("/", getMemberList)
+		r.Get("/search", searchMembers)
+		r.Get("/{memberId}", getMember)
+		r.Get("/{memberId}/balance", getMemberBalance)
+		r.Get("/{memberId}/rewards", getAvailableRewards)
+		r.Get("/{memberId}/redemptions", getMemberRedemptions)
+		r.Get("/{memberId}/redemptions/search", searchMemberRedemptions)
+		r.Get("/{memberId}/activities", getMemberActivity)
+	})
+
+	router.Group(func(r chi.Router) {
+		r.Post("/", createAndEnrollMember)
+		r.Post("/{memberId}/enroll", enrollMember)
+		r.Post("/{memberId}/deactivate", deactivateMember)
+		r.Post("/{memberId}/estimate-points", estimatePointEarned)
+		r.Post("/{memberId}/estimate-redemption", getEstimatedRedeemedPoints)
+	})
+
+	router.Group(func(r chi.Router) {
+		r.Patch("/{memberId}", updateMember)
+		r.Patch("/{memberId}/balance", updateBalance)
+	})
+
+	router.Group(func(r chi.Router) {
+		r.Delete("/{memberId}", deleteMember)
+	})
+}
+
+func getMember(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	repo := repositories.GetMemberRepository()
+	member, err := repo.GetMemberById(ctx, orgId, memberId)
+
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusNotFound)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusNotFound),
+			Message: fmt.Sprintf("Member with ID '%s' not found", memberId),
+		})
+		return
+	}
+
+	balance, err := repo.GetMemberBalance(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member balance: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if balance == nil {
+		// TODO: revisit and re-assess this fallback
+		balance = &models.Balance{
+			AvailableBalance: 0,
+			LifeTimeBalance:  0,
+		}
+	}
+
+	member.Balance = balance
+
+	render.JSON(w, r, member)
+}
+
+func getMemberBalance(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	memberId := chi.URLParam(r, "memberId")
+
+	repo := repositories.GetMemberRepository()
+	balance, err := repo.GetMemberBalance(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member balance: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, balance)
+}
+
+func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
+	var input inputs.CreateCustomerInput
+	validationError := utils.ValidateRequestBody(r, &input)
+	if validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	locationId := r.URL.Query().Get("locationId")
+	repo := repositories.GetMemberRepository()
+
+	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, input.Email, input.Phone, input.Code)
+	if err != nil {
+		log.Printf("Error checking member duplication: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if duplicated {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Duplicated email or phone number or code",
+		})
+		return
+	}
+
+	member, err := repo.CreateMember(ctx, orgId, input)
+
+	if err != nil {
+		log.Printf("Error creating member: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	balance, err := repo.CreateNewBalance(ctx, member.ID)
+	if err != nil {
+		log.Printf("Error creating member balance: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	member.Balance = balance
+
+	memberActivity := models.Activity{
+		Action: string(constants.Action(constants.ENROLLED)),
+	}
+
+	err = core.MemberActivities(ctx, orgId, member.ID, locationId, memberActivity)
+	if err != nil {
+		log.Printf("Error creating member enroll activity: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+	}
+
+	render.JSON(w, r, member)
+}
+
+func enrollMember(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	repo := repositories.GetMemberRepository()
+	member, err := repo.GetMemberById(ctx, orgId, memberId)
+	var input inputs.EnrollCustomerInput
+	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+
+	if err != nil {
+		slog.Error("Error getting member:", err)
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Invalid member ID",
+		})
+		return
+	}
+
+	member, err = repo.UpdateMember(ctx, member, inputs.UpdateCustomerInput{Enrolled: &input.Enrolled, EnrolledThrough: input.EnrolledThrough})
+
+	if err != nil {
+		slog.Error("Error updating member: ", err)
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, member)
+}
+
+func populateMemberBalance(wg *sync.WaitGroup, ctx context.Context, member *models.Member) {
+	defer wg.Done()
+
+	repo := repositories.GetMemberRepository()
+	balance, err := repo.GetMemberBalance(ctx, member.ID)
+	if err != nil {
+		slog.Error(fmt.Sprintf("Error getting member balance: %s", err.Error()))
+	}
+	if balance == nil {
+		// fallback in-case of get failure
+		balance = &models.Balance{}
+	}
+	member.Balance = balance
+}
+
+func bulkGetMembersBalance(ctx context.Context, members []models.Member) {
+	var wg sync.WaitGroup
+	for i := 0; i < len(members); i++ {
+		wg.Add(1)
+		member := &members[i]
+		go populateMemberBalance(&wg, ctx, member)
+	}
+	wg.Wait()
+}
+
+func getMemberList(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	cursor := r.URL.Query().Get("cursor")
+	group := r.URL.Query().Get("group")
+	limit := int32(20)
+	if r.URL.Query().Has("limit") {
+		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
+		limit = int32(parsed)
+	}
+
+	repo := repositories.GetMemberRepository()
+
+	memberList, err := repo.GetMemberList(ctx, orgId, cursor, limit, group)
+	if err != nil {
+		log.Printf("Error getting member list: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	bulkGetMembersBalance(ctx, memberList.Items)
+
+	render.JSON(w, r, memberList)
+}
+
+func searchMembers(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	query := r.URL.Query().Get("query")
+	cursor := r.URL.Query().Get("cursor")
+	group := r.URL.Query().Get("group")
+	limit := int32(20)
+	if r.URL.Query().Has("limit") {
+		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
+		limit = int32(parsed)
+	}
+
+	repo := repositories.GetMemberRepository()
+
+	memberList, err := repo.SearchMember(ctx, orgId, query, cursor, limit, group)
+	if err != nil {
+		log.Printf("Error getting member list: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	bulkGetMembersBalance(ctx, memberList.Items)
+
+	render.JSON(w, r, memberList)
+}
+
+func updateMember(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+	var input inputs.UpdateCustomerInput
+	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+
+	repo := repositories.GetMemberRepository()
+	member, err := repo.GetMemberById(ctx, orgId, memberId)
+
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Invalid member ID",
+		})
+		return
+	}
+
+	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, input.Email, input.Phone, input.Code, memberId)
+	if err != nil {
+		log.Printf("Error checking duplication: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if duplicated {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Duplicated email or phone number or code",
+		})
+		return
+	}
+
+	member, err = repo.UpdateMember(ctx, member, input)
+	if err != nil {
+		log.Printf("Error updating member: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, member)
+}
+
+func deactivateMember(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+	locationId := r.URL.Query().Get("locationId")
+
+	repo := repositories.GetMemberRepository()
+	member, err := repo.GetMemberById(ctx, orgId, memberId)
+
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Invalid member ID",
+		})
+		return
+	}
+
+	enabled := false
+	if r.URL.Query().Has("enabled") && r.URL.Query().Get("enabled") == "true" {
+		// allow passing query param to activate instead of deactivate
+		enabled = true
+	}
+	member, err = repo.DeactivateMember(ctx, member, enabled)
+	if err != nil {
+		log.Printf("Error updating member: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	memberActivity := models.Activity{
+		Action: string(constants.Action(constants.DELISTED)),
+	}
+
+	err = core.MemberActivities(ctx, orgId, member.ID, locationId, memberActivity)
+	if err != nil {
+		log.Printf("Error creating member delist activity: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+	}
+
+	render.JSON(w, r, member)
+}
+
+func getAvailableRewards(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+
+	if err != nil {
+		log.Printf("Error getting program: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program is not enabled",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil || member.Status == constants.INACTIVE {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid member",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId)
+
+	if err != nil {
+		log.Printf("Error fetching available rewards: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	render.JSON(w, r, rewards)
+}
+
+func estimatePointEarned(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		log.Printf("Error getting program: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program is not enabled",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil || member.Status == constants.INACTIVE {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid member",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	var order models.Order
+	if err := json.NewDecoder(r.Body).Decode(&order); err != nil {
+		log.Printf("Error parsing order: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error parsing order",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	points, err := core.CalculatePointsForOrder(ctx, orgId, order)
+	if err != nil {
+		log.Printf("Error estimating points: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error estimating points",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+
+	render.JSON(w, r, models.EstimatedResult{
+		BalanceChange: points,
+	})
+}
+
+func getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		log.Printf("Error getting program: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program is not enabled",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil || member.Status == constants.INACTIVE {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid member",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	var order models.Order
+	if err := json.NewDecoder(r.Body).Decode(&order); err != nil {
+		log.Printf("Error parsing order: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error parsing order",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+
+	points, err := core.EstimatePointsRedeemed(ctx, orgId, order)
+
+	if err != nil {
+		log.Printf("Error while calculating estimated points: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, models.EstimatedResult{
+		BalanceChange: points,
+	})
+}
+
+func getMemberRedemptions(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId, memberId := chi.URLParam(r, "orgId"), chi.URLParam(r, "memberId")
+	cursor := r.URL.Query().Get("cursor")
+	limit := int32(20)
+	if r.URL.Query().Has("limit") {
+		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
+		limit = int32(parsed)
+	}
+
+	redemptionRepo := repositories.GetRedemptionRepository()
+	result, err := redemptionRepo.GetMemberRedemptions(ctx, orgId, memberId, cursor, limit)
+	if err != nil {
+		log.Printf("Error getting member redemptions: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member redemptions",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+
+	render.JSON(w, r, result)
+}
+
+func searchMemberRedemptions(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId, memberId := chi.URLParam(r, "orgId"), chi.URLParam(r, "memberId")
+	orderId := r.URL.Query().Get("orderId")
+	if len(orderId) == 0 {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Order ID is required",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	redemptionRepo := repositories.GetRedemptionRepository()
+	result, err := redemptionRepo.GetRedemptionsByOrderId(ctx, orgId, memberId, orderId)
+	if err != nil {
+		log.Printf("Error getting member redemptions: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member redemptions",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+
+	render.JSON(w, r, result)
+}
+
+func getMemberActivity(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+	cursor := r.URL.Query().Get("cursor")
+	limit := int32(20)
+	if r.URL.Query().Has("limit") {
+		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
+		limit = int32(parsed)
+	}
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		log.Printf("Error getting program: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program is not enabled",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid member",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+	activityRepo := repositories.GetActivityRepository()
+	activities, err := activityRepo.GetMemberActivities(ctx, orgId, memberId, cursor, limit)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting activities",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	render.JSON(w, r, activities)
+}
+
+func updateBalance(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+	locationId := r.URL.Query().Get("locationId")
+
+	var input inputs.UpdatePoints
+	validationError := utils.ValidateRequestBody(r, &input)
+	if validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		log.Printf("Error getting program: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program is not enabled",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil || member.Status == constants.INACTIVE {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid member",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	bal, err := memberRepo.GetMemberBalance(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member balance: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member balance",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+
+	pointsChanged := input.Points - bal.AvailableBalance
+
+	bal.AvailableBalance = input.Points
+	if pointsChanged > 0 {
+		bal.LifeTimeBalance += pointsChanged
+	}
+
+	memberActivity := models.Activity{
+		Action:        string(constants.Action(constants.ADJUSTED)),
+		BalanceChange: &pointsChanged,
+	}
+
+	err = core.MemberActivities(ctx, orgId, memberId, locationId, memberActivity)
+	if err != nil {
+		log.Printf("Error creating update balance activity: %s", err.Error())
+	}
+
+	balance, err := memberRepo.UpdateMemberBalance(ctx, bal)
+
+	if err != nil {
+		log.Printf("Error updating member balance: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, balance)
+}
+
+func deleteMember(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	repo := repositories.GetMemberRepository()
+	member, err := repo.GetMemberById(ctx, orgId, memberId)
+
+	if err != nil {
+		slog.Error("Error getting member:", err)
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Invalid member ID",
+		})
+		return
+	}
+
+	err = repo.DeleteMember(ctx, *member)
+	if err != nil {
+		slog.Error("Error deleting member:", err)
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.Status(r, 200)
+}

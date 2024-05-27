@@ -28,9 +28,12 @@ runs:
     - name: Install dependencies
       shell: bash
       if: steps.node_modules_cache.outputs.cache-hit != 'true'
-      run: nix-shell --command 'yarn install --immutable' --keep GITHUB_TOKEN
-      env:
-        GITHUB_TOKEN: ${{ inputs.npm_token }}
+      run: |
+        nix-shell --command 'yarn config set npmScopes.oolio-group.npmRegistryServer "https://npm.pkg.github.com"'
+        nix-shell --command 'yarn config set npmScopes.oolio-group.npmAuthToken ${{ inputs.npm_token }}'
+        nix-shell --command 'yarn config set npmScopes.hitz-group.npmRegistryServer "https://npm.pkg.github.com"'
+        nix-shell --command 'yarn config set npmScopes.hitz-group.npmAuthToken ${{ inputs.npm_token }}'
+        nix-shell --command 'yarn install --immutable'
 
     - name: Configure dotenv
       shell: bash

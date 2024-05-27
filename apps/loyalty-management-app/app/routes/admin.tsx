@@ -1,0 +1,78 @@
+import { Navigation } from '@oolio-group/design-ui-react';
+import { type LoaderFunctionArgs, redirect } from '@remix-run/node';
+import {
+  Link,
+  Outlet,
+  ShouldRevalidateFunction,
+  useLoaderData,
+} from '@remix-run/react';
+import { processAuth } from '~/services/authentication.server';
+import { getLocationsFromOOM } from '~/services/oom/locations.server';
+import { getProductFromOrg } from '~/services/oom/products.server';
+import { getLoyaltyProgram } from '~/services/program.server';
+import styles from '~/styles/admin.root.module.css';
+
+export const shouldRevalidate: ShouldRevalidateFunction = () => false;
+
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const url = new URL(request.url);
+  if (url.pathname.match(/^\/admin\/?$/)) {
+    // redirect to program settings page if user is entering "/admin" route
+    throw redirect('/admin/program');
+  }
+
+  const { user, org } = await processAuth(request);
+  const locations = await getLocationsFromOOM(org.id);
+  const products = await getProductFromOrg(org.id);
+  const program = await getLoyaltyProgram(org.id);
+  return {
+    pathname: url.pathname,
+    user,
+    org,
+    locations: locations ? locations.data : [],
+    products: products ? products.data : [],
+    program: program,
+  };
+};
+
+export default function Admin() {
+  const { user, org, pathname } = useLoaderData<typeof loader>();
+  const activePath =
+    typeof window !== 'undefined' ? window.location.pathname : pathname;
+
+  return (
+    <main data-test-id="main" className={styles.main}>
+      <div data-test-id="navbar" className={styles.navbar}>
+        <Navigation
+          user={{
+            org: org.name,
+            email: user.email,
+          }}
+          currentPath={activePath}
+          tabs={[
+            {
+              id: 'earning-rule',
+              icon: 'check-circle',
+              title: 'Earning Rules',
+              route: '/admin/earning-rules',
+            },
+            {
+              id: 'earning-rule',
+              icon: 'star',
+              title: 'Reward Rules',
+              route: '/admin/reward-rules',
+            },
+            {
+              id: 'program',
+              icon: 'setting',
+              title: 'Program Settings',
+              route: '/admin/program',
+            },
+          ]}
+          linkComponent={Link}
+        />
+      </div>
+      <Outlet />
+    </main>
+  );
+}

@@ -1,0 +1,13 @@
+.actionButtons {
+  display: flex;
+  justify-content: space-between;
+}
+
+.actionButtons div {
+  margin: 0 5px;
+}
+
+.btnAdd {
+  margin-left: auto;
+  margin-top: 20px;
+}

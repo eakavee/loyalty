@@ -1,0 +1,22 @@
+[
+  {
+    "id": "allow-api-with-oauth2-access-token",
+    "match": {
+      "url": "<http|https><.*>/api/<.*>",
+      "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    },
+    "authenticators": [
+      {
+        "handler": "jwt"
+      }
+    ],
+    "authorizer": {
+      "handler": "allow"
+    },
+    "mutators": [
+      {
+        "handler": "header"
+      }
+    ]
+  }
+]

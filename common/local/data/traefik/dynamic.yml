@@ -1,0 +1,70 @@
+http:
+  routers:
+    oauth2-proxy-route:
+      rule: 'Host(`oauth2-proxy.oolio.localhost`)'
+      middlewares:
+        - auth-headers
+      service: oauth-backend
+    traefik-dashboard-route:
+      rule: 'Host(`traefik.oolio.localhost`)'
+      service: traefik-service
+      middlewares:
+        - oauth-auth-redirect # redirects all unauthenticated to oauth2 signin
+
+  services:
+    traefik-service:
+      loadBalancer:
+        servers:
+          - url: http://traefik:8080
+    oauth-backend:
+      loadBalancer:
+        servers:
+          - url: http://oauth2-proxy:4180
+
+  middlewares:
+    auth-headers:
+      headers:
+        stsSeconds: 315360000
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        frameDeny: true
+    oauth-auth-redirect:
+      forwardAuth:
+        address: http://oauth2-proxy:4180
+        trustForwardHeader: true
+        authResponseHeaders:
+          - X-Auth-Request-Access-Token
+          - Authorization
+    oauth-auth-wo-redirect:
+      forwardAuth:
+        address: http://oauth2-proxy:4180/oauth2/auth
+        trustForwardHeader: true
+        authResponseHeaders:
+          - X-Auth-Request-Access-Token
+          - Authorization
+    oathkeeper:
+      forwardAuth:
+        address: http://oathkeeper:4456/decisions
+        trustForwardHeader: true
+        authResponseHeaders:
+          - X-User
+          - X-Id-Token
+          - X-Auth-Request-User
+          - X-Auth-Request-Email
+          - X-Auth-Request-Access-Token
+    cors:
+      headers:
+        accessControlAllowHeaders:
+          - '*'
+        accessControlAllowMethods:
+          - GET
+          - OPTIONS
+          - PUT
+          - POST
+        accessControlAllowOriginList:
+          - '*'
+        accessControlMaxAge: 100
+        addVaryHeader: true

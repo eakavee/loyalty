@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loyalty-management-api
+  labels:
+    app.kubernetes.io/name: management-service
+    app.kubernetes.io/part-of: oolio-loyalty
+    app.kubernetes.io/version: '0.0.0'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loyalty-management-api
+  template:
+    metadata:
+      labels:
+        app: loyalty-management-api
+    spec:
+      serviceAccountName: oolio-service-sa
+      containers:
+        - image: loyalty-management-service
+          name: loyalty-management-service
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: management-env
+          env:
+            - name: PORT
+              value: '8080'
+            - name: USERINFO_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: default-env
+                  key: USERINFO_SERVICE_HOST
+            - name: AWS_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: default-env
+                  key: AWS_REGION
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loyalty-management-api-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: loyalty-management-api
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http

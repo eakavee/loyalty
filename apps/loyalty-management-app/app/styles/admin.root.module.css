@@ -1,0 +1,10 @@
+.main {
+  height: 100svh;
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+
+.navbar {
+  /* avoid the navbar to be overlapsed */
+  z-index: 7;
+}

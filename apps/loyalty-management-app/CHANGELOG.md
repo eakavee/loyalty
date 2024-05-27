@@ -1,0 +1,45 @@
+# @oolio/loyalty-management-app
+
+## 0.0.7
+
+### Patch Changes
+
+- [#2789](https://github.com/oolio-group/oolio/pull/2789) [`0346d808`](https://github.com/oolio-group/oolio/commit/0346d808ee851ec8952fdc908a249f52b55a6e0a) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-app): validation bugs and QoL improvement
+
+## 0.0.6
+
+### Patch Changes
+
+- [#2777](https://github.com/oolio-group/oolio/pull/2777) [`bfeee74d`](https://github.com/oolio-group/oolio/commit/bfeee74d725655d105ce5b6902cf259de70c071a) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore(loyalty-management-app): upgrade sso-sdk package
+
+## 0.0.5
+
+### Patch Changes
+
+- [#2774](https://github.com/oolio-group/oolio/pull/2774) [`cb04c60c`](https://github.com/oolio-group/oolio/commit/cb04c60c73bbe90fe9a544d5cf32cb4dedb5f590) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore(loyalty-manegement-app): upgrade design package
+
+## 0.0.4
+
+### Patch Changes
+
+- [#2763](https://github.com/oolio-group/oolio/pull/2763) [`ef8db0fb`](https://github.com/oolio-group/oolio/commit/ef8db0fb4c034ff146db505ac55e26d70a168ea7) Thanks [@adityanagar10](https://github.com/adityanagar10)! - draft(loyalty-management-app): Reward Rule Frontend Implementation
+
+## 0.0.3
+
+### Patch Changes
+
+- [#2750](https://github.com/oolio-group/oolio/pull/2750) [`905d5557`](https://github.com/oolio-group/oolio/commit/905d5557a78fd892b381023eccefe24a9b596a3c) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-app): earning rule frontend implementation
+
+## 0.0.2
+
+### Patch Changes
+
+- [#2727](https://github.com/oolio-group/oolio/pull/2727) [`6dcefaef`](https://github.com/oolio-group/oolio/commit/6dcefaef68114dddd3e5e2c1ef91b2bf12778afc) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: implement Program Settings page
+
+## 0.0.1
+
+### Patch Changes
+
+- [#2719](https://github.com/oolio-group/oolio/pull/2719) [`2bdb5a3b`](https://github.com/oolio-group/oolio/commit/2bdb5a3b728ce426831e4b9185b8448cc65baba6) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore(loyalty): init loyalty management app
+
+- [#2723](https://github.com/oolio-group/oolio/pull/2723) [`5e07df4a`](https://github.com/oolio-group/oolio/commit/5e07df4aab3a9bf68c785585b98c2fdbfd87631f) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore(loyalty): fix loyalty-management-app version

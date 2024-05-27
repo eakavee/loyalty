@@ -1,0 +1,35 @@
+{
+  "user": {
+    "sub": "auth0|61d86f6a294cbb0070bd49c4",
+    "nickname": "shidil+fts",
+    "name": "shidil+fts@tillpos.com.au",
+    "picture": "https://s.gravatar.com/avatar/50424d5a08638390d0cfbf0c7f0739c5?s=480&r=pg&d=https%3A%2F%2Fcdn.auth0.com%2Favatars%2Fsh.png",
+    "updated_at": "2022-11-21T01:40:36.757Z",
+    "email": "shidil+fts@tillpos.com.au",
+    "email_verified": false,
+    "app_metadata": {
+      "organizations": [
+        {
+          "id": "b69d1d8a-df41-4c0f-a653-00ea487c3dba",
+          "name": "Fujiwara Tofu Shop"
+        }
+      ],
+      "roles": "pay:invoicing"
+    },
+    "user_metadata": {
+      "apps": {
+        "BACKOFFICE": true,
+        "POS_APP": true
+      },
+      "firstName": "Fujiwara",
+      "id": "7a5db0c2-b62d-42b3-8544-84facad16e31",
+      "isActive": true,
+      "isOwner": true,
+      "lastName": "Takumi",
+      "name": "Fujiwara Takumi",
+      "oldEmail": "shidil+fts@tillpos.com.au",
+      "phone": "+44 1111111111",
+      "pin": "1111"
+    }
+  }
+}

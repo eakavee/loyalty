@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loyalty-management-app-traefik
+spec:
+  tls:
+    - hosts:
+        - loyalty.oolio.dev
+      secretName: oolio-dev-wild-cert
+  rules:
+    - host: loyalty.oolio.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: loyalty-management-app-svc
+                port:
+                  name: http

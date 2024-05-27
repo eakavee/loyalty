@@ -1,0 +1,13 @@
+# @oolio/loyalty-event-handler
+
+## 0.0.2
+
+### Patch Changes
+
+- [#2755](https://github.com/oolio-group/oolio/pull/2755) [`d23596f0`](https://github.com/oolio-group/oolio/commit/d23596f07b3984f17567bc9497f5a9fe3aece66d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: implement event filtering and forwarding logic for OOM handler
+
+## 0.0.1
+
+### Patch Changes
+
+- [#2670](https://github.com/oolio-group/oolio/pull/2670) [`89b931d3`](https://github.com/oolio-group/oolio/commit/89b931d3f096d21979d2a4dcac63b417a553f0dc) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: init loyalty event handler service

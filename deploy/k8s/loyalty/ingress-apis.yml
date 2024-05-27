@@ -1,0 +1,59 @@
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-loyalty-api
+spec:
+  stripPrefix:
+    prefixes:
+      - /api/v0
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loyalty-api-traefik
+spec:
+  tls:
+    - hosts:
+        - loyalty.oolio.dev
+      secretName: oolio-dev-wild-cert
+  rules:
+    - host: loyalty.oolio.dev
+      http:
+        paths:
+          - path: /api/v0
+            pathType: Prefix
+            backend:
+              service:
+                name: loyalty-management-api-svc
+                port:
+                  name: http
+---
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-loyalty-event-handler-api
+spec:
+  stripPrefix:
+    prefixes:
+      - /webhooks
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loyalty-event-handler-api-traefik
+spec:
+  tls:
+    - hosts:
+        - loyalty.oolio.dev
+      secretName: oolio-dev-wild-cert
+  rules:
+    - host: loyalty.oolio.dev
+      http:
+        paths:
+          - path: /webhooks
+            pathType: Prefix
+            backend:
+              service:
+                name: loyalty-event-handler-svc
+                port:
+                  name: http

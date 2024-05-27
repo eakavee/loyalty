@@ -1,0 +1,69 @@
+package handlers
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"oolio/loyalty-event-handler/models"
+	"os"
+)
+
+func OrderPaidHandler(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		slog.Error("Error reading order payload", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	var data models.Event[models.Order]
+	if err := json.Unmarshal(body, &data); err != nil {
+		slog.Error("Error decoding order payload", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	order := data.Data
+	slog.Info(fmt.Sprintf("Handling order \"%s\" of status \"%s\"", order.Id, order.Status))
+	if order.Loyalty == nil || order.Loyalty.MemberId == "" {
+		// not applicable, filtered
+		slog.Info(fmt.Sprintf("Order \"%s\" does not have loyalty enabled, skipping", order.Id))
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+
+	slog.Info(fmt.Sprintf("Event found for member of ID \"%s\", forwarding to loyalty processor", order.Loyalty.MemberId))
+	var rawOrder models.Event[map[string]any] // full, un-cut version of the order, used to forward to loyalty API
+	if err := json.Unmarshal(body, &rawOrder); err != nil {
+		slog.Error("Failed to extract raw order data: ", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	b := new(bytes.Buffer)
+	if err := json.NewEncoder(b).Encode(rawOrder.Data); err != nil {
+		slog.Error("Failed to convert raw order to buffer: ", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	resp, err := http.Post(
+		buildUrl(order.Loyalty.MemberId),
+		"application/json", b)
+
+	if err != nil {
+		slog.Error("Error requesting to Loyalty: ", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	// forward loyalty status to attempt retries if needed
+	// Eg. if the loyalty API responses 500 status, retries will be attempted by Svix
+	// if 200 is received. The transaction is succeeded
+	w.WriteHeader(resp.StatusCode)
+}
+
+func buildUrl(memberId string) string {
+	url, _ := url.JoinPath(os.Getenv("LOYALTY_SERVICE_HOST"), fmt.Sprintf("/events/members/%s/order-paid", memberId))
+	return url
+}

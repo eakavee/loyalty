@@ -1,0 +1,38 @@
+package inputs
+
+import "oolio/loyalty-management-service/models"
+
+type CreateCustomerInput struct {
+	FirstName        string          `json:"firstName" validate:"required_without_all=Phone Email LastName,omitempty"`
+	LastName         string          `json:"lastName" validate:"required_without_all=Phone Email FirstName,omitempty"`
+	DOB              *int64          `json:"dob"`
+	Email            string          `json:"email" validate:"required_without_all=Phone FirstName LastName,omitempty,email"`
+	Phone            string          `json:"phone" validate:"required_without_all=Email FirstName LastName,omitempty"`
+	Code             string          `json:"code"`
+	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=POS MPOS KIOSK CDS 'Online Store'"`
+	ExternalId       string          `json:"externalId"`
+	PreferredAddress *models.Address `json:"preferredAddress,omitempty"`
+	Enrolled         *bool           `json:"enrolled"`
+}
+
+type UpdateCustomerInput struct {
+	FirstName        string          `json:"firstName,omitempty"`
+	LastName         string          `json:"lastName,omitempty"`
+	DOB              *int64          `json:"dob,omitempty"`
+	Email            string          `json:"email,omitempty" validate:"omitempty,email"`
+	Phone            string          `json:"phone,omitempty"`
+	Code             string          `json:"code,omitempty"`
+	ExternalId       string          `json:"externalId,omitempty"`
+	PreferredAddress *models.Address `json:"preferredAddress,omitempty"`
+	Enrolled         *bool           `json:"enrolled"`
+	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=POS MPOS KIOSK CDS 'Online Store'"`
+}
+
+type EnrollCustomerInput struct {
+	EnrolledThrough string `json:"enrolledThrough" validate:"oneof=POS MPOS KIOSK CDS 'Online Store'"`
+	Enrolled        bool   `json:"enrolled"`
+}
+
+type UpdatePoints struct {
+	Points int32 `json:"points" validate:"required"`
+}

@@ -1,0 +1,55 @@
+package models
+
+import (
+	"oolio/loyalty-management-service/constants"
+	"strings"
+)
+
+type Member struct {
+	BaseModel
+	ID               string           `json:"id" dynamodbav:"id"`
+	FirstName        string           `json:"firstName" dynamodbav:"firstName"`
+	LastName         string           `json:"lastName" dynamodbav:"lastName"`
+	DOB              *int64           `json:"dob" dynamodbav:"dob"`
+	Email            string           `json:"email" dynamodbav:"email"`
+	Phone            string           `json:"phone" dynamodbav:"phone"`
+	PreferredAddress *Address         `json:"preferredAddress,omitempty" dynamodbav:"preferredAddress,omitempty"`
+	Code             string           `json:"code" dynamodbav:"code,omitempty"`
+	EnrolledThrough  string           `json:"enrolledThrough" dynamodbav:"enrolledThrough"`
+	EnrolledAt       *int64           `json:"enrolledAt" dynamodbav:"enrolledAt,omitempty"`
+	Status           constants.Status `json:"status" dynamodbav:"status"`
+	Balance          *Balance         `json:"balance,omitempty" dynamodbav:"-"`
+	CreatedAt        int64            `json:"createdAt" dynamodbav:"createdAt"`
+	UpdatedAt        int64            `json:"updatedAt" dynamodbav:"updatedAt"`
+	ExternalId       string           `json:"externalId" dynamodbav:"externalId,omitempty"`
+	Searchable       string           `json:"-" dynamodbav:"searchable"`
+	Enrolled         bool             `json:"enrolled" dynamodbav:"enrolled"`
+	IsDeleted        *bool            `json:"-" dynamodbav:"isDeleted"`
+}
+
+type Balance struct {
+	BaseModel
+	MemberId         string `json:"-" dynamodbav:"memberId"`
+	AvailableBalance int32  `json:"availableBalance" dynamodbav:"availableBalance"`
+	LifeTimeBalance  int32  `json:"lifeTimeBalance" dynamodbav:"lifeTimeBalance"`
+}
+
+type EstimatedResult struct {
+	BalanceChange int32 `json:"balanceChange"`
+}
+
+type Address struct {
+	Line1            string `json:"line1" dynamodbav:"line1,omitempty"`
+	Line2            string `json:"line2" dynamodbav:"line2,omitempty"`
+	City             string `json:"city" dynamodbav:"city,omitempty"`
+	State            string `json:"state" dynamodbav:"state,omitempty"`
+	Suburb           string `json:"suburb" dynamodbav:"suburb,omitempty"`
+	PostalCode       string `json:"postalCode" dynamodbav:"postalCode,omitempty"`
+	Country          string `json:"country" dynamodbav:"country,omitempty"`
+	IsoCountryCode   string `json:"isoCountryCode" dynamodbav:"isoCountryCode,omitempty"`
+	ExtraAddressInfo string `json:"extraAddressInfo" dynamodbav:"extraAddressInfo,omitempty"`
+}
+
+func (m Member) GetOrgId() string {
+	return strings.ReplaceAll(m.Pk, "org#", "")
+}

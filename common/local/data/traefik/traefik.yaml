@@ -1,0 +1,9 @@
+api:
+  insecure: true
+log:
+  level: INFO
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+  docker:
+    endpoint: 'unix:///var/run/docker.sock'
