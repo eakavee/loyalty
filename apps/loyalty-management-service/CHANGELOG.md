@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.13
+
+### Patch Changes
+
+- [#13](https://github.com/oolio-group/loyalty/pull/13) [`4fbd394`](https://github.com/oolio-group/loyalty/commit/4fbd3945d135b13998834dcb75912a40566a965e) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: update enrolledThrough values
+
 ## 0.1.12
 
 ### Patch Changes
