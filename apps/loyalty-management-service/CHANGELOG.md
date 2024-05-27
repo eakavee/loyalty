@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.14
+
+### Patch Changes
+
+- [#16](https://github.com/oolio-group/loyalty/pull/16) [`5238d89`](https://github.com/oolio-group/loyalty/commit/5238d899ec70086ad540f0ab486237565c4b29bc) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: trigger deployment
+
 ## 0.1.13
 
 ### Patch Changes
