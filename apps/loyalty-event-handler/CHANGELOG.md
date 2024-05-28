@@ -1,5 +1,11 @@
 # @oolio/loyalty-event-handler
 
+## 0.0.3
+
+### Patch Changes
+
+- [#19](https://github.com/oolio-group/loyalty/pull/19) [`dd0dd40`](https://github.com/oolio-group/loyalty/commit/dd0dd40eb71f47993f2bcffb9e1434960e0a1c14) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: sync and update go deps
+
 ## 0.0.2
 
 ### Patch Changes
