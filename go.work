@@ -1,3 +1,6 @@
 go 1.21
 
-use ./apps/loyalty-management-service
+use (
+	./apps/loyalty-event-handler
+	./apps/loyalty-management-service
+)
