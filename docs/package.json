@@ -1,0 +1,21 @@
+{
+  "name": "@oolio-group/loyalty-docs",
+  "version": "0.0.0",
+  "type": "module",
+  "module": "index.ts",
+  "scripts": {
+    "dev": "next -p 5600",
+    "build": "NODE_ENV=production next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^14.2.3",
+    "nextra": "^2.13.4",
+    "nextra-theme-docs": "^2.13.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "typescript": "5.1.6"
+  }
+}

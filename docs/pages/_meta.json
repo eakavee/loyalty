@@ -1,0 +1,16 @@
+{
+  "index": {
+    "title": "Overview"
+  },
+  "api-reference": {
+    "title": "API Reference",
+    "type": "menu",
+    "items": {
+      "loyalty": {
+        "title": "Loyalty API",
+        "href": "/api-reference/loyalty",
+        "newWindow": true
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "references": [
+    {
+      "name": "Loyalty Management API Reference",
+      "path": "./loyalty-management-openapi.json"
+    }
+  ]
+}

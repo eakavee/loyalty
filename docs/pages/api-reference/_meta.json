@@ -1,0 +1,14 @@
+{
+  "index": {
+    "title": "API Reference"
+  },
+  "loyalty": {
+    "title": "Loyalty API Reference",
+    "theme": {
+      "layout": "full"
+    },
+    "type": "page",
+    "display": "hidden",
+    "newWindow": true
+  }
+}
