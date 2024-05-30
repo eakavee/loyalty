@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.8
+
+### Patch Changes
+
+- [#23](https://github.com/oolio-group/loyalty/pull/23) [`340e85a`](https://github.com/oolio-group/loyalty/commit/340e85ac9d0eb8cd31c10c6ce894a1478490906f) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: addressed feedback and bug fixes
+
 ## 0.0.7
 
 ### Patch Changes
