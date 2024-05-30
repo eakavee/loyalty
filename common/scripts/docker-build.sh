@@ -19,6 +19,6 @@ fi
 docker build \
   -f $DOCKERFILE_PATH \
   -t $TAG1 $TAG2_ARG \
-  --build-arg PACKAGE="$PROJECT-$PACKAGE" --build-arg GITHUB_TOKEN=$GITHUB_TOKEN  --build-arg INFRAGISTICS_TOKEN=$INFRAGISTICS_TOKEN \
+  --build-arg PACKAGE="$PROJECT-$PACKAGE" --build-arg GITHUB_TOKEN=$GITHUB_TOKEN  \
   --platform="linux/amd64" \
   ../../
