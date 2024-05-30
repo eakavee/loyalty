@@ -2,10 +2,11 @@ import {
   ButtonIcon,
   Identifier,
   InputText,
+  LoadingIndicator,
   SelectMultiple,
 } from '@oolio-group/design-ui-react';
 import styles from './SelectProducts.module.css';
-import { EarnBy, EarningRule, PurchaseType } from '~/models/earning-rules';
+import { EarnBy, EarningRule, PurchaseType } from '~/models';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { capitalCase } from 'change-case';
 
@@ -13,9 +14,10 @@ const COLUMN_WIDTH = '1fr 80px 34px';
 
 interface Props {
   allProducts: { value: string; label: string }[];
+  loading: boolean;
 }
 
-export default function SelectProducts({ allProducts }: Props) {
+export default function SelectProducts({ allProducts, loading }: Props) {
   const { control, setValue, getValues } = useFormContext<EarningRule>();
   const { fields, remove } = useFieldArray({
     control,
@@ -58,79 +60,88 @@ export default function SelectProducts({ allProducts }: Props) {
   const selectedProducts = fields.map(item => item.refId);
 
   return (
-    <form>
-      <div className={styles.container}>
-        <Controller
-          name="payload.applicableItems"
-          control={control}
-          render={({ field }) => (
-            <SelectMultiple
-              {...field}
-              id="select-single"
-              options={allProducts}
-              placeholder="Search products by name or category to add..."
-              selectedOptions={selectedProducts}
-              onChange={handleSelectedProductChange}
-              containerStyles={styles.search}
-              data-test-id="select-earnable-items"
-            />
-          )}
-        />
-        <div
-          className="tableHeader"
-          style={{ gridTemplateColumns: COLUMN_WIDTH }}
-        >
-          <p className="tableHeaderText">{capitalCase(purchaseType)}</p>
-          <p className="tableHeaderText" style={{ textAlign: 'center' }}>
-            Points
-          </p>
-          <p></p>
+    <>
+      {loading ? (
+        <div className={styles.empty}>
+          <LoadingIndicator />
         </div>
-        {fields?.length > 0 ? (
-          fields.map((item, index) => (
+      ) : (
+        <form>
+          <div className={styles.container}>
+            <Controller
+              name="payload.applicableItems"
+              control={control}
+              render={({ field }) => (
+                <SelectMultiple
+                  {...field}
+                  id="select-single"
+                  options={allProducts}
+                  placeholder="Search products by name or category to add..."
+                  selectedOptions={selectedProducts}
+                  onChange={handleSelectedProductChange}
+                  containerStyles={styles.search}
+                  data-test-id="select-earnable-items"
+                />
+              )}
+            />
             <div
-              className="tableRow"
-              style={{
-                gridTemplateColumns: COLUMN_WIDTH,
-                paddingRight: '12px',
-              }}
-              key={item.id}
+              className="tableHeader"
+              style={{ gridTemplateColumns: COLUMN_WIDTH }}
             >
-              <div className={styles.entityName}>
-                <Identifier entity={purchaseType.toLowerCase()} />
-                <p>{productName(item.refId)}</p>
-              </div>
-              <Controller
-                name={`payload.applicableItems.${index}.pointsEarned`}
-                control={control}
-                render={({ field }) => (
-                  <InputText
-                    {...field}
-                    className={styles.inputPoints}
-                    numericOnly
-                    value={(field.value || 0).toString()}
-                    onChange={e => {
-                      field.onChange(parseInt(e.target.value));
-                    }}
-                    alignText="center"
-                  />
-                )}
-              />
-              <ButtonIcon
-                icon="times"
-                buttonStyle="negativeLight"
-                size={34}
-                onClick={() => handleDeleteItem(index)}
-                data-test-id="btn-remove-item"
-              />
+              <p className="tableHeaderText">{capitalCase(purchaseType)}</p>
+              <p className="tableHeaderText" style={{ textAlign: 'center' }}>
+                Points
+              </p>
+              <p></p>
             </div>
-          ))
-        ) : (
-          <div className={styles.empty}>
-            <p>No products added.</p>
+            {fields?.length > 0 ? (
+              fields.map((item, index) => (
+                <div
+                  className="tableRow"
+                  style={{
+                    gridTemplateColumns: COLUMN_WIDTH,
+                    paddingRight: '12px',
+                  }}
+                  key={item.id}
+                >
+                  <div className={styles.entityName}>
+                    <Identifier entity={purchaseType.toLowerCase()} />
+                    <p>{productName(item.refId)}</p>
+                  </div>
+                  <Controller
+                    name={`payload.applicableItems.${index}.pointsEarned`}
+                    control={control}
+                    render={({ field }) => (
+                      <InputText
+                        {...field}
+                        className={styles.inputPoints}
+                        numericOnly
+                        value={(field.value || 0).toString()}
+                        onChange={e => {
+                          field.onChange(parseInt(e.target.value));
+                        }}
+                        alignText="center"
+                        maxLength={8}
+                      />
+                    )}
+                  />
+                  <ButtonIcon
+                    icon="times"
+                    buttonStyle="negativeLight"
+                    size={34}
+                    onClick={() => handleDeleteItem(index)}
+                    data-test-id="btn-remove-item"
+                  />
+                </div>
+              ))
+            ) : (
+              <div className={styles.empty}>
+                <p>No products added.</p>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </form>
+        </form>
+      )}
+    </>
   );
 }

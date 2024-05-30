@@ -4,12 +4,13 @@ import {
   useFieldArray,
   useFormContext,
 } from 'react-hook-form';
-import { RedemptionType, RewardRule } from '~/models/reward-rules';
+import { RedemptionType, RewardRule } from '~/models';
 import styles from '../EarningRule/SelectProducts.module.css';
 import {
   SelectMultiple,
   Identifier,
   ButtonIcon,
+  LoadingIndicator,
 } from '@oolio-group/design-ui-react';
 import { capitalCase } from 'change-case';
 import { redemptionTypeMap } from '~/constants/rewardRule';
@@ -18,9 +19,10 @@ const COLUMN_WIDTH = '1fr 34px';
 
 interface Props {
   allProducts: { value: string; label: string }[];
+  loading: boolean;
 }
 
-export default function SelectProducts({ allProducts }: Props) {
+export default function SelectProducts({ allProducts, loading }: Props) {
   const { control, getValues } = useFormContext<RewardRule>();
   const { fields, remove, replace } = useFieldArray({
     control,
@@ -57,65 +59,73 @@ export default function SelectProducts({ allProducts }: Props) {
   };
 
   return (
-    <form>
-      <div className={styles.container}>
-        <Controller
-          name="payload.applicableItems"
-          control={control}
-          render={({ field }) => (
-            <SelectMultiple
-              {...field}
-              id="select-single"
-              options={allProducts}
-              placeholder="Search products by name or category to add..."
-              selectedOptions={field?.value?.map(item => item.refId)}
-              onChange={e => {
-                selectProductHandler(field, e);
-              }}
-              containerStyles={styles.search}
-              data-test-id="select-earnable-items"
-            />
-          )}
-        />
-        <div
-          className="tableHeader"
-          style={{ gridTemplateColumns: COLUMN_WIDTH }}
-        >
-          <p className="tableHeaderText">{capitalCase(redemptionType)}</p>
-          <p className="tableHeaderText" style={{ textAlign: 'center' }}>
-            Points
-          </p>
-          <p></p>
+    <>
+      {loading ? (
+        <div className={styles.empty}>
+          <LoadingIndicator />
         </div>
-        {fields?.length > 0 ? (
-          fields.map((item, index) => (
+      ) : (
+        <form>
+          <div className={styles.container}>
+            <Controller
+              name="payload.applicableItems"
+              control={control}
+              render={({ field }) => (
+                <SelectMultiple
+                  {...field}
+                  id="select-single"
+                  options={allProducts}
+                  placeholder="Search products by name or category to add..."
+                  selectedOptions={field?.value?.map(item => item.refId)}
+                  onChange={e => {
+                    selectProductHandler(field, e);
+                  }}
+                  containerStyles={styles.search}
+                  data-test-id="select-earnable-items"
+                />
+              )}
+            />
             <div
-              className="tableRow"
-              style={{
-                gridTemplateColumns: COLUMN_WIDTH,
-                paddingRight: '12px',
-              }}
-              key={item.id}
+              className="tableHeader"
+              style={{ gridTemplateColumns: COLUMN_WIDTH }}
             >
-              <div className={styles.entityName}>
-                <Identifier entity="product" />
-                <p>{productName(item.refId)}</p>
-              </div>
-              <ButtonIcon
-                icon="times"
-                buttonStyle="negativeLight"
-                size={34}
-                onClick={() => handleDeleteItem(index)}
-                data-test-id="btn-remove-item"
-              />
+              <p className="tableHeaderText">{capitalCase(redemptionType)}</p>
+              <p className="tableHeaderText" style={{ textAlign: 'center' }}>
+                Points
+              </p>
+              <p></p>
             </div>
-          ))
-        ) : (
-          <div className={styles.empty}>
-            <p>No products added.</p>
+            {fields?.length > 0 ? (
+              fields.map((item, index) => (
+                <div
+                  className="tableRow"
+                  style={{
+                    gridTemplateColumns: COLUMN_WIDTH,
+                    paddingRight: '12px',
+                  }}
+                  key={item.id}
+                >
+                  <div className={styles.entityName}>
+                    <Identifier entity="product" />
+                    <p>{productName(item.refId)}</p>
+                  </div>
+                  <ButtonIcon
+                    icon="times"
+                    buttonStyle="negativeLight"
+                    size={34}
+                    onClick={() => handleDeleteItem(index)}
+                    data-test-id="btn-remove-item"
+                  />
+                </div>
+              ))
+            ) : (
+              <div className={styles.empty}>
+                <p>No products added.</p>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-    </form>
+        </form>
+      )}
+    </>
   );
 }

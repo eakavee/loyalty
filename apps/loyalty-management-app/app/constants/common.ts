@@ -9,3 +9,5 @@ export const AMOUNT_TYPE = [
   },
   { label: CURRENCY.Dollar, value: 'AMOUNT' },
 ];
+
+export const ALL_LOCATIONS = 'ALL_LOCATIONS';

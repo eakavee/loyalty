@@ -1,22 +1,25 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Modal } from '@oolio-group/design-ui-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { EarnBy, EarningRule, PurchaseType } from '~/models/earning-rules';
 import schema from '~/schemas/earningRule';
 import CreateAndUpdateEarningRule from './CreateAndUpdateEarningRule';
 import SelectProducts from './SelectProducts';
 import { capitalCase } from 'change-case';
 import { Program } from '~/models/program';
+import { transformData } from '~/utils/common';
+import { Product, Location, EarnBy, EarningRule, PurchaseType } from '~/models';
+import { useProducts } from '~/hooks/useProducts';
 
 interface Props {
   onCreateAndUpdate: (data: EarningRule) => void;
-  allLocations: { value: string; label: string }[];
-  allProducts: { value: string; label: string }[];
+  allLocations: Location[];
+  allProducts: Product[];
   program: Program;
   selectedRule?: EarningRule;
   showModal: boolean;
   onHide: () => void;
+  orgId: string;
 }
 
 export default function EarningRuleModal(props: Props) {
@@ -28,12 +31,36 @@ export default function EarningRuleModal(props: Props) {
     onHide,
     allProducts,
     program,
+    orgId,
   } = props;
+
+  const transformedProductData = transformData(allProducts, 'name', 'posId');
+  const transformedLocationData = transformData(
+    allLocations,
+    'name',
+    'posLocationId',
+  );
+
   const methods = useForm({
     defaultValues: selectedRule as EarningRule,
     resolver: yupResolver(schema),
     mode: 'all',
   });
+
+  const locations = methods.watch('locations');
+
+  const locationOOMIds = useMemo(() => {
+    return locations?.map(posLocationId => {
+      const location = allLocations.find(
+        location => location.posLocationId === posLocationId,
+      );
+      return location?.id as string;
+    });
+  }, [allLocations, locations]);
+  const { data: productsFromLocation, loading } = useProducts(
+    locationOOMIds,
+    orgId,
+  );
 
   useEffect(() => {
     methods.reset(selectedRule || {});
@@ -115,14 +142,17 @@ export default function EarningRuleModal(props: Props) {
       <FormProvider {...methods}>
         {!showSelectionModal ? (
           <CreateAndUpdateEarningRule
-            allLocations={allLocations || []}
+            allLocations={transformedLocationData || []}
             program={program}
             onCreateAndUpdate={onCreateAndUpdate}
             reference={formRef}
             ruleType={earnBy}
           />
         ) : (
-          <SelectProducts allProducts={allProducts} />
+          <SelectProducts
+            allProducts={productsFromLocation || transformedProductData}
+            loading={loading}
+          />
         )}
       </FormProvider>
     </Modal>

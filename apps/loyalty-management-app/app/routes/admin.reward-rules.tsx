@@ -14,17 +14,20 @@ import {
 } from '@remix-run/react';
 import { useEffect, useState } from 'react';
 import Layout from '~/components/Layout/AdminLayout';
-import { Location } from '~/models/locations';
-import { Product } from '~/models/products';
-import { ApplicableItemPayload, RewardRule } from '~/models/reward-rules';
 import { processAuth } from '~/services/authentication.server';
 import { getRewardRule } from '~/services/reward-rules.server';
 import { loader as adminLoader } from './admin';
 import styles from '~/styles/admin.earning-rules.module.css';
 import RewardRuleModal from '~/components/Modals/RewardRule/RewardRuleModal';
-import { transformData } from '~/utils/common';
-import { ApiResponse, Status } from '~/models/common';
-import { Program } from '~/models/program';
+import {
+  ApiResponse,
+  ApplicableItemPayload,
+  Location,
+  Product,
+  Program,
+  RewardRule,
+  Status,
+} from '~/models';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Reward Rules' }];
@@ -35,15 +38,16 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const rewardRule = await getRewardRule(org.id);
   return {
     rewardRule: rewardRule?.items,
+    orgId: org.id,
   };
 };
 
 export default function RewardRulesSettings() {
-  const { rewardRule } = useLoaderData<typeof loader>();
+  const { rewardRule, orgId } = useLoaderData<typeof loader>();
   const [openRuleId, setOpenRuleId] = useState<string>('');
   const [selectedRule, setSelectedRule] = useState<RewardRule>();
   const [showRuleModal, setShowRuleModal] = useState(false);
-  const fetcher = useFetcher();
+  const { data, ...fetcher } = useFetcher();
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.locations as Location[];
   const products = useRouteLoaderData<typeof adminLoader>('routes/admin')
@@ -56,8 +60,8 @@ export default function RewardRulesSettings() {
   const [message, setMessage] = useState<string>('');
 
   useEffect(() => {
-    if ((fetcher.data as ApiResponse)?.status === Status.BAD_REQUEST) {
-      (fetcher.data as ApiResponse)?.errors?.map(err => {
+    if ((data as ApiResponse)?.status === Status.BAD_REQUEST) {
+      (data as ApiResponse)?.errors?.map(err => {
         showNotification({
           message: err.message,
           type: 'toast',
@@ -66,16 +70,17 @@ export default function RewardRulesSettings() {
       });
     } else if (
       // null case handles the case for delete
-      fetcher.data === null ||
-      (fetcher.data && !(fetcher.data as ApiResponse)?.status)
+      message &&
+      (data === null || (data && !(data as ApiResponse)?.status))
     ) {
       showNotification({
         message: message,
         type: 'toast',
         style: 'positive',
       });
+      setMessage('');
     }
-  }, [fetcher.data, message]);
+  }, [data, message]);
 
   const productName = (refId: string): string | undefined => {
     const foundProduct = products.find(product => product.posId === refId);
@@ -83,12 +88,6 @@ export default function RewardRulesSettings() {
   };
 
   const isDeleteDisabled: boolean = rewardRule?.length === 1;
-  const transformedLocationData = transformData(
-    locations,
-    'name',
-    'posLocationId',
-  );
-  const transformedProductData = transformData(products, 'name', 'posId');
   const onDeleteEarningRule = (data: RewardRule) => {
     const formData = new FormData();
     formData.append('json', JSON.stringify(data));
@@ -97,12 +96,10 @@ export default function RewardRulesSettings() {
         method: 'DELETE',
         action: `/admin/reward-rules/${data.id}/action/delete`,
       });
-      if (fetcher.state === 'idle') {
-        setMessage('Earning rule deleted successfully!');
-      }
+      setMessage('Reward rule deleted successfully!');
     } catch (error) {
       showNotification({
-        message: 'Error deleting earning rule!',
+        message: 'An error occurred while deleting reward rule!',
         type: 'toast',
         style: 'negative',
       });
@@ -146,7 +143,7 @@ export default function RewardRulesSettings() {
       }
     } catch (error) {
       showNotification({
-        message: 'Error updating reward rule',
+        message: 'An error occurred while updating reward rule!',
         type: 'toast',
         style: 'negative',
       });
@@ -260,11 +257,12 @@ export default function RewardRulesSettings() {
           onCreateAndUpdate={
             !selectedRule ? onCreateRewardRule : onUpdateRewardRule
           }
-          allLocations={transformedLocationData}
-          allProducts={transformedProductData}
+          allLocations={locations}
+          allProducts={products}
           showModal={showRuleModal}
           program={program}
           onHide={showRewardRuleModal}
+          orgId={orgId}
         />
       </Section>
     </Layout>

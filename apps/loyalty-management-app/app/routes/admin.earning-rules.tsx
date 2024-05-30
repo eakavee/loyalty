@@ -18,13 +18,16 @@ import { processAuth } from '~/services/authentication.server';
 import { getEarningRule } from '~/services/earning-rules.server';
 import styles from '~/styles/admin.earning-rules.module.css';
 import { loader as adminLoader } from './admin';
-import { ApplicableItem, EarningRule } from '~/models/earning-rules';
-import { ApiResponse, Status } from '~/models/common';
 import EarningRuleModal from '~/components/Modals/EarningRule/EarningRuleModal';
-import { Location } from '~/models/locations';
-import { Product } from '~/models/products';
-import { transformData } from '~/utils/common';
-import { Program } from '~/models/program';
+import {
+  ApiResponse,
+  ApplicableItem,
+  EarningRule,
+  Location,
+  Product,
+  Program,
+  Status,
+} from '~/models';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Earning Rules' }];
@@ -36,14 +39,15 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return {
     earningRule: earningRule?.items,
     cursor: earningRule?.nextCursor,
+    orgId: org.id,
   };
 };
 
 export default function EarningRulesSettings() {
-  const { earningRule } = useLoaderData<typeof loader>();
+  const { earningRule, orgId } = useLoaderData<typeof loader>();
   const [selectedRule, setSelectedRule] = useState<EarningRule>();
   const [showRuleModal, setShowRuleModal] = useState(false);
-  const fetcher = useFetcher();
+  const { data, ...fetcher } = useFetcher();
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.locations as Location[];
   const products = useRouteLoaderData<typeof adminLoader>('routes/admin')
@@ -58,29 +62,27 @@ export default function EarningRulesSettings() {
   };
 
   useEffect(() => {
-    if ((fetcher.data as ApiResponse)?.status === Status.BAD_REQUEST) {
-      (fetcher.data as ApiResponse)?.errors?.map(err => {
+    if ((data as ApiResponse)?.status === Status.BAD_REQUEST) {
+      (data as ApiResponse)?.errors?.map(err => {
         showNotification({
           message: err.message,
           type: 'toast',
           style: 'negative',
         });
       });
-    } else if (fetcher.data && !(fetcher.data as ApiResponse)?.status) {
+    } else if (
+      // null case handles the case for delete
+      message &&
+      (data === null || (data && !(data as ApiResponse)?.status))
+    ) {
       showNotification({
         message: message,
         type: 'toast',
         style: 'positive',
       });
+      setMessage('');
     }
-  }, [fetcher.data, message]);
-
-  const transformedLocationData = transformData(
-    locations,
-    'name',
-    'posLocationId',
-  );
-  const transformedProductData = transformData(products, 'name', 'posId');
+  }, [data, message]);
 
   const onDeleteEarningRule = (data: EarningRule) => {
     const formData = new FormData();
@@ -95,7 +97,7 @@ export default function EarningRulesSettings() {
       }
     } catch (error) {
       showNotification({
-        message: 'Error deleting earning rule!',
+        message: 'An error occurred while deleting earning rule!',
         type: 'toast',
         style: 'negative',
       });
@@ -139,7 +141,7 @@ export default function EarningRulesSettings() {
       }
     } catch (error) {
       showNotification({
-        message: 'Error updating earning rule!',
+        message: 'An error occurred while updating earning rule!',
         type: 'toast',
         style: 'negative',
       });
@@ -260,11 +262,12 @@ export default function EarningRulesSettings() {
           onCreateAndUpdate={
             !selectedRule ? onCreateEarningRule : onUpdateEarningRule
           }
-          allLocations={transformedLocationData}
-          allProducts={transformedProductData}
+          allLocations={locations}
+          allProducts={products}
           program={program}
           showModal={showRuleModal}
           onHide={showEarningRuleModal}
+          orgId={orgId}
         />
       </Section>
     </Layout>

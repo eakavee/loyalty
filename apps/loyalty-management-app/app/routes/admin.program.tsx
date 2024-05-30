@@ -3,7 +3,11 @@ import {
   type LoaderFunctionArgs,
   type MetaFunction,
 } from '@remix-run/node';
-import { useFetcher, useLoaderData } from '@remix-run/react';
+import {
+  useFetcher,
+  useLoaderData,
+  useRouteLoaderData,
+} from '@remix-run/react';
 import { Controller, useForm } from 'react-hook-form';
 import Layout from '~/components/Layout/AdminLayout';
 import { processAuth } from '~/services/authentication.server';
@@ -20,13 +24,19 @@ import {
   InputText,
   ScreenFooter,
   Section,
+  SelectMultiple,
   showNotification,
 } from '@oolio-group/design-ui-react';
-import type { Program } from '~/models/program';
-import { filterNullableToSubmit, formDataToObject } from '~/utils/common';
+import {
+  filterNullableToSubmit,
+  formDataToObject,
+  transformData,
+} from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
 import { generateDefaultProgram } from '~/utils/program';
 import { useEffect } from 'react';
+import type { Location, Program } from '~/models';
+import type { loader as adminLoader } from './admin';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Loyalty Settings' }];
@@ -74,6 +84,18 @@ export default function ProgramSettings() {
     resolver: yupResolver(schema),
     mode: 'all',
   });
+  const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
+    ?.locations as Location[];
+
+  const transformedLocationData = transformData(
+    locations,
+    'name',
+    'posLocationId',
+  );
+
+  const selectedLocations = transformedLocationData.map(
+    location => location.value,
+  );
 
   const onUpdateProgram = (data: Program) => {
     fetcher.submit(filterNullableToSubmit(data), { method: 'PUT' });
@@ -111,90 +133,102 @@ export default function ProgramSettings() {
           </fetcher.Form>
         </Section>
       ) : (
-        <Section
-          data-test-id="main-section-program"
-          id="main-section"
-          title="Details"
-        >
-          <form onSubmit={handleSubmit(onUpdateProgram)}>
-            <div data-test-id="input-program-name" className="formRow">
-              <Controller
-                name="name"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <InputText
-                    {...field}
-                    title="Name"
-                    errorMessage={fieldState.error?.message}
-                    containerStyles="inputHalf"
-                    placeholder="Enter name..."
-                  />
-                )}
-              />
-            </div>
-            <div className="formRow" data-test-id="row-terms">
-              <Controller
-                name="singularTerm"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <InputText
-                    {...field}
-                    title="Points Alias (Singular)"
-                    errorMessage={fieldState.error?.message}
-                    containerStyles="inputHalf"
-                    placeholder="Enter alias..."
-                    data-test-id="input-singular-term"
-                  />
-                )}
-              />
-              <Controller
-                name="pluralTerm"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <InputText
-                    {...field}
-                    title="Points Alias (Plural)"
-                    errorMessage={fieldState.error?.message}
-                    containerStyles="inputHalf"
-                    placeholder="Enter alias..."
-                    data-test-id="input-plural-term"
-                  />
-                )}
-              />
-            </div>
-            <div className="formRow" data-test-id="row-description">
-              <Controller
-                name="description"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <InputMultiline
-                    {...field}
-                    title="Description"
-                    errorMessage={fieldState.error?.message}
-                    containerStyles="inputFluid"
-                    placeholder="Enter description..."
-                    value={field.value || ''}
-                    data-test-id="input-description"
-                  />
-                )}
-              />
-            </div>
-            <div data-test-id="dock" className={styles.dock}>
-              <ScreenFooter
-                rhs={
-                  <ButtonText
-                    label="Save"
-                    buttonStyle="positive"
-                    type="submit"
-                    loading={fetcher.state !== 'idle'}
-                    disabled={!formState.isValid}
-                    data-test-id="btn-program-save"
-                  />
-                }
-              />
-            </div>
-          </form>
-        </Section>
+        <>
+          <Section
+            data-test-id="main-section-program"
+            id="main-section"
+            title="Details"
+          >
+            <form onSubmit={handleSubmit(onUpdateProgram)}>
+              <div data-test-id="input-program-name" className="formRow">
+                <Controller
+                  name="name"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InputText
+                      {...field}
+                      title="Name"
+                      errorMessage={fieldState.error?.message}
+                      containerStyles="inputHalf"
+                      placeholder="Enter name..."
+                    />
+                  )}
+                />
+              </div>
+              <div className="formRow" data-test-id="row-terms">
+                <Controller
+                  name="singularTerm"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InputText
+                      {...field}
+                      title="Points Alias (Singular)"
+                      errorMessage={fieldState.error?.message}
+                      containerStyles="inputHalf"
+                      placeholder="Enter alias..."
+                      data-test-id="input-singular-term"
+                    />
+                  )}
+                />
+                <Controller
+                  name="pluralTerm"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InputText
+                      {...field}
+                      title="Points Alias (Plural)"
+                      errorMessage={fieldState.error?.message}
+                      containerStyles="inputHalf"
+                      placeholder="Enter alias..."
+                      data-test-id="input-plural-term"
+                    />
+                  )}
+                />
+              </div>
+              <div className="formRow" data-test-id="row-description">
+                <Controller
+                  name="description"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InputMultiline
+                      {...field}
+                      title="Description"
+                      errorMessage={fieldState.error?.message}
+                      containerStyles="inputFluid"
+                      placeholder="Enter description..."
+                      value={field.value || ''}
+                      data-test-id="input-description"
+                    />
+                  )}
+                />
+              </div>
+              <div data-test-id="dock" className={styles.dock}>
+                <ScreenFooter
+                  rhs={
+                    <ButtonText
+                      label="Save"
+                      buttonStyle="positive"
+                      type="submit"
+                      loading={fetcher.state !== 'idle'}
+                      disabled={!formState.isValid}
+                      data-test-id="btn-program-save"
+                    />
+                  }
+                />
+              </div>
+            </form>
+          </Section>
+          <Section id="connections" title="Connections">
+            <SelectMultiple
+              id="stores"
+              title="Stores"
+              containerStyles="inputFluid"
+              selectedOptions={selectedLocations || []}
+              options={transformedLocationData}
+              disabled
+            />
+          </Section>
+        </>
       )}
     </Layout>
   );

@@ -6,8 +6,7 @@ import {
 } from '@oolio-group/design-ui-react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { CURRENCY } from '~/constants/common';
-import { EarnBy, EarningRule } from '~/models/earning-rules';
-import { Program } from '~/models/program';
+import { Program, EarnBy, EarningRule } from '~/models';
 
 const EARN_BY_OPTIONS = [
   {
@@ -55,6 +54,7 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                 containerStyles="inputHalf"
                 placeholder="Enter name..."
                 data-test-id="input-rule-name"
+                maxLength={200}
               />
             )}
           />
@@ -68,8 +68,8 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                 title="Location"
                 containerStyles="inputHalf"
                 errorMessage={fieldState.error?.message}
-                options={allLocations}
                 selectedOptions={field?.value || []}
+                options={allLocations}
                 data-test-id="select-rule-location"
                 placeholder="Select locations..."
               />
@@ -112,6 +112,7 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                   field.onChange(parseInt(e.target.value));
                 }}
                 data-test-id="input-points-earned"
+                maxLength={8}
               />
             )}
           />
@@ -136,6 +137,7 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                       field.onChange(parseInt(e.target.value));
                     }}
                     data-test-id="input-amount-spent"
+                    maxLength={8}
                   />
                 )}
               />

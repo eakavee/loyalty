@@ -1,23 +1,32 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Modal } from '@oolio-group/design-ui-react';
 import { capitalCase } from 'change-case';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { AmountType, RewardRule, RewardType } from '~/models/reward-rules';
 import schema from '~/schemas/rewardRule';
 import CreateAndUpdateRewardRule from './CreateAndUpdateRewardRule';
 import SelectProducts from './SelectProducts';
 import { redemptionTypeMap } from '~/constants/rewardRule';
-import { Program } from '~/models/program';
+import {
+  AmountType,
+  Location,
+  Product,
+  Program,
+  RewardRule,
+  RewardType,
+} from '~/models';
+import { transformData } from '~/utils/common';
+import { useProducts } from '~/hooks/useProducts';
 
 interface Props {
   onCreateAndUpdate: (data: RewardRule) => void;
-  allLocations: { value: string; label: string }[];
-  allProducts: { value: string; label: string }[];
+  allLocations: Location[];
+  allProducts: Product[];
   program: Program;
   selectedRule?: RewardRule;
   showModal: boolean;
   onHide: () => void;
+  orgId: string;
 }
 
 export default function RewardRuleModal(props: Props) {
@@ -29,9 +38,17 @@ export default function RewardRuleModal(props: Props) {
     onHide,
     allProducts,
     program,
+    orgId,
   } = props;
   const [showSelectionModal, setShowSelectionModal] = useState(false);
+  const transformedProductData = transformData(allProducts, 'name', 'posId');
   const formRef = useRef<HTMLFormElement>(null);
+
+  const transformedLocationData = transformData(
+    allLocations,
+    'name',
+    'posLocationId',
+  );
 
   const methods = useForm({
     defaultValues: selectedRule as RewardRule,
@@ -39,6 +56,19 @@ export default function RewardRuleModal(props: Props) {
     mode: 'all',
   });
   const rewardType = methods.watch('rewardType');
+  const locations = methods.watch('locations');
+  const locationOOMIds = useMemo(() => {
+    return locations?.map(posLocationId => {
+      const location = allLocations.find(
+        location => location.posLocationId === posLocationId,
+      );
+      return location?.id as string;
+    });
+  }, [allLocations, locations]);
+  const { data: productsFromLocation, loading } = useProducts(
+    locationOOMIds,
+    orgId,
+  );
 
   useEffect(() => {
     methods.reset(selectedRule || {});
@@ -125,14 +155,17 @@ export default function RewardRuleModal(props: Props) {
       <FormProvider {...methods}>
         {!showSelectionModal ? (
           <CreateAndUpdateRewardRule
-            allLocations={allLocations || []}
+            allLocations={transformedLocationData || []}
             onCreateAndUpdate={onCreateAndUpdate}
             reference={formRef}
             ruleType={rewardType}
             program={program}
           />
         ) : (
-          <SelectProducts allProducts={allProducts} />
+          <SelectProducts
+            allProducts={productsFromLocation || transformedProductData}
+            loading={loading}
+          />
         )}
       </FormProvider>
     </Modal>

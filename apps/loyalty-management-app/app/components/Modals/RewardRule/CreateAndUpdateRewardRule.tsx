@@ -5,9 +5,8 @@ import {
   SelectMultiple,
 } from '@oolio-group/design-ui-react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { AmountType, RewardRule, RewardType } from '~/models/reward-rules';
 import { AMOUNT_TYPE, CURRENCY } from '~/constants/common';
-import { Program } from '~/models/program';
+import { Program, AmountType, RewardRule, RewardType } from '~/models';
 
 const REWARD_TYPE_OPTIONS = [
   {
@@ -67,6 +66,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                 containerStyles="inputHalf"
                 placeholder="Enter name..."
                 data-test-id="input-rule-name"
+                maxLength={200}
               />
             )}
           />
@@ -80,8 +80,8 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                 title="Location"
                 containerStyles="inputHalf"
                 errorMessage={fieldState.error?.message}
-                options={allLocations}
                 selectedOptions={field?.value || []}
+                options={allLocations}
                 data-test-id="select-rule-location"
                 placeholder="Select locations..."
               />
@@ -120,6 +120,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                   field.onChange(parseInt(e.target.value));
                 }}
                 data-test-id="input-points-required"
+                maxLength={8}
               />
             )}
           />
@@ -160,6 +161,9 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                       });
                     }}
                     data-test-id="input-amount-spent"
+                    maxLength={
+                      field.value.type === AmountType.PERCENTAGE ? 3 : 8
+                    }
                   />
                 );
               }}
@@ -183,6 +187,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                       field.onChange(parseInt(e.target.value));
                     }}
                     data-test-id="input-maximum-discount"
+                    maxLength={8}
                   />
                 )}
               />
