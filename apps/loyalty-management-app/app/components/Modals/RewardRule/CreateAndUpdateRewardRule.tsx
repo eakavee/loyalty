@@ -2,11 +2,11 @@ import {
   InputText,
   InputWithSelect,
   Select,
-  SelectMultiple,
 } from '@oolio-group/design-ui-react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { AMOUNT_TYPE, CURRENCY } from '~/constants/common';
 import { Program, AmountType, RewardRule, RewardType } from '~/models';
+import SelectMultiple from '~/components/Select/SelectMultiple';
 
 const REWARD_TYPE_OPTIONS = [
   {
@@ -80,10 +80,11 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                 title="Location"
                 containerStyles="inputHalf"
                 errorMessage={fieldState.error?.message}
-                selectedOptions={field?.value || []}
+                selectedOptions={field?.value}
                 options={allLocations}
-                data-test-id="select-rule-location"
                 placeholder="Select locations..."
+                data-test-id="select-rule-location"
+                selectAllLabel="All Locations"
               />
             )}
           />

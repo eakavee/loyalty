@@ -65,6 +65,7 @@ export default function RewardRuleModal(props: Props) {
       return location?.id as string;
     });
   }, [allLocations, locations]);
+
   const { data: productsFromLocation, loading } = useProducts(
     locationOOMIds,
     orgId,
