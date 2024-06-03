@@ -30,7 +30,7 @@ import {
 } from '~/models';
 
 export const meta: MetaFunction = () => {
-  return [{ title: 'Reward Rules' }];
+  return [{ title: 'Rewards' }];
 };
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
@@ -96,10 +96,10 @@ export default function RewardRulesSettings() {
         method: 'DELETE',
         action: `/admin/reward-rules/${data.id}/action/delete`,
       });
-      setMessage('Reward rule deleted successfully!');
+      setMessage('Reward deleted successfully!');
     } catch (error) {
       showNotification({
-        message: 'An error occurred while deleting reward rule!',
+        message: 'An error occurred while deleting reward!',
         type: 'toast',
         style: 'negative',
       });
@@ -115,13 +115,13 @@ export default function RewardRulesSettings() {
         action: '/admin/reward-rules/action/create',
       });
       if (fetcher.state === 'idle') {
-        setMessage('Reward rule created successfully!');
+        setMessage('Reward created successfully!');
         setShowRuleModal(false);
         setSelectedRule(undefined);
       }
     } catch (error) {
       showNotification({
-        message: 'An error occurred while creating reward rule!',
+        message: 'An error occurred while creating reward!',
         type: 'toast',
         style: 'negative',
       });
@@ -137,13 +137,13 @@ export default function RewardRulesSettings() {
         action: `/admin/reward-rules/${data.id}/action/update`,
       });
       if (fetcher.state === 'idle') {
-        setMessage('Reward rule updated successfully!');
+        setMessage('Reward updated successfully!');
         setShowRuleModal(false);
         setSelectedRule(undefined);
       }
     } catch (error) {
       showNotification({
-        message: 'An error occurred while updating reward rule!',
+        message: 'An error occurred while updating reward!',
         type: 'toast',
         style: 'negative',
       });
@@ -156,10 +156,10 @@ export default function RewardRulesSettings() {
   };
 
   return (
-    <Layout data-test-id="layout-reward-rules" title="Reward Rules">
+    <Layout data-test-id="layout-reward-rules" title="Rewards">
       <Section
         id="main-section"
-        title="Reward Rules"
+        title="Rewards"
         subtitle="Create benefits and incentives for members in exchange for accumulated points to encourage engagement."
         layoutWidth="medium"
         data-test-id="section-reward-rule"

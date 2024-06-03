@@ -139,7 +139,7 @@ export default function RewardRuleModal(props: Props) {
       id="reward-rule-modal"
       title={
         !showSelectionModal
-          ? 'Reward Rule'
+          ? 'Rewards'
           : `Select Eligible ${capitalCase(redemptionType)}`
       }
       show={showModal}

@@ -59,8 +59,8 @@ export default function Admin() {
             {
               id: 'earning-rule',
               icon: 'star',
-              title: 'Reward Rules',
-              route: '/admin/reward-rules',
+              title: 'Rewards',
+              route: '/admin/rewards',
             },
             {
               id: 'program',
