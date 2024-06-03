@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-app
 
+## 0.0.10
+
+### Patch Changes
+
+- [#27](https://github.com/oolio-group/loyalty/pull/27) [`687f451`](https://github.com/oolio-group/loyalty/commit/687f451068b53c33dc4ea50de99c0d1957b05037) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: add all location support
+
+- [#29](https://github.com/oolio-group/loyalty/pull/29) [`c62c36e`](https://github.com/oolio-group/loyalty/commit/c62c36e16e560a6d6f21b288b583c274cd5093ef) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: update labels for Reward Rules
+
 ## 0.0.9
 
 ### Patch Changes
