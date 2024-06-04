@@ -1,0 +1,191 @@
+import { Order } from '@oolio-group/oom-types';
+import { LoyaltyApi } from './main';
+import fetchMock from 'jest-fetch-mock';
+
+describe('Loyalty request URL and headers', () => {
+  const api = new LoyaltyApi({
+    baseUrl: 'https://loyalty.oolio.dev/api/v0/',
+    organization: '#org-test',
+    token: 'test-token',
+  });
+  beforeEach(() => {
+    fetchMock.mockResponse(() => {
+      return Promise.resolve({
+        body: JSON.stringify({
+          availableBalance: 0,
+          lifeTimeBalance: 0,
+        }),
+      });
+    });
+  });
+
+  it('should build proper url path without duplicated slashes', async () => {
+    await api.getMemberBalance('@test-mem-id');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const params = fetchMock.mock.calls[0];
+    // ensure url is properly build and encoded
+    expect(params[0]).toEqual(
+      `https://loyalty.oolio.dev/api/v0/organization/${encodeURIComponent(
+        '#org-test',
+      )}/members/${encodeURIComponent('@test-mem-id')}/balance`,
+    );
+  });
+
+  it('should include token in Authorization header', async () => {
+    await api.getMemberBalance('test-mem-id');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const params = fetchMock.mock.calls[0];
+    expect(params[1]).toHaveProperty('headers');
+    expect(params[1]?.headers).toEqual(
+      expect.objectContaining({ Authorization: 'Bearer test-token' }),
+    );
+  });
+
+  it('should work with a token store', async () => {
+    const api = new LoyaltyApi({
+      baseUrl: 'https://loyalty.oolio.dev/api/v0/',
+      organization: 'test',
+      tokenStore: {
+        getToken() {
+          return 'test-token-from-store';
+        },
+      },
+    });
+
+    await api.getMemberBalance('test-mem-id');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const params = fetchMock.mock.calls[0];
+    expect(params[1]).toHaveProperty('headers');
+    expect(params[1]?.headers).toEqual(
+      expect.objectContaining({
+        Authorization: 'Bearer test-token-from-store',
+      }),
+    );
+  });
+
+  it('should throw error for non-2xx response', async () => {
+    fetchMock.mockResponse(() => {
+      return Promise.resolve({
+        init: {
+          status: 400,
+        },
+        body: JSON.stringify({
+          status: 'Failure',
+          message: 'Something went wrong',
+        }),
+      });
+    });
+
+    expect(api.getMemberBalance('@test-mem-id')).rejects.toEqual(
+      expect.objectContaining({
+        message: 'Bad Request',
+        body: {
+          status: 'Failure',
+          message: 'Something went wrong',
+        },
+      }),
+    );
+  });
+});
+
+describe('API integrations - valid endpoints and methods', () => {
+  const api = new LoyaltyApi({
+    baseUrl: 'https://loyalty.oolio.dev/api/v0',
+    token: 'test-token',
+    organization: 'test-cafe',
+  });
+  const memberId = 'test-mem-id';
+  const order: Order = {
+    id: 'test-order',
+    externalOrderRef: 'test-order-ext-id',
+    posDisplayId: 'NO-0001',
+    posLocationId: 'test-store',
+  } as Order;
+
+  beforeAll(() => {
+    // mock successfull API calls
+    fetchMock.mockResponse('{}', { status: 200 });
+  });
+
+  it('should fire a GET to get balance', async () => {
+    await api.getMemberBalance(memberId);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/balance',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it('should throw an error when getting balance without member ID', () => {
+    expect(() => api.getMemberBalance('')).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+  });
+
+  it('should fire a GET to get available rewards', async () => {
+    await api.getMemberAvailableRewards(memberId);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/rewards',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it('should throw an error when getting rewards without member ID', () => {
+    expect(() => api.getMemberAvailableRewards('')).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+  });
+
+  it('should fire a POST with order to estimate earning points', async () => {
+    await api.estimateEarningPoints(memberId, order);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/estimate-points',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify(order),
+      }),
+    );
+  });
+
+  it('should throw errors when estimate points without valid params', () => {
+    expect(() => api.estimateEarningPoints('', order)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+    expect(() =>
+      api.estimateEarningPoints(memberId, undefined as unknown as Order),
+    ).toThrow(
+      expect.objectContaining({ message: 'Order can not be null or empty' }),
+    );
+    expect(() => api.estimateEarningPoints(memberId, {} as Order)).toThrow(
+      expect.objectContaining({ message: 'Order can not be null or empty' }),
+    );
+  });
+
+  it('should fire a POST with order to estimate redemptions', async () => {
+    await api.estimateRedemptions(memberId, order);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/estimate-redemption',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify(order),
+      }),
+    );
+  });
+
+  it('should throw errors when estimate redemptions without valid params', () => {
+    expect(() => api.estimateRedemptions('', order)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+    expect(() =>
+      api.estimateRedemptions(memberId, undefined as unknown as Order),
+    ).toThrow(
+      expect.objectContaining({ message: 'Order can not be null or empty' }),
+    );
+    expect(() => api.estimateRedemptions(memberId, {} as Order)).toThrow(
+      expect.objectContaining({ message: 'Order can not be null or empty' }),
+    );
+  });
+});

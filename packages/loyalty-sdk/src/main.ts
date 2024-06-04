@@ -1,0 +1,157 @@
+import path from 'path';
+import { URLSearchParams } from 'url';
+import {
+  ErrorResponse,
+  EstimatedResult,
+  MemberBalance,
+  RewardRule,
+  Order,
+} from './types';
+
+export class ApiError extends Error {
+  constructor(message: string, private errorBody: ErrorResponse) {
+    super(message);
+  }
+
+  public get body() {
+    return this.errorBody;
+  }
+}
+
+// Use case: a store to dynamically return the latest/refreshed token instead of a static one
+export interface TokenStore {
+  getToken: () => string;
+}
+
+export type LoyaltyApiOptions = {
+  baseUrl: string;
+  organization: string;
+} & ( // require either token or tokenStore
+  | { token: string; tokenStore?: never }
+  | {
+      token?: never;
+      tokenStore: TokenStore;
+    }
+);
+
+export type Params = Record<string, string | string[]>;
+
+const convertToQueryParams = (obj: Record<string, string | string[]>) => {
+  const result: Array<[string, string]> = [];
+  Object.entries(obj).forEach(([key, value]) => {
+    if (value == null) {
+      // skip null or undefined
+      return;
+    }
+    if (Array.isArray(value)) {
+      result.push(...value.map(val => [key, val] as [string, string]));
+    } else {
+      result.push([key, value]);
+    }
+  });
+  return result;
+};
+
+export class LoyaltyApi {
+  private baseUrl: string;
+  private organization: string;
+  private token?: string;
+  private tokenStore?: TokenStore;
+  constructor({ baseUrl, organization, token, tokenStore }: LoyaltyApiOptions) {
+    this.baseUrl = baseUrl;
+    this.organization = organization;
+    if (tokenStore) {
+      this.tokenStore = tokenStore;
+    } else {
+      this.token = token;
+    }
+  }
+
+  private buildUrl(pathname: string, params?: Params) {
+    const url = new URL(
+      path.join(
+        this.baseUrl,
+        `/organization/${encodeURIComponent(this.organization)}`,
+        pathname
+          .split('/')
+          // encode every part of the subpath
+          .map(part => encodeURIComponent(part))
+          .join('/'),
+      ),
+    );
+    if (params) {
+      const nonNullParams = convertToQueryParams(params);
+      const urlParams = new URLSearchParams(nonNullParams);
+      return `${url}?${urlParams.toString()}`;
+    }
+
+    return url.toString();
+  }
+
+  private async request<T>(
+    path: string,
+    method: string = 'GET',
+    params?: Params,
+    body?: unknown,
+  ) {
+    const response = await fetch(this.buildUrl(path, params), {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.tokenStore?.getToken() || this.token}`,
+      },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    });
+    if (response.ok) {
+      return response.json() as Promise<T>;
+    }
+
+    const errorBody = await (response.json() as Promise<ErrorResponse>);
+
+    throw new ApiError(response.statusText, errorBody);
+  }
+
+  public getMemberBalance(memberId: string) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    return this.request<MemberBalance>(`/members/${memberId}/balance`);
+  }
+
+  public getMemberAvailableRewards(memberId: string) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    return this.request<Array<RewardRule>>(`/members/${memberId}/rewards`);
+  }
+
+  public estimateEarningPoints(memberId: string, order: Order) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    if (!order || !Object.keys(order).length) {
+      throw new Error('Order can not be null or empty');
+    }
+    return this.request<EstimatedResult>(
+      `/members/${memberId}/estimate-points`,
+      'POST',
+      undefined,
+      order,
+    );
+  }
+
+  public estimateRedemptions(memberId: string, order: Order) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    if (!order || !Object.keys(order).length) {
+      throw new Error('Order can not be null or empty');
+    }
+    return this.request<EstimatedResult>(
+      `/members/${memberId}/estimate-redemption`,
+      'POST',
+      undefined,
+      order,
+    );
+  }
+}

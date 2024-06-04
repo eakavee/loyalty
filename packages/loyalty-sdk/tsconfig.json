@@ -1,0 +1,22 @@
+{
+  "include": ["src/*"],
+  "exclude": ["**/*.test.ts"],
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "outDir": "dist/esm",
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "target": "ES2022",
+    "allowJs": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noEmit": false,
+    "declaration": true,
+    "declarationDir": "dist/types",
+  }
+}
