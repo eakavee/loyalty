@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.3
+
+### Patch Changes
+
+- [#36](https://github.com/oolio-group/loyalty/pull/36) [`1431b7f`](https://github.com/oolio-group/loyalty/commit/1431b7fb1a0fc56acd43bd1777b5970d88281ae2) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: update package repository
+
 ## 0.0.2
 
 ### Patch Changes
