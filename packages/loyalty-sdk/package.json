@@ -16,6 +16,7 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
+  "repository": "git://github.com/oolio-group/loyalty.git",
   "files": [
     "dist"
   ],
