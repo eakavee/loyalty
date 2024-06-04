@@ -1,5 +1,5 @@
 {
-  "name": "oolio",
+  "name": "loyalty",
   "version": "0.0.0",
   "private": true,
   "workspaces": [
@@ -7,7 +7,7 @@
     "packages/*",
     "docs"
   ],
-  "repository": "@hitz-group/monorepo",
+  "repository": "@oolio-group/loyalty",
   "scripts": {
     "build": "turbo run build",
     "build:shared": "turbo run build --filter='@oolio-group/*'",

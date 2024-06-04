@@ -9214,6 +9214,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"loyalty@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "loyalty@workspace:."
+  dependencies:
+    "@changesets/changelog-github": 0.4.8
+    "@changesets/cli": 2.26.2
+    turbo: 1.10.7
+  languageName: unknown
+  linkType: soft
+
 "lru-cache@npm:^10.0.1, lru-cache@npm:^10.2.0":
   version: 10.2.2
   resolution: "lru-cache@npm:10.2.2"
@@ -10966,16 +10976,6 @@ __metadata:
   checksum: 2478859ef817fc5d4e9c2f9e5728512ddd1dbc9fb7829ad263765bb6d3b91ce699d6e2332eef6b7dff183c2f490bd3349f1666427eaba4469fba0ac38dfd0d34
   languageName: node
   linkType: hard
-
-"oolio@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "oolio@workspace:."
-  dependencies:
-    "@changesets/changelog-github": 0.4.8
-    "@changesets/cli": 2.26.2
-    turbo: 1.10.7
-  languageName: unknown
-  linkType: soft
 
 "optionator@npm:^0.9.1":
   version: 0.9.4
