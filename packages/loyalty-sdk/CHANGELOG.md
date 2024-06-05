@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.4
+
+### Patch Changes
+
+- [#38](https://github.com/oolio-group/loyalty/pull/38) [`9d67b55`](https://github.com/oolio-group/loyalty/commit/9d67b555cc4c2d385600323fd58c96a8995c450b) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: remove optional chaining syntax
+
 ## 0.0.3
 
 ### Patch Changes
