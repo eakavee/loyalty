@@ -1,0 +1,11 @@
+{
+  "name": "migratecustomertoloyalty",
+  "version": "0.0.0",
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@oolio-group/config": "^6.6.39",
+    "@oolio-group/dal": "^7.1.24",
+    "@oolio-group/dynamo-helper": "^0.5.21"
+  }
+}
