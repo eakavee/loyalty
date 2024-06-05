@@ -16,7 +16,7 @@ export enum RedemptionType {
 
 export enum AmountType {
   PERCENTAGE = 'PERCENTAGE',
-  AMOUNT = 'AMOUNT',
+  FLAT = 'FLAT',
   ENTIRE_SALE = 'ENTIRE_SALE',
 }
 

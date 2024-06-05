@@ -6,6 +6,6 @@ const (
 	DISCOUNT_CATEGORY    string = "DISCOUNT_CATEGORY"
 	DISCOUNT_FREE_ITEM   string = "FREE_ITEM"
 	PERCENTAGE           string = "PERCENTAGE"
-	AMOUNT               string = "AMOUNT"
+	FLAT                 string = "FLAT"
 	ENTIRE_SALE          string = "ENTIRE_SALE"
 )

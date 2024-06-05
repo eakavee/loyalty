@@ -14,7 +14,7 @@ export enum RewardType {
 
 export enum DiscountType {
   PERCENTAGE = 'PERCENTAGE',
-  AMOUNT = 'AMOUNT',
+  FLAT = 'FLAT',
 }
 
 export type DiscountAmount = {

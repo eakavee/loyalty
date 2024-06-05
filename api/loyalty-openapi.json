@@ -1663,7 +1663,7 @@
       },
       "DiscountAmountType": {
         "type": "string",
-        "enum": ["PERCENTAGE", "AMOUNT"]
+        "enum": ["PERCENTAGE", "FLAT"]
       },
       "EarningRulePayload": {
         "type": "object",

@@ -68,7 +68,7 @@ func createAndEnableProgram(w http.ResponseWriter, r *http.Request) {
 			RewardType: "DISCOUNT_ENTIRE_SALE",
 			Payload: map[string]interface{}{
 				"discountAmount": map[string]interface{}{
-					"type":   "AMOUNT",
+					"type":   "FLAT",
 					"amount": 10,
 				},
 			},
