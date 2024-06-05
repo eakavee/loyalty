@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.12
+
+### Patch Changes
+
+- [#48](https://github.com/oolio-group/loyalty/pull/48) [`8bd9d85`](https://github.com/oolio-group/loyalty/commit/8bd9d8542f96e82db3d124de322c9a4af5b0c04e) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: change discount type from amount to flat
+
 ## 0.0.11
 
 ### Patch Changes
