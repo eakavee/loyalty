@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.7
+
+### Patch Changes
+
+- [#44](https://github.com/oolio-group/loyalty/pull/44) [`5f53ec3`](https://github.com/oolio-group/loyalty/commit/5f53ec3ec895672e54065f71eb925e08f725a7b8) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: type mismatch
+
 ## 0.0.6
 
 ### Patch Changes
