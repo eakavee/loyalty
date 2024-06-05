@@ -188,4 +188,14 @@ describe('API integrations - valid endpoints and methods', () => {
       expect.objectContaining({ message: 'Order can not be null or empty' }),
     );
   });
+
+  it('should fire a GET to get loyalty program', async () => {
+    await api.getLoyaltyProgram();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/program',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
 });

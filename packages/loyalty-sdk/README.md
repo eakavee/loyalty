@@ -2,6 +2,7 @@
 
 Reusable SDK for loyalty integration, focusing on providing API integration for ordering flow, including:
 
+- Get Loyalty Program details
 - Get Member's Balance
 - Get Member's available rewards
 - Point estimation

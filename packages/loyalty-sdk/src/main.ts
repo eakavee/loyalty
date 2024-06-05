@@ -6,6 +6,7 @@ import {
   MemberBalance,
   RewardRule,
   Order,
+  LoyaltyProgram,
 } from './types';
 
 export class ApiError extends Error {
@@ -157,5 +158,9 @@ export class LoyaltyApi {
       undefined,
       order,
     );
+  }
+
+  public getLoyaltyProgram() {
+    return this.request<LoyaltyProgram>('/program');
   }
 }

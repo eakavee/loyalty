@@ -64,3 +64,11 @@ export type MemberBalance = {
 export type EstimatedResult = {
   balanceChange: number;
 };
+
+export type LoyaltyProgram = {
+  enabled: boolean;
+  name: string;
+  description?: string;
+  singularTerm: string;
+  pluralTerm: string;
+};
