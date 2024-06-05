@@ -6,15 +6,15 @@ export type ErrorResponse = {
 };
 
 export enum RewardType {
-  DISCOUNT_ENTIRE_SALE,
-  DISCOUNT_PRODUCT,
-  DISCOUNT_CATEGORY,
-  FREE_ITEM,
+  DISCOUNT_ENTIRE_SALE = 'DISCOUNT_ENTIRE_SALE',
+  DISCOUNT_PRODUCT = 'DISCOUNT_PRODUCT',
+  DISCOUNT_CATEGORY = 'DISCOUNT_CATEGORY',
+  FREE_ITEM = 'FREE_ITEM',
 }
 
 export enum DiscountType {
-  PERCENTAGE,
-  AMOUNT,
+  PERCENTAGE = 'PERCENTAGE',
+  AMOUNT = 'AMOUNT',
 }
 
 export type DiscountAmount = {
@@ -27,8 +27,8 @@ export type DiscountEntireSalePayload = {
 };
 
 export enum RewardItemType {
-  PRODUCT,
-  CATEGORY,
+  PRODUCT = 'PRODUCT',
+  CATEGORY = 'CATEGORY',
 }
 
 export type RewardItem = {
