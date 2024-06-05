@@ -18,7 +18,7 @@ export enum DiscountType {
 }
 
 export type DiscountAmount = {
-  discountType: DiscountType;
+  type: DiscountType;
   amount: number;
 };
 
@@ -37,24 +37,34 @@ export type RewardItem = {
   discountAmount?: DiscountAmount;
 };
 
-export type ApplicableRewardItemsPayload = {
+export type ApplicableItemsPayload = {
   applicableItems: Array<RewardItem>;
   discountAmount: DiscountAmount;
 };
 
-type GenericRewardRule<Types extends RewardType> = {
+interface BaseRewardRule {
   id: string;
   name: string;
-  rewardType: Types;
+  rewardType: RewardType;
   locations: Array<string>;
   maximumDiscount?: number;
   pointsRequired: number;
-  payload: Types extends RewardType.DISCOUNT_ENTIRE_SALE
-    ? DiscountEntireSalePayload
-    : ApplicableRewardItemsPayload;
-};
+}
 
-export type RewardRule = GenericRewardRule<RewardType>;
+interface DiscountEntireSaleRule extends BaseRewardRule {
+  rewardType: RewardType.DISCOUNT_ENTIRE_SALE;
+  payload: DiscountEntireSalePayload;
+}
+
+interface ApplicableItemsRule extends BaseRewardRule {
+  rewardType:
+    | RewardType.DISCOUNT_CATEGORY
+    | RewardType.DISCOUNT_PRODUCT
+    | RewardType.FREE_ITEM;
+  payload: ApplicableItemsPayload;
+}
+
+export type RewardRule = DiscountEntireSaleRule | ApplicableItemsRule;
 
 export type MemberBalance = {
   availableBalance: number;

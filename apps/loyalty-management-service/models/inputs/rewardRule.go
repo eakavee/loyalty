@@ -19,8 +19,8 @@ type UpdateRewardRuleInput struct {
 }
 
 type DiscountAmount struct {
-	DiscountType string  `json:"type" dynamodbav:"type" validate:"oneof=PERCENTAGE AMOUNT"`
-	Amount       float32 `json:"amount" dynamodbav:"amount" validate:"required,gt=0"`
+	Type   string  `json:"type" dynamodbav:"type" validate:"oneof=PERCENTAGE AMOUNT"`
+	Amount float32 `json:"amount" dynamodbav:"amount" validate:"required,gt=0"`
 }
 
 type DiscountEntireSalePayload struct {

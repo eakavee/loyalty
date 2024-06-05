@@ -14,8 +14,8 @@ type RewardRule struct {
 }
 
 type DiscountAmount struct {
-	DiscountType string  `json:"type" dynamodbav:"type"`
-	Amount       float32 `json:"amount" dynamodbav:"amount"`
+	Type   string  `json:"type" dynamodbav:"type"`
+	Amount float32 `json:"amount" dynamodbav:"amount"`
 }
 
 type DiscountEntireSalePayload struct {
