@@ -19,10 +19,9 @@ const schema = yup.object({
           type: yup.string().required('Discount type is required'),
           amount: yup
             .number()
-            .integer()
-            .min(1, 'Must be greater than zero')
+            .moreThan(0, 'Must be greater than zero')
             .required('Discount amount is required')
-            .typeError('Must be greater than zero'),
+            .typeError('Must be a valid number'),
         }),
       });
     } else if (
@@ -45,8 +44,7 @@ const schema = yup.object({
           amount: yup
             .number()
             .typeError('Must be a valid number')
-            .integer()
-            .min(1, 'Must be greater than zero')
+            .moreThan(0, 'Must be greater than zero')
             .required('Discount amount is required'),
         }),
       });
@@ -64,7 +62,7 @@ const schema = yup.object({
         ),
         discountAmount: yup.object().shape({
           type: yup.string().required('Discount type is required'),
-          amount: yup.number().typeError('Must be a valid number').integer(),
+          amount: yup.number().typeError('Must be a valid number'),
         }),
       });
     }

@@ -92,9 +92,15 @@ export default function RewardRuleModal(props: Props) {
       };
       methods.setValue('payload.discountAmount', discountAmount);
     }
+    const amount = methods.watch('payload.discountAmount.amount');
+    methods.setValue(
+      'payload.discountAmount.amount',
+      parseFloat(amount.toString()),
+    );
     onCreateAndUpdate(methods.getValues() as RewardRule);
   };
 
+  //TODO: refactor into a consolidated way to submit the form
   const onHandleConfirm = () => {
     if (!rewardType || rewardType === RewardType.DISCOUNT_ENTIRE_SALE) {
       formRef.current?.dispatchEvent(

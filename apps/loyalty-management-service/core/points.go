@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"log"
+	"math"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
@@ -38,18 +39,20 @@ func CalculatePointsForOrder(ctx context.Context, orgId string, order models.Ord
 		switch rule.EarnBy {
 		case constants.AMOUNT_SPENT:
 			payload := untypedPayload.(inputs.AmountSpent)
-			var earnableValue int32 = 0
+			var earnableValue float64 = 0
 			if payload.IncludeTaxInAmountSpent {
-				earnableValue = utils.CentsToDollars(int32(order.TotalAfterSurcounts))
+				earnableValue = utils.CentsToDollars(float64(order.TotalAfterSurcounts))
 			} else {
 				// exclude tax value from total points
-				var totalTax int32 = 0
+				var totalTax float64 = 0
 				for _, tax := range order.Taxes {
-					totalTax += tax.Value
+					totalTax += float64(tax.Value)
 				}
-				earnableValue = utils.CentsToDollars(int32(order.TotalAfterSurcounts) - totalTax)
+				earnableValue = utils.CentsToDollars(float64(order.TotalAfterSurcounts) - totalTax)
 			}
-			points += (earnableValue / int32(payload.AmountSpent)) * int32(*rule.PointsEarned)
+
+			points += int32(math.Floor((earnableValue / float64(payload.AmountSpent)) * float64(*rule.PointsEarned)))
+
 		case constants.PRODUCT_PURCHASE:
 			payload := untypedPayload.(inputs.ApplicableItem)
 			productMaps := make(map[string]inputs.EarnableItem)

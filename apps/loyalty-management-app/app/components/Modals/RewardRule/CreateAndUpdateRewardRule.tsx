@@ -47,6 +47,8 @@ export default function CreateAndUpdateRewardRule(props: Props) {
 
   const discountOption = watch('payload.discountAmount.type');
 
+  //TODO: move the form to the parent component
+
   return (
     <>
       <form
@@ -149,8 +151,6 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                       field.onChange({ ...field.value, type: value });
                     }}
                     value={(field.value.amount || 0).toString()}
-                    numericOnly
-                    id="text-input"
                     title="Discount"
                     errorMessage={amountErrorMessage}
                     containerStyles="inputHalf"
@@ -158,7 +158,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                     onChange={e => {
                       field.onChange({
                         ...field.value,
-                        amount: parseInt(e.target.value),
+                        amount: e.target.value,
                       });
                     }}
                     data-test-id="input-amount-spent"

@@ -24,10 +24,9 @@ const schema = yup.object({
         amountSpent: yup
           .number()
           .typeError('Must be a valid number')
-          .integer()
-          .min(1, 'Must be greater than zero')
+          .moreThan(0, 'Must be greater than zero')
           .required('Amount spent is required')
-          .typeError(''),
+          .typeError('Must be a valid number'),
         includeTaxInAmountSpent: yup.bool().default(false),
       }),
     otherwise: schema =>

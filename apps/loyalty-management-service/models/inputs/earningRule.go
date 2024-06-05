@@ -19,8 +19,8 @@ type UpdateEarningRuleInput struct {
 }
 
 type AmountSpent struct {
-	AmountSpent             int  `json:"amountSpent" dynamodbav:"amountSpent" validate:"min=1"`
-	IncludeTaxInAmountSpent bool `json:"includeTaxInAmountSpent" dynamodbav:"includeTaxInAmountSpent"`
+	AmountSpent             float32 `json:"amountSpent" dynamodbav:"amountSpent" validate:"gt=0"`
+	IncludeTaxInAmountSpent bool    `json:"includeTaxInAmountSpent" dynamodbav:"includeTaxInAmountSpent"`
 }
 
 type ApplicableItem struct {

@@ -124,14 +124,13 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                   <InputText
                     {...field}
                     value={(field.value || 0).toString()}
-                    numericOnly
                     title="Amount Spent"
                     label={CURRENCY.Dollar}
                     errorMessage={fieldState.error?.message}
                     containerStyles="inputHalf"
                     placeholder="Enter amount..."
                     onChange={e => {
-                      field.onChange(parseInt(e.target.value));
+                      field.onChange(e.target.value);
                     }}
                     data-test-id="input-amount-spent"
                     maxLength={8}
