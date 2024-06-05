@@ -20,14 +20,19 @@ func GetAvailableRewards(ctx context.Context, orgId string, memberId string) (*m
 	}
 
 	if balance.AvailableBalance == 0 {
-		return &models.RewardList{}, nil
+		return &models.RewardList{
+			AvailableRewards: make([]models.RewardRule, 0),
+		}, nil
 	}
 
 	rewardRepo := repositories.GetRewardRuleRepository()
 	rewardRules, err := rewardRepo.GetAllRewardRules(ctx, orgId)
 	if err != nil {
 		fmt.Printf("Error getting reward rules: %s", err.Error())
-		return &models.RewardList{}, err
+		return &models.RewardList{
+			AvailableRewards: make([]models.RewardRule, 0),
+			AvailableBalance: balance.AvailableBalance,
+		}, err
 	}
 
 	filteredRewardRules := make([]models.RewardRule, 0)
@@ -40,8 +45,8 @@ func GetAvailableRewards(ctx context.Context, orgId string, memberId string) (*m
 
 	// Update the original reward rules with the filtered list and return
 	reward := models.RewardList{
-		AvailableRewards: &filteredRewardRules,
-		AvailableBalance: &balance.AvailableBalance,
+		AvailableRewards: filteredRewardRules,
+		AvailableBalance: balance.AvailableBalance,
 	}
 	return &reward, nil
 }

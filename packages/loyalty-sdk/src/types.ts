@@ -65,6 +65,11 @@ export type EstimatedResult = {
   balanceChange: number;
 };
 
+export type AvailableRewards = {
+  availableBalance: number;
+  availableRewards: Array<RewardRule>;
+};
+
 export type LoyaltyProgram = {
   enabled: boolean;
   name: string;

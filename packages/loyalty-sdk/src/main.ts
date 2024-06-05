@@ -4,9 +4,9 @@ import {
   ErrorResponse,
   EstimatedResult,
   MemberBalance,
-  RewardRule,
   Order,
   LoyaltyProgram,
+  AvailableRewards,
 } from './types';
 
 export class ApiError extends Error {
@@ -127,7 +127,7 @@ export class LoyaltyApi {
     if (!memberId) {
       throw new Error('Member ID is required');
     }
-    return this.request<Array<RewardRule>>(`/members/${memberId}/rewards`);
+    return this.request<AvailableRewards>(`/members/${memberId}/rewards`);
   }
 
   public estimateEarningPoints(memberId: string, order: Order) {
