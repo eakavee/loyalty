@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.6
+
+### Patch Changes
+
+- [#42](https://github.com/oolio-group/loyalty/pull/42) [`4c68390`](https://github.com/oolio-group/loyalty/commit/4c683902a9a8eb838cbaa080b044959978c2cc25) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: available rewards typing
+
 ## 0.0.5
 
 ### Patch Changes
