@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.11
+
+### Patch Changes
+
+- [#31](https://github.com/oolio-group/loyalty/pull/31) [`74ce630`](https://github.com/oolio-group/loyalty/commit/74ce630c5b8650a06223ac764a22a5cd49e52636) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add decimal support for discount and earning amount
+
 ## 0.0.10
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.5
+
+### Patch Changes
+
+- [#40](https://github.com/oolio-group/loyalty/pull/40) [`3eed709`](https://github.com/oolio-group/loyalty/commit/3eed709c04c1f942be58c71d152d2ddf718df262) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add API for getting loyalty program
+
 ## 0.0.4
 
 ### Patch Changes
