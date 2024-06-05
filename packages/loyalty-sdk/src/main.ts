@@ -94,11 +94,15 @@ export class LoyaltyApi {
     params?: Params,
     body?: unknown,
   ) {
+    let token = this.token;
+    if (this.tokenStore) {
+      token = this.tokenStore.getToken();
+    }
     const response = await fetch(this.buildUrl(path, params), {
       method,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.tokenStore?.getToken() || this.token}`,
+        Authorization: `Bearer ${token}`,
       },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     });
