@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.8
+
+### Patch Changes
+
+- [#46](https://github.com/oolio-group/loyalty/pull/46) [`bbd1ca3`](https://github.com/oolio-group/loyalty/commit/bbd1ca312638fb292c0585d32ede9881993a3676) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: enum values
+
 ## 0.0.7
 
 ### Patch Changes
