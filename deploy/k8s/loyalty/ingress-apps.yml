@@ -6,7 +6,7 @@ spec:
   tls:
     - hosts:
         - loyalty.oolio.dev
-      secretName: oolio-dev-wild-cert
+      secretName: oolio-dev-loyalty-cert
   rules:
     - host: loyalty.oolio.dev
       http:
