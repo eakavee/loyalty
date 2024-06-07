@@ -2,7 +2,8 @@ package events
 
 import (
 	"encoding/json"
-	"log"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/core"
@@ -34,11 +35,8 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if member == nil {
-		render.Status(r, http.StatusBadRequest)
-		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Invalid Member ID",
-			Status:  http.StatusText(http.StatusBadRequest),
-		})
+		slog.Info(fmt.Sprintf("Member with ID %s not found, failing-fast", memberId))
+		w.WriteHeader(http.StatusAccepted)
 		return
 	}
 	if !member.Enrolled || member.Status == constants.INACTIVE {
@@ -84,7 +82,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 
 	if len(errorChannel) > 0 {
 		for err := range errorChannel {
-			log.Println("Error processing points:", err)
+			slog.Error("Error processing points:", err)
 		}
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
@@ -100,7 +98,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 	if totalPoints != 0 {
 		_, err := memberRepo.IncreaseMemberBalance(ctx, memberId, totalPoints)
 		if err != nil {
-			log.Println("Error updating balance:", err)
+			slog.Error("Error updating balance:", err)
 			render.Status(r, http.StatusInternalServerError)
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Message: "Error updating balance",
