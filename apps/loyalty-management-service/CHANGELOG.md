@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.18
+
+### Patch Changes
+
+- [#50](https://github.com/oolio-group/loyalty/pull/50) [`6fa4630`](https://github.com/oolio-group/loyalty/commit/6fa463026d6dbe77fc84e4529b83a90d364e3a1b) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: event handling - fail fast for non-existent member
+
 ## 0.1.17
 
 ### Patch Changes
