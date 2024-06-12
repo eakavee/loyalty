@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.19
+
+### Patch Changes
+
+- [#53](https://github.com/oolio-group/loyalty/pull/53) [`3c664ea`](https://github.com/oolio-group/loyalty/commit/3c664ea2003a99e8596e956182023d2d73cd6822) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add endpoint to estimate loyalty snapshot
+
 ## 0.1.18
 
 ### Patch Changes

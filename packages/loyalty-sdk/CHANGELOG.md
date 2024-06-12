@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.10
+
+### Patch Changes
+
+- [#54](https://github.com/oolio-group/loyalty/pull/54) [`86bd446`](https://github.com/oolio-group/loyalty/commit/86bd446b09a490415a9d1ccd7fe0cd1188d569f2) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add endpoints for member enrollment and snapshot estimation
+
 ## 0.0.9
 
 ### Patch Changes
