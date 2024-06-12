@@ -1,6 +1,7 @@
 import { Order } from '@oolio-group/oom-types';
 import { LoyaltyApi } from './main';
 import fetchMock from 'jest-fetch-mock';
+import { EnrollmentSource } from './types';
 
 describe('Loyalty request URL and headers', () => {
   const api = new LoyaltyApi({
@@ -196,6 +197,58 @@ describe('API integrations - valid endpoints and methods', () => {
       expect.objectContaining({
         method: 'GET',
       }),
+    );
+  });
+
+  it('should fire a POST to estimate loyalty snapshot', async () => {
+    await api.estimateSnapshot(memberId, 100, order);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/estimate',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ currentBalance: 100, order }),
+      }),
+    );
+  });
+
+  it('should throw errors when estimate snapshot without valid params', () => {
+    expect(() => api.estimateSnapshot('', 100, order)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+    expect(() =>
+      api.estimateSnapshot(memberId, undefined as unknown as number, order),
+    ).toThrow(
+      expect.objectContaining({ message: 'Current Balance is required' }),
+    );
+    expect(() =>
+      api.estimateSnapshot(memberId, 100, undefined as unknown as Order),
+    ).toThrow(
+      expect.objectContaining({ message: 'Order can not be null or empty' }),
+    );
+    expect(() => api.estimateSnapshot(memberId, 100, {} as Order)).toThrow(
+      expect.objectContaining({ message: 'Order can not be null or empty' }),
+    );
+  });
+
+  it('should fire a POST to enroll member', async () => {
+    await api.enrollMember(memberId, true, EnrollmentSource.KIOSK);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/enroll',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ enrolled: true, enrolledThrough: 'Kiosk' }),
+      }),
+    );
+  });
+
+  it('should throw errors when estimate snapshot without valid params', () => {
+    expect(() => api.enrollMember('', true)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+    expect(() =>
+      api.enrollMember(memberId, undefined as unknown as boolean),
+    ).toThrow(
+      expect.objectContaining({ message: 'Enrollment flag is required' }),
     );
   });
 });

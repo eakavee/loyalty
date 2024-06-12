@@ -7,6 +7,9 @@ import {
   Order,
   LoyaltyProgram,
   AvailableRewards,
+  EstimatedSnapshot,
+  EnrollmentSource,
+  Member,
 } from './types';
 
 export class ApiError extends Error {
@@ -162,5 +165,52 @@ export class LoyaltyApi {
 
   public getLoyaltyProgram() {
     return this.request<LoyaltyProgram>('/program');
+  }
+
+  public estimateSnapshot(
+    memberId: string,
+    currentBalance: number,
+    order: Order,
+  ) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    if (currentBalance == null) {
+      throw new Error('Current Balance is required');
+    }
+    if (!order || !Object.keys(order).length) {
+      throw new Error('Order can not be null or empty');
+    }
+    return this.request<EstimatedSnapshot>(
+      `/members/${memberId}/estimate`,
+      'POST',
+      undefined,
+      {
+        currentBalance,
+        order,
+      },
+    );
+  }
+
+  public enrollMember(
+    memberId: string,
+    enroll: boolean,
+    source?: EnrollmentSource,
+  ) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    if (enroll == null) {
+      throw new Error('Enrollment flag is required');
+    }
+    return this.request<Member>(
+      `/members/${memberId}/enroll`,
+      'POST',
+      undefined,
+      {
+        enrolled: enroll,
+        enrolledThrough: source,
+      },
+    );
   }
 }

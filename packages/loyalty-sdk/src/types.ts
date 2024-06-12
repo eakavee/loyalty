@@ -5,6 +5,37 @@ export type ErrorResponse = {
   message: string;
 };
 
+export type Member = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  dob?: number;
+  email: string;
+  phone: string;
+  preferredAddress?: Address;
+  code: string;
+  enrolledThrough: EnrollmentSource;
+  enrolledAt: number;
+  status: string;
+  balance: MemberBalance;
+  createdAt: number;
+  updatedAt: number;
+  externalId?: string;
+  enrolled: boolean;
+};
+
+export type Address = {
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  suburb: string;
+  postalCode: string;
+  country: string;
+  isoCountryCode: string;
+  extraAddressInfo: string;
+};
+
 export enum RewardType {
   DISCOUNT_ENTIRE_SALE = 'DISCOUNT_ENTIRE_SALE',
   DISCOUNT_PRODUCT = 'DISCOUNT_PRODUCT',
@@ -87,3 +118,18 @@ export type LoyaltyProgram = {
   singularTerm: string;
   pluralTerm: string;
 };
+
+export type EstimatedSnapshot = {
+  pointsEarned: number;
+  availableBalance: number;
+  availableRewards: Array<RewardRule>;
+};
+
+export enum EnrollmentSource {
+  POS = 'POS',
+  MPOS = 'MPOS',
+  KIOSK = 'Kiosk',
+  CDS = 'CDS',
+  ONLINE_STORE = 'Online Store',
+  LOYALTY_APP = 'Loyalty App',
+}
