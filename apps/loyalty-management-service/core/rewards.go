@@ -6,6 +6,7 @@ import (
 	"log"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/repositories"
+	"slices"
 )
 
 // GetAvailableReward filters the available rewards based on the available balance.
@@ -19,33 +20,13 @@ func GetAvailableRewards(ctx context.Context, orgId string, memberId string) (*m
 		return nil, err
 	}
 
-	if balance.AvailableBalance == 0 {
-		return &models.RewardList{
-			AvailableRewards: make([]models.RewardRule, 0),
-		}, nil
-	}
-
-	rewardRepo := repositories.GetRewardRuleRepository()
-	rewardRules, err := rewardRepo.GetAllRewardRules(ctx, orgId)
+	availableRewards, err := CalculateAvailableRewards(ctx, orgId, balance.AvailableBalance)
 	if err != nil {
-		fmt.Printf("Error getting reward rules: %s", err.Error())
-		return &models.RewardList{
-			AvailableRewards: make([]models.RewardRule, 0),
-			AvailableBalance: balance.AvailableBalance,
-		}, err
+		return nil, err
 	}
-
-	filteredRewardRules := make([]models.RewardRule, 0)
-
-	for _, reward := range rewardRules {
-		if reward.PointsRequired <= balance.AvailableBalance {
-			filteredRewardRules = append(filteredRewardRules, reward)
-		}
-	}
-
 	// Update the original reward rules with the filtered list and return
 	reward := models.RewardList{
-		AvailableRewards: filteredRewardRules,
+		AvailableRewards: availableRewards,
 		AvailableBalance: balance.AvailableBalance,
 	}
 	return &reward, nil
@@ -74,10 +55,30 @@ func EstimatePointsRedeemed(ctx context.Context, orgId string, order models.Orde
 
 // Helper function to find the index of a rule based on id
 func findRuleIndex(allRules []models.RewardRule, rewardId string) int {
-	for i, rule := range allRules {
-		if rule.ID == rewardId {
-			return i
+	return slices.IndexFunc(allRules, func(rr models.RewardRule) bool {
+		return rr.ID == rewardId
+	})
+}
+
+func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32) ([]models.RewardRule, error) {
+	if balance == 0 {
+		return make([]models.RewardRule, 0), nil
+	}
+
+	rewardRepo := repositories.GetRewardRuleRepository()
+	rewardRules, err := rewardRepo.GetAllRewardRules(ctx, orgId)
+	if err != nil {
+		fmt.Printf("Error getting reward rules: %s", err.Error())
+		return make([]models.RewardRule, 0), err
+	}
+
+	filteredRewardRules := make([]models.RewardRule, 0)
+
+	for _, reward := range rewardRules {
+		if reward.PointsRequired <= balance {
+			filteredRewardRules = append(filteredRewardRules, reward)
 		}
 	}
-	return -1
+
+	return filteredRewardRules, nil
 }

@@ -38,6 +38,7 @@ func Routes(router chi.Router) {
 		r.Post("/{memberId}/deactivate", deactivateMember)
 		r.Post("/{memberId}/estimate-points", estimatePointEarned)
 		r.Post("/{memberId}/estimate-redemption", getEstimatedRedeemedPoints)
+		r.Post("/{memberId}/estimate", estimateSnapshot)
 	})
 
 	router.Group(func(r chi.Router) {
@@ -808,4 +809,68 @@ func deleteMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Status(r, 200)
+}
+
+func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		log.Printf("Error getting program: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program is not enabled",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		log.Printf("Error getting member: %s", err.Error())
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil || member.Status == constants.INACTIVE || !member.Enrolled {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid member",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
+	var estimateRequest inputs.EstimateSnapshotInput
+	validationError := utils.ValidateRequestBody(r, &estimateRequest)
+	if validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+
+	snapshot, err := core.EstimateSnapshot(ctx, orgId, estimateRequest)
+	if err != nil {
+		slog.Error("Error estimating snapshot:", err)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error estimating snapshot",
+		})
+	}
+
+	render.JSON(w, r, snapshot)
 }

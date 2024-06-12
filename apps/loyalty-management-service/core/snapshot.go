@@ -1,0 +1,30 @@
+package core
+
+import (
+	"context"
+	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/models/inputs"
+)
+
+func EstimateSnapshot(ctx context.Context, orgId string, input inputs.EstimateSnapshotInput) (*models.EstimatedSnapshot, error) {
+	pointsEarned, err := CalculatePointsForOrder(ctx, orgId, input.Order)
+	if err != nil {
+		return nil, err
+	}
+	pointsRedeemed, err := EstimatePointsRedeemed(ctx, orgId, input.Order)
+	if err != nil {
+		return nil, err
+	}
+
+	newBalance := input.CurrentBalance + pointsEarned + pointsRedeemed
+	availableRewards, err := CalculateAvailableRewards(ctx, orgId, newBalance)
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.EstimatedSnapshot{
+		PointsEarned:     pointsEarned,
+		AvailableBalance: newBalance,
+		AvailableRewards: availableRewards,
+	}, nil
+}

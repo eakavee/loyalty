@@ -587,6 +587,55 @@
         }
       }
     },
+    "/organization/{orgId}/members/{id}/estimate": {
+      "post": {
+        "tags": ["Members"],
+        "summary": "estimate snapshot when an order is transacted",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "the current balance and order object to estimate for",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateSnapshotInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimatedSnapshot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/organization/{orgId}/members/{id}/redemptions": {
       "get": {
         "tags": ["Members"],
@@ -1820,6 +1869,26 @@
           "enrolled": { "type": "boolean" },
           "enrolledThrough": {
             "$ref": "#/components/schemas/EnrolledThroughEnum"
+          }
+        }
+      },
+      "EstimateSnapshotInput": {
+        "type": "object",
+        "properties": {
+          "currentBalance": { "type": "number" },
+          "order": { "$ref": "#/components/schemas/OrderEvent" }
+        }
+      },
+      "EstimatedSnapshot": {
+        "type": "object",
+        "properties": {
+          "pointsEarned": { "type": "number" },
+          "availableBalance": { "type": "number" },
+          "availableRewards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RewardRule"
+            }
           }
         }
       }
