@@ -519,7 +519,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OrderEvent"
+                "$ref": "#/components/schemas/Order"
               }
             }
           }
@@ -568,7 +568,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OrderEvent"
+                "$ref": "#/components/schemas/Order"
               }
             }
           }
@@ -1547,14 +1547,6 @@
         "type": "object",
         "additionalProperties": true
       },
-      "OrderEvent": {
-        "type": "object",
-        "properties": {
-          "order": {
-            "$ref": "#/components/schemas/Order"
-          }
-        }
-      },
       "Activity": {
         "type": "object",
         "properties": {
@@ -1876,8 +1868,9 @@
         "type": "object",
         "properties": {
           "currentBalance": { "type": "number" },
-          "order": { "$ref": "#/components/schemas/OrderEvent" }
-        }
+          "order": { "$ref": "#/components/schemas/Order" }
+        },
+        "required": ["currentBalance", "order"]
       },
       "EstimatedSnapshot": {
         "type": "object",
