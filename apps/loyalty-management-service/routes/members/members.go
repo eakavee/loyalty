@@ -199,6 +199,12 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	balance, err := repo.GetMemberBalance(ctx, member.ID)
+	if balance == nil || err != nil {
+		slog.Error("Error getting member balance:", err)
+	}
+	member.Balance = balance
+
 	render.JSON(w, r, member)
 }
 

@@ -17,7 +17,7 @@ export type Member = {
   enrolledThrough: EnrollmentSource;
   enrolledAt: number;
   status: string;
-  balance: MemberBalance;
+  balance?: MemberBalance;
   createdAt: number;
   updatedAt: number;
   externalId?: string;
