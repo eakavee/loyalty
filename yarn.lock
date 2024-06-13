@@ -2137,9 +2137,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/design-ui-react@npm:0.12.5":
-  version: 0.12.5
-  resolution: "@oolio-group/design-ui-react@npm:0.12.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.12.5%2Fb333539eaff85c94b15f6162fa3f98515206836b"
+"@oolio-group/design-ui-react@npm:0.12.10":
+  version: 0.12.10
+  resolution: "@oolio-group/design-ui-react@npm:0.12.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.12.10%2Fc792c174066cf914ea612bcbbd83a350dd04e45f"
   dependencies:
     "@iconify/react": 4.1.1
     "@oolio-group/design-common": "*"
@@ -2148,7 +2148,7 @@ __metadata:
   peerDependencies:
     react: 18.1.0
     react-dom: 18.1.0
-  checksum: b1405e4f714c6faf85a3e5a19a02f591ad13d8778ff4cf90c97e56c11c5e12d39f4acb422a79b2a89262cefcc8d48bbe9a2f1e09c0b13a53d4b2e41f909f8a7e
+  checksum: 226828fdb600b851a50d0e27e7f42f812dcce026296c8d0f924a21219a730d55185c5b43ca17273759496926d7c4972856597e6b57752e0157b2c62808847d0d
   languageName: node
   linkType: hard
 
@@ -2217,7 +2217,7 @@ __metadata:
   resolution: "@oolio/loyalty-management-app@workspace:apps/loyalty-management-app"
   dependencies:
     "@hookform/resolvers": 3.1.0
-    "@oolio-group/design-ui-react": 0.12.5
+    "@oolio-group/design-ui-react": 0.12.10
     "@oolio-group/sso-sdk": ^0.2.3
     "@remix-run/dev": 2.8.1
     "@remix-run/node": 2.8.1

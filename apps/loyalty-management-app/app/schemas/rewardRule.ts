@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { RewardType } from '~/models/reward-rules';
+import { AmountType, RewardType } from '~/models/reward-rules';
 
 const schema = yup.object({
   name: yup.string().required('Name is required'),
@@ -19,9 +19,22 @@ const schema = yup.object({
           type: yup.string().required('Discount type is required'),
           amount: yup
             .number()
+            .typeError('Must be a valid number')
             .moreThan(0, 'Must be greater than zero')
             .required('Discount amount is required')
-            .typeError('Must be a valid number'),
+            .when('type', {
+              is: AmountType.FLAT,
+              then(schema) {
+                return schema.test(
+                  'maxDigitsAfterDecimal',
+                  'Only 2 decimal places are allowed',
+                  number => /^\d+(\.\d{1,2})?$/.test(number.toString()),
+                );
+              },
+              otherwise(schema) {
+                return schema.integer('Discount Amount must be an integer');
+              },
+            }),
         }),
       });
     } else if (
@@ -45,7 +58,12 @@ const schema = yup.object({
             .number()
             .typeError('Must be a valid number')
             .moreThan(0, 'Must be greater than zero')
-            .required('Discount amount is required'),
+            .required('Discount amount is required')
+            .test(
+              'maxDigitsAfterDecimal',
+              'Only 2 decimal places are allowed',
+              number => /^\d+(\.\d{1,2})?$/.test(number.toString()),
+            ),
         }),
       });
     } else {

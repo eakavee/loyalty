@@ -7,12 +7,14 @@ const schema = yup.object({
   earnBy: yup.string().required('Earn By is required'),
   pointsEarned: yup
     .number()
-    .integer()
-    .min(1, '')
+    .moreThan(0, 'Must be greater than zero')
     .when('earnBy', {
       is: EarnBy.AMOUNT_SPENT,
       then(schema) {
         return schema.required('Points earned is required');
+      },
+      otherwise(schema) {
+        return schema.notRequired(); // Ensure it's not required for other cases
       },
     })
     .positive('Points earned cannot be negative')
@@ -26,7 +28,12 @@ const schema = yup.object({
           .typeError('Must be a valid number')
           .moreThan(0, 'Must be greater than zero')
           .required('Amount spent is required')
-          .typeError('Must be a valid number'),
+          .typeError('Must be a valid number')
+          .test(
+            'maxDigitsAfterDecimal',
+            'Only 2 decimal places are allowed',
+            number => /^\d+(\.\d{1,2})?$/.test(number.toString()),
+          ),
         includeTaxInAmountSpent: yup.bool().default(false),
       }),
     otherwise: schema =>

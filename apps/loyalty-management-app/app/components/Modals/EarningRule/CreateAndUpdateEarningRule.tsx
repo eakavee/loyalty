@@ -3,6 +3,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { CURRENCY } from '~/constants/common';
 import { Program, EarnBy, EarningRule } from '~/models';
 import SelectMultiple from '~/components/Select/SelectMultiple';
+import { formatToDigitsStr } from '~/utils/common';
 
 const EARN_BY_OPTIONS = [
   {
@@ -95,7 +96,11 @@ export default function CreateAndUpdateEarningRule(props: Props) {
             render={({ field, fieldState }) => (
               <InputText
                 {...field}
-                value={(field.value || 0).toString()}
+                value={
+                  field.value === undefined || isNaN(field?.value)
+                    ? ''
+                    : field.value?.toString()
+                }
                 numericOnly
                 title={
                   ruleType === EarnBy.AMOUNT_SPENT
@@ -106,7 +111,10 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                 containerStyles="inputHalf"
                 placeholder="Enter points..."
                 onChange={e => {
-                  field.onChange(parseInt(e.target.value));
+                  const value = e.target.value;
+                  field.onChange(
+                    value === '' ? null : parseInt(e.target.value),
+                  );
                 }}
                 data-test-id="input-points-earned"
                 maxLength={8}
@@ -123,14 +131,14 @@ export default function CreateAndUpdateEarningRule(props: Props) {
                 render={({ field, fieldState }) => (
                   <InputText
                     {...field}
-                    value={(field.value || 0).toString()}
+                    value={isNaN(field?.value) ? '' : field.value.toString()}
                     title="Amount Spent"
                     label={CURRENCY.Dollar}
                     errorMessage={fieldState.error?.message}
                     containerStyles="inputHalf"
                     placeholder="Enter amount..."
                     onChange={e => {
-                      field.onChange(e.target.value);
+                      field.onChange(formatToDigitsStr(e.target.value, false));
                     }}
                     data-test-id="input-amount-spent"
                     maxLength={8}

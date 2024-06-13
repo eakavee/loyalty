@@ -7,6 +7,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { AMOUNT_TYPE, CURRENCY } from '~/constants/common';
 import { Program, AmountType, RewardRule, RewardType } from '~/models';
 import SelectMultiple from '~/components/Select/SelectMultiple';
+import { formatToDigitsStr } from '~/utils/common';
 
 const REWARD_TYPE_OPTIONS = [
   {
@@ -41,11 +42,8 @@ export default function CreateAndUpdateRewardRule(props: Props) {
   const {
     control,
     handleSubmit,
-    watch,
     formState: { errors },
   } = useFormContext<RewardRule>();
-
-  const discountOption = watch('payload.discountAmount.type');
 
   //TODO: move the form to the parent component
 
@@ -113,7 +111,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
             render={({ field, fieldState }) => (
               <InputText
                 {...field}
-                value={(field.value || 0)?.toString()}
+                value={isNaN(field.value) ? '' : field.value?.toString()}
                 numericOnly
                 title="Redemption Value"
                 label={program.pluralTerm}
@@ -132,10 +130,6 @@ export default function CreateAndUpdateRewardRule(props: Props) {
           <div className="formRow">
             <Controller
               name="payload.discountAmount"
-              defaultValue={{
-                type: discountOption || AmountType.PERCENTAGE,
-                amount: 0,
-              }}
               control={control}
               render={({ field }) => {
                 const amountErrorMessage =
@@ -145,12 +139,16 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                   <InputWithSelect
                     {...field}
                     options={AMOUNT_TYPE}
-                    selectedOption={field.value.type}
+                    selectedOption={field.value?.type || AmountType.PERCENTAGE}
                     // eslint-disable-next-line @typescript-eslint/no-unused-vars
                     onChangeOption={(value, _position) => {
                       field.onChange({ ...field.value, type: value });
                     }}
-                    value={(field.value.amount || 0).toString()}
+                    value={
+                      field.value === undefined || isNaN(field?.value.amount)
+                        ? ''
+                        : field.value?.amount.toString()
+                    }
                     title="Discount"
                     errorMessage={amountErrorMessage}
                     containerStyles="inputHalf"
@@ -158,13 +156,13 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                     onChange={e => {
                       field.onChange({
                         ...field.value,
-                        amount: e.target.value,
+                        amount:
+                          field?.value?.type === AmountType.FLAT
+                            ? formatToDigitsStr(e.target.value, false)
+                            : formatToDigitsStr(e.target.value, false, 3, 0),
                       });
                     }}
                     data-test-id="input-amount-spent"
-                    maxLength={
-                      field.value.type === AmountType.PERCENTAGE ? 3 : 8
-                    }
                   />
                 );
               }}
@@ -176,7 +174,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                 render={({ field, fieldState }) => (
                   <InputText
                     {...field}
-                    value={(field.value || 0).toString()}
+                    value={isNaN(field.value) ? '' : field.value?.toString()}
                     numericOnly
                     title="Maximum Discount"
                     label={CURRENCY.Dollar}

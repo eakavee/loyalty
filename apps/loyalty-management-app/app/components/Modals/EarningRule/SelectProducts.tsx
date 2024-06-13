@@ -36,7 +36,7 @@ export default function SelectProducts({ allProducts, loading }: Props) {
     const currentItems = fields;
     const newOptions = selectedOptions.map((option: string | number) => ({
       refId: option as string,
-      pointsEarned: formData.pointsEarned || 0,
+      pointsEarned: formData.pointsEarned,
       type: PurchaseType.PRODUCT,
     }));
     const uniqueNewOptions = newOptions.filter(newOption => {
@@ -116,7 +116,10 @@ export default function SelectProducts({ allProducts, loading }: Props) {
                         {...field}
                         className={styles.inputPoints}
                         numericOnly
-                        value={(field.value || 0).toString()}
+                        value={
+                          isNaN(field?.value) ? '' : field.value?.toString()
+                        }
+                        placeholder="Enter points..."
                         onChange={e => {
                           field.onChange(parseInt(e.target.value));
                         }}

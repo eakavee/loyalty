@@ -58,7 +58,7 @@ func EarningRulePayload(w http.ResponseWriter, ctx context.Context, orgId string
 		switch earningRule.EarnBy {
 		case constants.AMOUNT_SPENT:
 			if rule.ID != earningRule.ID && rule.EarnBy == constants.AMOUNT_SPENT && hasOverlappingLocations(rule.Locations, earningRule.Locations) {
-				valError := utils.GenerateErrorModel("Locations", "rule of type AMOUNT_SPENT already exist")
+				valError := utils.GenerateErrorModel("Locations", "Duplicate earning rule")
 				result.Errors = append(result.Errors, valError)
 				return result, nil
 			}
@@ -71,7 +71,7 @@ func EarningRulePayload(w http.ResponseWriter, ctx context.Context, orgId string
 			payload = inputUntypedPayload.(inputs.ApplicableItem)
 			for _, product := range payload.ApplicableItems {
 				if rule.ID != earningRule.ID && slices.Contains(productsSlice, product.RefId) && hasOverlappingLocations(rule.Locations, earningRule.Locations) {
-					valError := utils.GenerateErrorModel("Locations", "rule for product already exist")
+					valError := utils.GenerateErrorModel("Locations", "Duplicate earning rule")
 					result.Errors = append(result.Errors, valError)
 					return result, nil
 				}
@@ -85,7 +85,7 @@ func EarningRulePayload(w http.ResponseWriter, ctx context.Context, orgId string
 			payload = inputUntypedPayload.(inputs.ApplicableItem)
 			for _, category := range payload.ApplicableItems {
 				if rule.ID != earningRule.ID && slices.Contains(categorySlice, category.RefId) && hasOverlappingLocations(rule.Locations, earningRule.Locations) {
-					valError := utils.GenerateErrorModel("Locations", "rule for category already exist")
+					valError := utils.GenerateErrorModel("Locations", "Duplicate earning rule")
 					result.Errors = append(result.Errors, valError)
 					return result, nil
 				}
