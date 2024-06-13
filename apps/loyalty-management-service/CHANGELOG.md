@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.20
+
+### Patch Changes
+
+- [#56](https://github.com/oolio-group/loyalty/pull/56) [`978a041`](https://github.com/oolio-group/loyalty/commit/978a041c56217dd0e5bd58e8956082fa7d7f9460) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: update UI validations and error message
+
+- [#58](https://github.com/oolio-group/loyalty/pull/58) [`aba9e9f`](https://github.com/oolio-group/loyalty/commit/aba9e9f5e8ff47ff954f15d71403b34cb0a56e94) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: return member's balance on enroll
+
 ## 0.1.19
 
 ### Patch Changes

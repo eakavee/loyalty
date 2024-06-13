@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.13
+
+### Patch Changes
+
+- [#56](https://github.com/oolio-group/loyalty/pull/56) [`978a041`](https://github.com/oolio-group/loyalty/commit/978a041c56217dd0e5bd58e8956082fa7d7f9460) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: update UI validations and error message
+
 ## 0.0.12
 
 ### Patch Changes

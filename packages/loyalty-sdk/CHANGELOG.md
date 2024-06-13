@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.11
+
+### Patch Changes
+
+- [#58](https://github.com/oolio-group/loyalty/pull/58) [`aba9e9f`](https://github.com/oolio-group/loyalty/commit/aba9e9f5e8ff47ff954f15d71403b34cb0a56e94) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: minor typing revise
+
 ## 0.0.10
 
 ### Patch Changes
