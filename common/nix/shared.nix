@@ -13,21 +13,10 @@
     # Build tools
     gnumake
     yarn
-    protobuf
-    protoc-gen-go
-    protoc-gen-go-grpc
-
-    # Language servers
   ];
   nativeBuildInputs = with pkgs; [
     direnv
-    # overmind # TODO: maybe use overmind instead of nodemon and write procfile for each stacks (eg: payfac.Procfile)
   ];
 
   shellHook = "echo setting up shared env";
 }
-
-
-#protobuf
-#protoc-gen-go
-#protoc-gen-go-grpc
