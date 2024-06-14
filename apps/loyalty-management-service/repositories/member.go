@@ -348,7 +348,10 @@ func (r MemberRepository) IncreaseMemberBalance(ctx context.Context, memberId st
 	}
 
 	balance.AvailableBalance += points
-	balance.LifeTimeBalance += points
+	if points > 0 {
+		// increase only (positive value)
+		balance.LifeTimeBalance += points
+	}
 
 	pk := dynago.StringValue(balance.Pk)
 	sk := dynago.StringValue(balance.Sk)
