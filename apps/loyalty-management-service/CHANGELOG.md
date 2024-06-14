@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.21
+
+### Patch Changes
+
+- [#60](https://github.com/oolio-group/loyalty/pull/60) [`0dc95a0`](https://github.com/oolio-group/loyalty/commit/0dc95a07f374c12cbdaf4cdb1193352709569270) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: lifetime balance decrease on redemption
+
 ## 0.1.20
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.14
+
+### Patch Changes
+
+- [#62](https://github.com/oolio-group/loyalty/pull/62) [`85476eb`](https://github.com/oolio-group/loyalty/commit/85476eb24cbb37e78c7cb6c0f920a2f411a9eac2) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: detect fetch failure and reload
+
 ## 0.0.13
 
 ### Patch Changes
