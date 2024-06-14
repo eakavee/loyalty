@@ -1,0 +1,21 @@
+version: "3.7"
+services:
+  loyalty-app:
+    build:
+      context: ../..
+      dockerfile: common/docker/node-local.Dockerfile
+    volumes:
+      - ../../:/work:cached
+    entrypoint: npx nodemon --signal SIGTERM --ext js,json --exec
+    command: yarn start
+    working_dir: /work/apps/loyalty-management-app
+    env_file: ../../apps/loyalty-management-app/.env
+    environment:
+      - USERINFO_SERVICE_HOST=https://oolio.dev/userinfo
+      - PORT=3000
+    ports:
+      - 3500:3000
+    labels:
+      - 'traefik.http.routers.loyalty_app.rule=Host(`loyalty.oolio.localhost`)'
+      - 'traefik.http.routers.loyalty_app.middlewares=oauth-auth-redirect@file'
+

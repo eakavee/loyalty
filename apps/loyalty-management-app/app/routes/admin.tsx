@@ -12,6 +12,8 @@ import { getProductFromOrg } from '~/services/oom/products.server';
 import { getLoyaltyProgram } from '~/services/program.server';
 import styles from '~/styles/admin.root.module.css';
 
+export { ErrorBoundary } from '~/components/ErrorBoundary/ErrorBoundary';
+
 export const shouldRevalidate: ShouldRevalidateFunction = () => false;
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
