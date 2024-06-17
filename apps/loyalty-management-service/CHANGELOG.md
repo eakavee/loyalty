@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.22
+
+### Patch Changes
+
+- [#63](https://github.com/oolio-group/loyalty/pull/63) [`5e26463`](https://github.com/oolio-group/loyalty/commit/5e264631511755bbd83b4fb0af6378485d1761a9) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: snapshot est - deduct redeemed points instead of add
+
 ## 0.1.21
 
 ### Patch Changes
