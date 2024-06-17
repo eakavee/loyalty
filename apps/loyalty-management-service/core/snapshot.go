@@ -16,7 +16,7 @@ func EstimateSnapshot(ctx context.Context, orgId string, input inputs.EstimateSn
 		return nil, err
 	}
 
-	newBalance := input.CurrentBalance + pointsEarned + pointsRedeemed
+	newBalance := input.CurrentBalance + pointsEarned - pointsRedeemed
 	availableRewards, err := CalculateAvailableRewards(ctx, orgId, newBalance)
 	if err != nil {
 		return nil, err
