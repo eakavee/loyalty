@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.12
+
+### Patch Changes
+
+- [#59](https://github.com/oolio-group/loyalty/pull/59) [`1f6992b`](https://github.com/oolio-group/loyalty/commit/1f6992b441bb1c92bdae56bb1d325057d0f7cc52) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add activity to loyalty-sdk
+
 ## 0.0.11
 
 ### Patch Changes
