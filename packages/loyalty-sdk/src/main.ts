@@ -1,5 +1,4 @@
 import path from 'path';
-import { URLSearchParams } from 'url';
 import {
   ErrorResponse,
   EstimatedResult,
@@ -10,6 +9,8 @@ import {
   EstimatedSnapshot,
   EnrollmentSource,
   Member,
+  Activity,
+  Pageable,
 } from './types';
 
 export class ApiError extends Error {
@@ -38,9 +39,9 @@ export type LoyaltyApiOptions = {
     }
 );
 
-export type Params = Record<string, string | string[]>;
+export type Params = Record<string, string | string[] | undefined>;
 
-const convertToQueryParams = (obj: Record<string, string | string[]>) => {
+const convertToQueryParams = (obj: Params) => {
   const result: Array<[string, string]> = [];
   Object.entries(obj).forEach(([key, value]) => {
     if (value == null) {
@@ -86,7 +87,7 @@ export class LoyaltyApi {
     if (params) {
       const nonNullParams = convertToQueryParams(params);
       const urlParams = new URLSearchParams(nonNullParams);
-      return `${url}?${urlParams.toString()}`;
+      return `${url}${urlParams.toString() ? `?${urlParams.toString()}` : ''}`;
     }
 
     return url.toString();
@@ -210,6 +211,21 @@ export class LoyaltyApi {
       {
         enrolled: enroll,
         enrolledThrough: source,
+      },
+    );
+  }
+
+  public getMemberActivity(memberId: string, limit?: number, cursor?: string) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+
+    return this.request<Pageable<Activity>>(
+      `/members/${memberId}/activities`,
+      'GET',
+      {
+        limit: limit?.toString(),
+        cursor,
       },
     );
   }

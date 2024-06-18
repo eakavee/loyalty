@@ -1,5 +1,11 @@
 export type { Order } from '@oolio-group/oom-types';
 
+export interface Pageable<T> {
+  nextCursor: string;
+  limit: number;
+  items: Array<T>;
+}
+
 export type ErrorResponse = {
   status: string;
   message: string;
@@ -133,3 +139,43 @@ export enum EnrollmentSource {
   ONLINE_STORE = 'Online Store',
   LOYALTY_APP = 'Loyalty App',
 }
+
+export enum MemberActivityAction {
+  ENROLLED = 'ENROLLED',
+  DELISTED = 'DELISTED',
+  ADJUSTED = 'ADJUSTED',
+  EARNED_POINTS = 'EARNED_POINTS',
+  REFUNDED_POINTS = 'REFUNDED_POINTS',
+  REDEEMED_REWARDS = 'REDEEMED_REWARDS',
+  REFUNDED_REWARDS = 'REFUNDED_REWARDS',
+}
+
+export type AppliedReward = {
+  reward: RewardRule;
+  appliedRewardQuantity: number;
+};
+
+export type RedeemedRewardPayload = {
+  appliedReward: AppliedReward;
+};
+
+export type BaseActivity = {
+  action: MemberActivityAction;
+  orgId: string;
+  locationId: string;
+  memberId: string;
+  timestamp: number;
+};
+
+interface RedeemRewardActivity extends BaseActivity {
+  action: MemberActivityAction.REDEEMED_REWARDS;
+  balanceChange: number;
+  payload: RedeemedRewardPayload;
+}
+
+interface EarnPointsActivity extends BaseActivity {
+  action: MemberActivityAction.EARNED_POINTS;
+  balanceChange: number;
+}
+
+export type Activity = BaseActivity | RedeemRewardActivity | EarnPointsActivity;

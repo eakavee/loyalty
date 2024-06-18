@@ -251,4 +251,30 @@ describe('API integrations - valid endpoints and methods', () => {
       expect.objectContaining({ message: 'Enrollment flag is required' }),
     );
   });
+
+  it('should fire a GET to get member activity without query params', async () => {
+    await api.getMemberActivity(memberId);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/activities',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it('should fire a GET to get member activity with query params', async () => {
+    await api.getMemberActivity(memberId, 10, 'next-cursor-id');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/activities?limit=10&cursor=next-cursor-id',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it('should throw an error when getting activity without member ID', () => {
+    expect(() => api.getMemberActivity('')).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+  });
 });
