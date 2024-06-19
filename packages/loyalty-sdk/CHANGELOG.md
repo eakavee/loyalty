@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.13
+
+### Patch Changes
+
+- [#68](https://github.com/oolio-group/loyalty/pull/68) [`f7487a6`](https://github.com/oolio-group/loyalty/commit/f7487a68dec122adc1002998726253bb5d812642) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: change sdk build target to ES2019 for a more friendly DX
+
 ## 0.0.12
 
 ### Patch Changes

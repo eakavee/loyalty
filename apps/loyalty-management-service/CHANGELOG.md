@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.23
+
+### Patch Changes
+
+- [#66](https://github.com/oolio-group/loyalty/pull/66) [`63e909a`](https://github.com/oolio-group/loyalty/commit/63e909aea52f970fe806a77d76142ecb7a8625aa) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: generate member code on member creation
+
 ## 0.1.22
 
 ### Patch Changes
