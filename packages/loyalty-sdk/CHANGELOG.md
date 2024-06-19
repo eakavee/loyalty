@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.14
+
+### Patch Changes
+
+- [#69](https://github.com/oolio-group/loyalty/pull/69) [`b34d4e8`](https://github.com/oolio-group/loyalty/commit/b34d4e8718fdb75a501045c94d3bf3dc0a488310) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add missing types
+
 ## 0.0.13
 
 ### Patch Changes
