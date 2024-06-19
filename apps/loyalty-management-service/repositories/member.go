@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
@@ -56,6 +57,12 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 	sk := dynago.StringValue(fmt.Sprintf("loyaltymember#%s", id.String()))
 	now := time.Now().UnixMilli()
 
+	code := strings.Trim(input.Code, " ")
+	if len(code) == 0 {
+		// generate code if not provided
+		code = GenerateUniqueCode()
+	}
+
 	member := &models.Member{
 		ID:               id.String(),
 		FirstName:        input.FirstName,
@@ -63,7 +70,7 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 		DOB:              input.DOB,
 		Email:            strings.ToLower(input.Email),
 		Phone:            input.Phone,
-		Code:             input.Code,
+		Code:             code,
 		EnrolledThrough:  input.EnrolledThrough,
 		ExternalId:       input.ExternalId,
 		PreferredAddress: input.PreferredAddress,
@@ -106,6 +113,16 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 	}
 
 	return member, nil
+}
+
+func GenerateUniqueCode() string {
+	seed := time.Now().UnixNano()
+	source := rand.NewSource(seed)
+	generator := rand.New(source)
+	max := 9999999999 // maximum length of 10 digits
+	code := generator.Intn(max)
+	// sample format: LY0041234122
+	return fmt.Sprintf("LY%10d", code)
 }
 
 // return a searchable string to use with DynamoDB "contains" operator
@@ -293,6 +310,10 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 		member.EnrolledThrough = input.EnrolledThrough
 		if *input.Enrolled {
 			member.EnrolledAt = &now
+			// generate code on enrollment
+			if len(strings.Trim(member.Code, " ")) == 0 {
+				member.Code = GenerateUniqueCode()
+			}
 		}
 	}
 	// update searchable on data change
