@@ -167,6 +167,11 @@ export type BaseActivity = {
   timestamp: number;
 };
 
+interface BalanceAdjustmentActivity extends BaseActivity {
+  action: MemberActivityAction.ADJUSTED;
+  balanceChange: number;
+}
+
 interface RedeemRewardActivity extends BaseActivity {
   action: MemberActivityAction.REDEEMED_REWARDS;
   balanceChange: number;
@@ -178,4 +183,17 @@ interface EarnPointsActivity extends BaseActivity {
   balanceChange: number;
 }
 
-export type Activity = BaseActivity | RedeemRewardActivity | EarnPointsActivity;
+interface CommonActivity extends BaseActivity {
+  action: Exclude<
+    MemberActivityAction,
+    | MemberActivityAction.ADJUSTED
+    | MemberActivityAction.REDEEMED_REWARDS
+    | MemberActivityAction.EARNED_POINTS
+  >;
+}
+
+export type Activity =
+  | CommonActivity
+  | RedeemRewardActivity
+  | EarnPointsActivity
+  | BalanceAdjustmentActivity;
