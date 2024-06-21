@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.24
+
+### Patch Changes
+
+- [#71](https://github.com/oolio-group/loyalty/pull/71) [`be9d98a`](https://github.com/oolio-group/loyalty/commit/be9d98a5a5f5dcb9ed33539346a0fb5ce87c39c4) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: update member balance on unenrol
+
 ## 0.1.23
 
 ### Patch Changes
