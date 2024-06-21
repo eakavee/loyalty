@@ -203,6 +203,39 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	if balance == nil || err != nil {
 		slog.Error("Error getting member balance:", err)
 	}
+
+	if balance != nil && !input.Enrolled {
+		balance.AvailableBalance = 0
+		balance.LifeTimeBalance = 0
+
+		balance, err = repo.UpdateMemberBalance(ctx, balance)
+		if balance == nil || err != nil {
+			slog.Error("Error clearing member balance:", err)
+		}
+	}
+
+	var memberActivity models.Activity
+
+	if input.Enrolled {
+		memberActivity = models.Activity{
+			Action: string(constants.Action(constants.ENROLLED)),
+		}
+	} else {
+		memberActivity = models.Activity{
+			Action: string(constants.Action(constants.DELISTED)),
+		}
+	}
+
+	err = core.MemberActivities(ctx, orgId, member.ID, "", memberActivity)
+	if err != nil {
+		slog.Error("Error creating member activity:", err)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error creating member activity",
+		})
+		return
+	}
+
 	member.Balance = balance
 
 	render.JSON(w, r, member)

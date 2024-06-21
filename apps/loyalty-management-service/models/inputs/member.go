@@ -29,7 +29,7 @@ type UpdateCustomerInput struct {
 }
 
 type EnrollCustomerInput struct {
-	EnrolledThrough string `json:"enrolledThrough" validate:"oneof=POS MPOS KIOSK CDS 'Online Store'"`
+	EnrolledThrough string `json:"enrolledThrough" validate:"required_if=Enrolled true,omitempty,oneof=POS MPOS KIOSK CDS 'Online Store'"`
 	Enrolled        bool   `json:"enrolled"`
 }
 
