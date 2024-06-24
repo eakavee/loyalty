@@ -131,6 +131,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
             <Controller
               name="payload.discountAmount"
               control={control}
+              defaultValue={{ type: AmountType.PERCENTAGE, amount: 0 }}
               render={({ field }) => {
                 const amountErrorMessage =
                   errors?.payload?.discountAmount?.amount?.message;

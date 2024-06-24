@@ -81,13 +81,14 @@ func createAndEnableProgram(w http.ResponseWriter, r *http.Request) {
 
 	go func() {
 		defer wg.Done()
+		pointsEarned := int16(1)
 		_, err := earningRuleRepo.CreateEarningRule(ctx, orgId, inputs.CreateEarningRuleInput{
-			Name:   "Earn 1 point for every $1 spent",
-			EarnBy: "AMOUNT_SPENT",
+			Name:         "Earn 1 point for every $1 spent",
+			EarnBy:       "AMOUNT_SPENT",
+			PointsEarned: &pointsEarned,
 			Payload: map[string]interface{}{
 				"amountSpent":             1,
 				"includeTaxInAmountSpent": false,
-				"pointsEarned":            1,
 			},
 		})
 		if err != nil {

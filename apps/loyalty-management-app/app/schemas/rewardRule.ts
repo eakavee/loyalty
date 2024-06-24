@@ -32,7 +32,9 @@ const schema = yup.object({
                 );
               },
               otherwise(schema) {
-                return schema.integer('Discount Amount must be an integer');
+                return schema
+                  .integer('Discount Percent must be an integer')
+                  .max(100, 'Must not exceed 100.');
               },
             }),
         }),
@@ -59,11 +61,21 @@ const schema = yup.object({
             .typeError('Must be a valid number')
             .moreThan(0, 'Must be greater than zero')
             .required('Discount amount is required')
-            .test(
-              'maxDigitsAfterDecimal',
-              'Only 2 decimal places are allowed',
-              number => /^\d+(\.\d{1,2})?$/.test(number.toString()),
-            ),
+            .when('type', {
+              is: AmountType.FLAT,
+              then(schema) {
+                return schema.test(
+                  'maxDigitsAfterDecimal',
+                  'Only 2 decimal places are allowed',
+                  number => /^\d+(\.\d{1,2})?$/.test(number.toString()),
+                );
+              },
+              otherwise(schema) {
+                return schema
+                  .integer('Discount Percent must be an integer')
+                  .max(100, 'Must not exceed 100.');
+              },
+            }),
         }),
       });
     } else {
