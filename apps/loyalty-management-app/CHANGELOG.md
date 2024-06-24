@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.15
+
+### Patch Changes
+
+- [#73](https://github.com/oolio-group/loyalty/pull/73) [`6bc1392`](https://github.com/oolio-group/loyalty/commit/6bc139270e5f581ceac6779ef6bb0f7a69575897) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: unable to create product,category or free item reward
+
 ## 0.0.14
 
 ### Patch Changes
