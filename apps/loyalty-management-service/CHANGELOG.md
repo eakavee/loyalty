@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.26
+
+### Patch Changes
+
+- [#75](https://github.com/oolio-group/loyalty/pull/75) [`eabbd64`](https://github.com/oolio-group/loyalty/commit/eabbd6420963a1b492695b14733ae4c773462e48) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add BACK_OFFICE as enrollment source
+
 ## 0.1.25
 
 ### Patch Changes
