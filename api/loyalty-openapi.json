@@ -1595,7 +1595,15 @@
       },
       "EnrolledThroughEnum": {
         "type": "string",
-        "enum": ["POS", "MPOS", "Kiosk", "CDS", "Online Store", "Loyalty App"]
+        "enum": [
+          "BACK_OFFICE",
+          "POS",
+          "MPOS",
+          "Kiosk",
+          "CDS",
+          "Online Store",
+          "Loyalty App"
+        ]
       },
       "CursorPage": {
         "type": "object",

@@ -132,6 +132,7 @@ export type EstimatedSnapshot = {
 };
 
 export enum EnrollmentSource {
+  BACK_OFFICE = 'BACK_OFFICE',
   POS = 'POS',
   MPOS = 'MPOS',
   KIOSK = 'Kiosk',

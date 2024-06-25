@@ -151,14 +151,15 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 	member.Balance = balance
 
-	memberActivity := models.Activity{
-		Action: string(constants.Action(constants.ENROLLED)),
-	}
-
-	err = core.MemberActivities(ctx, orgId, member.ID, locationId, memberActivity)
-	if err != nil {
-		log.Printf("Error creating member enroll activity: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+	if member.Enrolled {
+		memberActivity := models.Activity{
+			Action: string(constants.Action(constants.ENROLLED)),
+		}
+		err = core.MemberActivities(ctx, orgId, member.ID, locationId, memberActivity)
+		if err != nil {
+			log.Printf("Error creating member enroll activity: %s", err.Error())
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		}
 	}
 
 	render.JSON(w, r, member)
