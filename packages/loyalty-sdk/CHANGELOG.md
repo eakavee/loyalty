@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.16
+
+### Patch Changes
+
+- [#77](https://github.com/oolio-group/loyalty/pull/77) [`baa7b5b`](https://github.com/oolio-group/loyalty/commit/baa7b5b793db9822c71525be942697c31597bdc2) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: make update api work with empty inputs
+
 ## 0.0.15
 
 ### Patch Changes
