@@ -276,27 +276,30 @@ func (r MemberRepository) SearchMember(ctx context.Context, orgId string, query 
 }
 
 func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Member, input inputs.UpdateCustomerInput) (*models.Member, error) {
-	if len(input.FirstName) > 0 {
-		member.FirstName = input.FirstName
+	if input.FirstName != nil {
+		member.FirstName = *input.FirstName
 	}
-	if len(input.LastName) > 0 {
-		member.LastName = input.LastName
+	if input.LastName != nil {
+		member.LastName = *input.LastName
 	}
-	if len(input.Email) > 0 {
-		member.Email = strings.ToLower(input.Email)
-		gs1pk := fmt.Sprintf("email#%s", strings.ToLower(input.Email))
+	if input.Email != nil {
+		email := strings.ToLower(*input.Email)
+		member.Email = email
+		gs1pk := fmt.Sprintf("email#%s", strings.ToLower(*input.Email))
 		member.Gs1pk = &gs1pk
+		member.Gs1sk = &member.Sk
 	}
-	if len(input.Phone) > 0 {
-		member.Phone = input.Phone
-		gs2pk := fmt.Sprintf("phoneno#%s", input.Phone)
+	if input.Phone != nil {
+		member.Phone = *input.Phone
+		gs2pk := fmt.Sprintf("phoneno#%s", *input.Phone)
 		member.Gs2pk = &gs2pk
+		member.Gs2sk = &member.Sk
 	}
-	if len(input.Code) > 0 {
-		member.Code = input.Code
+	if input.Code != nil {
+		member.Code = *input.Code
 	}
-	if len(input.ExternalId) > 0 {
-		member.ExternalId = input.ExternalId
+	if input.ExternalId != nil {
+		member.ExternalId = *input.ExternalId
 	}
 	if input.DOB != nil {
 		member.DOB = input.DOB
@@ -305,23 +308,21 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 		member.PreferredAddress = input.PreferredAddress
 	}
 	now := time.Now().UnixMilli()
-	if input.Enrolled != nil {
-		member.Enrolled = *input.Enrolled
-		member.EnrolledThrough = input.EnrolledThrough
-		if *input.Enrolled {
-			member.EnrolledAt = &now
-			// generate code on enrollment
-			if len(strings.Trim(member.Code, " ")) == 0 {
-				member.Code = GenerateUniqueCode()
-			}
-		}
-	}
 	// update searchable on data change
 	member.Searchable = getSearchableString(*member)
 	member.UpdatedAt = now
 
 	pk := dynago.StringValue(member.Pk)
 	sk := dynago.StringValue(member.Sk)
+	//Remove sorting keys when email or phone is set to empty strings
+	if len(member.Email) == 0 {
+		member.Gs1pk = nil
+		member.Gs1sk = nil
+	}
+	if len(member.Phone) == 0 {
+		member.Gs2pk = nil
+		member.Gs2sk = nil
+	}
 	if err := db.PutItem(ctx, pk, sk, member); err != nil {
 		return nil, err
 	}
@@ -404,4 +405,26 @@ func (r MemberRepository) DeleteMember(ctx context.Context, member models.Member
 	}
 
 	return nil
+}
+
+func (r MemberRepository) EnrolMember(ctx context.Context, member *models.Member, input inputs.EnrollCustomerInput) (*models.Member, error) {
+	pk := dynago.StringValue(member.Pk)
+	sk := dynago.StringValue(member.Sk)
+
+	member.Enrolled = input.Enrolled
+
+	if input.Enrolled {
+		now := time.Now().UnixMilli()
+		member.EnrolledAt = &now
+		member.EnrolledThrough = input.EnrolledThrough
+		if len(strings.Trim(member.Code, " ")) == 0 {
+			member.Code = GenerateUniqueCode()
+		}
+	}
+
+	if err := db.PutItem(ctx, pk, sk, member); err != nil {
+		return nil, err
+	}
+
+	return member, nil
 }

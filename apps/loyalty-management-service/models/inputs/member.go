@@ -16,20 +16,18 @@ type CreateCustomerInput struct {
 }
 
 type UpdateCustomerInput struct {
-	FirstName        string          `json:"firstName,omitempty"`
-	LastName         string          `json:"lastName,omitempty"`
+	FirstName        *string         `json:"firstName,omitempty"`
+	LastName         *string         `json:"lastName,omitempty"`
 	DOB              *int64          `json:"dob,omitempty"`
-	Email            string          `json:"email,omitempty" validate:"omitempty,email"`
-	Phone            string          `json:"phone,omitempty"`
-	Code             string          `json:"code,omitempty"`
-	ExternalId       string          `json:"externalId,omitempty"`
+	Email            *string         `json:"email,omitempty" validate:"omitempty,eq=|email"`
+	Phone            *string         `json:"phone,omitempty"`
+	Code             *string         `json:"code,omitempty"`
+	ExternalId       *string         `json:"externalId,omitempty"`
 	PreferredAddress *models.Address `json:"preferredAddress,omitempty"`
-	Enrolled         *bool           `json:"enrolled"`
-	EnrolledThrough  string          `json:"enrolledThrough" validate:"omitempty,oneof=BACK_OFFICE POS MPOS Kiosk CDS 'Online Store' 'Loyalty App'"`
 }
 
 type EnrollCustomerInput struct {
-	EnrolledThrough string `json:"enrolledThrough" validate:"required_if=Enrolled true,omitempty,oneof=BACK_OFFICE POS MPOS Kiosk CDS 'Online Store'"`
+	EnrolledThrough string `json:"enrolledThrough" validate:"required_if=Enrolled true,omitempty,oneof=BACK_OFFICE POS MPOS Kiosk CDS 'Online Store' 'Loyalty App'"`
 	Enrolled        bool   `json:"enrolled"`
 }
 

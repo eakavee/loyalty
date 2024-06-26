@@ -173,14 +173,18 @@ interface BalanceAdjustmentActivity extends BaseActivity {
   balanceChange: number;
 }
 
-interface RedeemRewardActivity extends BaseActivity {
-  action: MemberActivityAction.REDEEMED_REWARDS;
+interface RewardActivity extends BaseActivity {
+  action:
+    | MemberActivityAction.REDEEMED_REWARDS
+    | MemberActivityAction.REFUNDED_REWARDS;
   balanceChange: number;
   payload: RedeemedRewardPayload;
 }
 
-interface EarnPointsActivity extends BaseActivity {
-  action: MemberActivityAction.EARNED_POINTS;
+interface PointsActivity extends BaseActivity {
+  action:
+    | MemberActivityAction.EARNED_POINTS
+    | MemberActivityAction.REFUNDED_POINTS;
   balanceChange: number;
 }
 
@@ -190,11 +194,13 @@ interface CommonActivity extends BaseActivity {
     | MemberActivityAction.ADJUSTED
     | MemberActivityAction.REDEEMED_REWARDS
     | MemberActivityAction.EARNED_POINTS
+    | MemberActivityAction.REFUNDED_POINTS
+    | MemberActivityAction.REFUNDED_REWARDS
   >;
 }
 
 export type Activity =
   | CommonActivity
-  | RedeemRewardActivity
-  | EarnPointsActivity
+  | RewardActivity
+  | PointsActivity
   | BalanceAdjustmentActivity;

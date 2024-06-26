@@ -192,12 +192,29 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	member, err = repo.UpdateMember(ctx, member, inputs.UpdateCustomerInput{Enrolled: &input.Enrolled, EnrolledThrough: input.EnrolledThrough})
+	if member.Enrolled == input.Enrolled {
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+
+	member, err = repo.EnrolMember(ctx, member, input)
 
 	if err != nil {
-		slog.Error("Error updating member: ", err)
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
-		return
+		if input.Enrolled {
+			slog.Error("Error enrolling customer: ", err)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "Error enrolling customer",
+			})
+			return
+		} else {
+			slog.Error("Error delisting customer: ", err)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "Error delisting customer",
+			})
+			return
+		}
 	}
 
 	balance, err := repo.GetMemberBalance(ctx, member.ID)
@@ -344,8 +361,18 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	var email, phone, code string
+	if input.Email != nil {
+		email = *input.Email
+	}
+	if input.Phone != nil {
+		phone = *input.Phone
+	}
+	if input.Code != nil {
+		code = *input.Code
+	}
 
-	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, input.Email, input.Phone, input.Code, memberId)
+	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, email, phone, code, memberId)
 	if err != nil {
 		log.Printf("Error checking duplication: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
