@@ -221,7 +221,6 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	if balance == nil || err != nil {
 		slog.Error("Error getting member balance:", err)
 	}
-
 	if balance != nil && !input.Enrolled {
 		balance.AvailableBalance = 0
 		balance.LifeTimeBalance = 0
@@ -818,9 +817,9 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	pointsChanged := input.Points - bal.AvailableBalance
+	pointsChanged := *input.Points - bal.AvailableBalance
 
-	bal.AvailableBalance = input.Points
+	bal.AvailableBalance = *input.Points
 	if pointsChanged > 0 {
 		bal.LifeTimeBalance += pointsChanged
 	}

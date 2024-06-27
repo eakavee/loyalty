@@ -32,5 +32,5 @@ type EnrollCustomerInput struct {
 }
 
 type UpdatePoints struct {
-	Points int32 `json:"points" validate:"required"`
+	Points *int32 `json:"points" validate:"required"`
 }
