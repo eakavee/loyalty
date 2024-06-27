@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.28
+
+### Patch Changes
+
+- [#79](https://github.com/oolio-group/loyalty/pull/79) [`d4ac9f3`](https://github.com/oolio-group/loyalty/commit/d4ac9f30c2cccbdc40974ebe0437e6adff30fe17) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: make balance nullable
+
 ## 0.1.27
 
 ### Patch Changes
