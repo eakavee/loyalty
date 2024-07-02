@@ -1,4 +1,3 @@
-import path from 'path';
 import {
   ErrorResponse,
   EstimatedResult,
@@ -74,7 +73,7 @@ export class LoyaltyApi {
 
   private buildUrl(pathname: string, params?: Params) {
     const url = new URL(
-      path.join(
+      [
         this.baseUrl,
         `/organization/${encodeURIComponent(this.organization)}`,
         pathname
@@ -82,8 +81,11 @@ export class LoyaltyApi {
           // encode every part of the subpath
           .map(part => encodeURIComponent(part))
           .join('/'),
-      ),
+      ]
+        .join('/')
+        .replaceAll(/\/\/*/g, '/'),
     );
+
     if (params) {
       const nonNullParams = convertToQueryParams(params);
       const urlParams = new URLSearchParams(nonNullParams);
