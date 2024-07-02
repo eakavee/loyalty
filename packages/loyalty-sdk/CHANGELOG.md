@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.17
+
+### Patch Changes
+
+- [#81](https://github.com/oolio-group/loyalty/pull/81) [`91c0322`](https://github.com/oolio-group/loyalty/commit/91c032234cea5cc6131385a7fe1d5e35a6b922c0) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: replace "path" for url builder
+
 ## 0.0.16
 
 ### Patch Changes
