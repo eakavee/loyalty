@@ -35,13 +35,15 @@ func (r ProgramRepository) GetProgram(ctx context.Context, orgId string) (*model
 }
 
 func (r ProgramRepository) UpdateProgram(ctx context.Context, program *models.Program, input inputs.UpdateProgramInput) (*models.Program, error) {
-	program.Enabled = input.Enabled
+	if input.Enabled != nil {
+		program.Enabled = *input.Enabled
+	}
 	if len(input.Name) > 0 {
 		program.Name = input.Name
 	}
-  if input.Description != nil {
-    program.Description = input.Description
-  }
+	if input.Description != nil {
+		program.Description = input.Description
+	}
 	if len(input.SingularTerm) > 0 {
 		program.SingularTerm = input.SingularTerm
 	}

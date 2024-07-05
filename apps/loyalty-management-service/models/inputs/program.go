@@ -9,7 +9,7 @@ type CreateProgramInput struct {
 }
 
 type UpdateProgramInput struct {
-	Enabled      bool    `json:"enabled,omitempty"`
+	Enabled      *bool   `json:"enabled,omitempty"`
 	Name         string  `json:"name,omitempty" validate:"required"`
 	Description  *string `json:"description,omitempty"`
 	SingularTerm string  `json:"singularTerm,omitempty"`
