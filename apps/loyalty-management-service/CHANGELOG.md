@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.29
+
+### Patch Changes
+
+- [#83](https://github.com/oolio-group/loyalty/pull/83) [`b0b50f1`](https://github.com/oolio-group/loyalty/commit/b0b50f17050f4a78d184b19f7bb50a30fe886278) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: loyalty program got disabled on update
+
 ## 0.1.28
 
 ### Patch Changes
