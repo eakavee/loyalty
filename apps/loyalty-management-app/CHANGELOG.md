@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.16
+
+### Patch Changes
+
+- [#85](https://github.com/oolio-group/loyalty/pull/85) [`0eff2a5`](https://github.com/oolio-group/loyalty/commit/0eff2a57af4251f9d7bdae345f445146f9d1aed8) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: regression feedback and APIs
+
 ## 0.0.15
 
 ### Patch Changes
