@@ -187,6 +187,22 @@ func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId s
 	return len(out) > 0, nil
 }
 
+func (r MemberRepository) GetAllMembers(ctx context.Context, orgId string) ([]models.Member, error) {
+	conditions := "pk = :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("loyaltymember#"),
+		":isDeleted": dynago.BoolValue(true),
+	}
+	filter := "isDeleted <> :isDeleted"
+	var out []models.Member
+	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {
+		return nil, err
+	}
+
+	return out, nil
+}
+
 func (r MemberRepository) GetMemberList(ctx context.Context, orgId string, cursor string, limit int32, group string) (*models.CursorPage[models.Member], error) {
 	condition := "pk = :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{

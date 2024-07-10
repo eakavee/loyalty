@@ -51,24 +51,42 @@ export default function Admin() {
             email: user.email,
           }}
           currentPath={activePath}
-          tabs={[
+          links={[
             {
-              id: 'earning-rule',
-              icon: 'check-circle',
-              title: 'Earning Rules',
-              route: '/admin/earning-rules',
-            },
-            {
-              id: 'earning-rule',
+              id: 'rewards',
               icon: 'star',
               title: 'Rewards',
-              route: '/admin/rewards',
+              links: [
+                {
+                  id: 'rewards',
+                  title: 'Rewards',
+                  route: '/admin/rewards',
+                },
+              ],
+            },
+            {
+              id: 'reward-rule',
+              icon: 'check-circle',
+              title: 'Earning Rules',
+              links: [
+                {
+                  id: 'earning-rule',
+                  title: 'Earning Rules',
+                  route: '/admin/earning-rules',
+                },
+              ],
             },
             {
               id: 'program',
               icon: 'setting',
-              title: 'Program Settings',
-              route: '/admin/program',
+              title: 'Program',
+              links: [
+                {
+                  id: 'program',
+                  title: 'Program Settings',
+                  route: '/admin/program',
+                },
+              ],
             },
           ]}
           linkComponent={Link}

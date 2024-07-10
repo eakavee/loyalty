@@ -43,7 +43,6 @@ const schema = yup.object({
             yup
               .object()
               .required()
-              .default(undefined)
               .shape({
                 refId: yup.string().uuid().required('Must enter item id'),
                 type: yup.string().required('Must enter item type'),
@@ -51,7 +50,8 @@ const schema = yup.object({
                   .number()
                   .integer()
                   .positive('Points earned cannot be negative')
-                  .min(1, ''),
+                  .min(1, 'Points earned is required')
+                  .typeError('Must be a valid number'),
               }),
           ),
         })

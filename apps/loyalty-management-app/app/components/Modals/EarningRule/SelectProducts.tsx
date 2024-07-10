@@ -18,7 +18,12 @@ interface Props {
 }
 
 export default function SelectProducts({ allProducts, loading }: Props) {
-  const { control, setValue, getValues } = useFormContext<EarningRule>();
+  const {
+    control,
+    setValue,
+    getValues,
+    formState: { errors },
+  } = useFormContext<EarningRule>();
   const { fields, remove } = useFieldArray({
     control,
     name: 'payload.applicableItems',
@@ -36,7 +41,7 @@ export default function SelectProducts({ allProducts, loading }: Props) {
     const currentItems = fields;
     const newOptions = selectedOptions.map((option: string | number) => ({
       refId: option as string,
-      pointsEarned: formData.pointsEarned,
+      pointsEarned: formData.pointsEarned || 0,
       type: PurchaseType.PRODUCT,
     }));
     const uniqueNewOptions = newOptions.filter(newOption => {
@@ -111,7 +116,7 @@ export default function SelectProducts({ allProducts, loading }: Props) {
                   <Controller
                     name={`payload.applicableItems.${index}.pointsEarned`}
                     control={control}
-                    render={({ field }) => (
+                    render={({ field, fieldState }) => (
                       <InputText
                         {...field}
                         className={styles.inputPoints}
@@ -125,6 +130,8 @@ export default function SelectProducts({ allProducts, loading }: Props) {
                         }}
                         alignText="center"
                         maxLength={8}
+                        errorMessage={fieldState.error?.message || ''}
+                        floatingError
                       />
                     )}
                   />

@@ -85,16 +85,16 @@ export default function EarningRuleModal(props: Props) {
         new Event('submit', { cancelable: true, bubbles: true }),
       );
     } else {
-      if (showSelectionModal) {
-        onCreateAndUpdate(methods.getValues() as EarningRule);
-        setShowSelectionModal(false);
-      } else {
-        methods.trigger().then(() => {
-          if (Object.keys(methods.formState.errors).length === 0) {
+      methods.trigger().then(() => {
+        if (Object.keys(methods.formState.errors).length === 0) {
+          if (showSelectionModal) {
+            onCreateAndUpdate(methods.getValues() as EarningRule);
+            setShowSelectionModal(false);
+          } else {
             setShowSelectionModal(true);
           }
-        });
-      }
+        }
+      });
     }
   };
 

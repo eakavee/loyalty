@@ -238,7 +238,11 @@ export default function EarningRulesSettings() {
                       <Icon name="corner-down-right-alt" color="var(--grey4)" />
                       <p data-test-id="p-earnable-item-name">
                         {`${productName(item.refId)} (${item.pointsEarned}
-                         points/purchase)`}
+                         ${
+                           item.pointsEarned > 1
+                             ? program.pluralTerm
+                             : program.singularTerm
+                         }/purchase)`}
                       </p>
                     </div>
                   ),

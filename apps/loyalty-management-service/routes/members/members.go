@@ -25,6 +25,7 @@ func Routes(router chi.Router) {
 		r.Get("/", getMemberList)
 		r.Get("/search", searchMembers)
 		r.Get("/{memberId}", getMember)
+		r.Get("/get-all", getAllMembers)
 		r.Get("/{memberId}/balance", getMemberBalance)
 		r.Get("/{memberId}/rewards", getAvailableRewards)
 		r.Get("/{memberId}/redemptions", getMemberRedemptions)
@@ -308,6 +309,25 @@ func getMemberList(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, memberList)
 }
 
+func getAllMembers(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+
+	repo := repositories.GetMemberRepository()
+
+	allMembers, err := repo.GetAllMembers(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting all members: ", err)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error getting all members",
+		})
+		return
+	}
+
+	render.JSON(w, r, allMembers)
+}
+
 func searchMembers(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
@@ -392,6 +412,22 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
+
+	balance, err := repo.GetMemberBalance(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member balance: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	if balance == nil {
+		// TODO: revisit and re-assess this fallback
+		balance = &models.Balance{
+			AvailableBalance: 0,
+			LifeTimeBalance:  0,
+		}
+	}
+
+	member.Balance = balance
 
 	render.JSON(w, r, member)
 }

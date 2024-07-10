@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "3.1.0",
-    "@oolio-group/design-ui-react": "0.12.10",
+    "@oolio-group/design-ui-react": "0.14.5",
     "@oolio-group/sso-sdk": "^0.2.3",
     "@remix-run/node": "2.8.1",
     "@remix-run/react": "2.8.1",
