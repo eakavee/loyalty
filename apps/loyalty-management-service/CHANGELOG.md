@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.31
+
+### Patch Changes
+
+- [#87](https://github.com/oolio-group/loyalty/pull/87) [`f65f4ec`](https://github.com/oolio-group/loyalty/commit/f65f4ec56f7ddea7d834d8eb8cbbc4579891cf65) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: missing balance from get-all members API
+
 ## 0.1.30
 
 ### Patch Changes
