@@ -312,7 +312,11 @@ func getMemberList(w http.ResponseWriter, r *http.Request) {
 func getAllMembers(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
-
+	getBalance := true
+	if r.URL.Query().Has("getBalance") {
+		parsed, _ := strconv.ParseBool(r.URL.Query().Get("getBalance"))
+		getBalance = parsed
+	}
 	repo := repositories.GetMemberRepository()
 
 	allMembers, err := repo.GetAllMembers(ctx, orgId)
@@ -325,6 +329,9 @@ func getAllMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if getBalance {
+		bulkGetMembersBalance(ctx, allMembers)
+	}
 	render.JSON(w, r, allMembers)
 }
 
