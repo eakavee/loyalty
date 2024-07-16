@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.18
+
+### Patch Changes
+
+- [#89](https://github.com/oolio-group/loyalty/pull/89) [`3159afb`](https://github.com/oolio-group/loyalty/commit/3159afbb711e9ded0e53d0900fdd6c1eb6205eae) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add method to search members
+
 ## 0.0.17
 
 ### Patch Changes
