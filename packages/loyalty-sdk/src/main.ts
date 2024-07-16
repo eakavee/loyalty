@@ -231,4 +231,12 @@ export class LoyaltyApi {
       },
     );
   }
+
+  public searchMembers(query: string, limit?: number, cursor?: string) {
+    return this.request<Pageable<Member>>(`/members/search`, 'GET', {
+      query,
+      limit: limit?.toString(),
+      cursor,
+    });
+  }
 }

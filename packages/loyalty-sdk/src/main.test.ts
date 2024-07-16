@@ -87,6 +87,16 @@ describe('Loyalty request URL and headers', () => {
       }),
     );
   });
+
+  it('should ignore null or undefined params', async () => {
+    await api.searchMembers('test', null as unknown as number, undefined);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `https://loyalty.oolio.dev/api/v0/organization/${encodeURIComponent(
+        '#org-test',
+      )}/members/search?query=test`,
+      expect.anything(),
+    );
+  });
 });
 
 describe('API integrations - valid endpoints and methods', () => {
@@ -275,6 +285,16 @@ describe('API integrations - valid endpoints and methods', () => {
   it('should throw an error when getting activity without member ID', () => {
     expect(() => api.getMemberActivity('')).toThrow(
       expect.objectContaining({ message: 'Member ID is required' }),
+    );
+  });
+
+  it('should fire a GET to search members', async () => {
+    await api.searchMembers('test', 10, 'next-cursor-id');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/search?query=test&limit=10&cursor=next-cursor-id',
+      expect.objectContaining({
+        method: 'GET',
+      }),
     );
   });
 });
