@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.32
+
+### Patch Changes
+
+- [#91](https://github.com/oolio-group/loyalty/pull/91) [`7f5d2d5`](https://github.com/oolio-group/loyalty/commit/7f5d2d58326755b0d3048e37d7ff76fca6ac670b) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: strip routes trailing slashes
+
 ## 0.1.31
 
 ### Patch Changes
