@@ -23,6 +23,7 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Heartbeat("/health"))
 	r.Use(middleware.Recoverer)
+	r.Use(middleware.StripSlashes)
 
 	r.Get("/metrics", handlers.Metrics)
 	// Note: split different routes into separate files for route management
