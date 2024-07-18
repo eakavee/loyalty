@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.19
+
+### Patch Changes
+
+- [#93](https://github.com/oolio-group/loyalty/pull/93) [`e36da7b`](https://github.com/oolio-group/loyalty/commit/e36da7bdd52e5931ffe08c42addfaf8cda201ce3) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: URL builder for react native
+
 ## 0.0.18
 
 ### Patch Changes
