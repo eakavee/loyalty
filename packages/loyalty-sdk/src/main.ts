@@ -41,19 +41,20 @@ export type LoyaltyApiOptions = {
 export type Params = Record<string, string | string[] | undefined>;
 
 const convertToQueryParams = (obj: Params) => {
-  const result: Array<[string, string]> = [];
+  let result: Array<string> = [];
   Object.entries(obj).forEach(([key, value]) => {
     if (value == null) {
       // skip null or undefined
       return;
     }
     if (Array.isArray(value)) {
-      result.push(...value.map(val => [key, val] as [string, string]));
+      result = result.concat(value.map(val => `${key}=${val}`));
     } else {
-      result.push([key, value]);
+      result = result.concat(`${key}=${value}`);
     }
   });
-  return result;
+
+  return result.join('&');
 };
 
 export class LoyaltyApi {
@@ -87,9 +88,8 @@ export class LoyaltyApi {
     );
 
     if (params) {
-      const nonNullParams = convertToQueryParams(params);
-      const urlParams = new URLSearchParams(nonNullParams);
-      return `${url}${urlParams.toString() ? `?${urlParams.toString()}` : ''}`;
+      const urlParams = convertToQueryParams(params);
+      return `${url}${urlParams && `?${urlParams}`}`;
     }
 
     return url.toString();
