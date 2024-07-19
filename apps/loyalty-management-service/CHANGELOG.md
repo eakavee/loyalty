@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.33
+
+### Patch Changes
+
+- [#98](https://github.com/oolio-group/loyalty/pull/98) [`d2b0819`](https://github.com/oolio-group/loyalty/commit/d2b08191e71ffea421e6af63f7c591d3a4466fc7) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: potential duplication in activity sort keys
+
 ## 0.1.32
 
 ### Patch Changes
