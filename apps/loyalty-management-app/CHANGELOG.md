@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-app
 
+## 0.0.17
+
+### Patch Changes
+
+- [#95](https://github.com/oolio-group/loyalty/pull/95) [`5428978`](https://github.com/oolio-group/loyalty/commit/5428978ee9e432fc9e6850647a84af86b5ba7696) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: loyalty program keeps getting disabled on save
+
+- [#97](https://github.com/oolio-group/loyalty/pull/97) [`20b84ed`](https://github.com/oolio-group/loyalty/commit/20b84eddedf80380a297388ee00def459ba9199c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: reload program data when navigating away from the settings page
+
 ## 0.0.16
 
 ### Patch Changes
