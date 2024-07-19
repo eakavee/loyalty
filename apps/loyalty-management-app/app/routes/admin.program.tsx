@@ -28,9 +28,7 @@ import {
   showNotification,
 } from '@oolio-group/design-ui-react';
 import {
-  filterNullableToSubmit,
-  formDataToObject,
-  transformData,
+  transformData
 } from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
 import { generateDefaultProgram } from '~/utils/program';
@@ -53,7 +51,7 @@ export const action: ActionFunction = async ({ request }) => {
   } else if (request.method === 'PUT') {
     // program update
     const body = await request.formData();
-    const program = formDataToObject<Partial<Program>>(body);
+    const program = JSON.parse(body.get('json') as string) as Program;
     result = await updateLoyaltyProgram(org.id, program);
   }
 
@@ -98,7 +96,9 @@ export default function ProgramSettings() {
   );
 
   const onUpdateProgram = (data: Program) => {
-    fetcher.submit(filterNullableToSubmit(data), { method: 'PUT' });
+    const formData = new FormData();
+    formData.append('json', JSON.stringify(data));
+    fetcher.submit(formData, { method: 'PUT' });
     showNotification({
       message: 'Program updated successfully',
       type: 'toast',
