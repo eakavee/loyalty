@@ -27,9 +27,7 @@ import {
   SelectMultiple,
   showNotification,
 } from '@oolio-group/design-ui-react';
-import {
-  transformData
-} from '~/utils/common';
+import { transformData } from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
 import { generateDefaultProgram } from '~/utils/program';
 import { useEffect } from 'react';
@@ -50,8 +48,7 @@ export const action: ActionFunction = async ({ request }) => {
     result = await createLoyaltyProgram(org.id, defaultProgram);
   } else if (request.method === 'PUT') {
     // program update
-    const body = await request.formData();
-    const program = JSON.parse(body.get('json') as string) as Program;
+    const program = (await request.json()) as Program;
     result = await updateLoyaltyProgram(org.id, program);
   }
 
@@ -96,9 +93,7 @@ export default function ProgramSettings() {
   );
 
   const onUpdateProgram = (data: Program) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
-    fetcher.submit(formData, { method: 'PUT' });
+    fetcher.submit(data, { method: 'PUT', encType: 'application/json' });
     showNotification({
       message: 'Program updated successfully',
       type: 'toast',

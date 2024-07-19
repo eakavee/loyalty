@@ -14,7 +14,16 @@ import styles from '~/styles/admin.root.module.css';
 
 export { ErrorBoundary } from '~/components/ErrorBoundary/ErrorBoundary';
 
-export const shouldRevalidate: ShouldRevalidateFunction = () => false;
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+}) => {
+  // reload when navigating away from the program settings route
+  return (
+    currentUrl.pathname.startsWith('/admin/program') &&
+    !nextUrl.pathname.startsWith('/admin/program')
+  );
+};
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const url = new URL(request.url);
