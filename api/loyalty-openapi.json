@@ -7,6 +7,17 @@
   "servers": [
     {
       "url": "https://loyalty.oolio.dev/api/v0"
+    },
+    {
+      "url": "https://loyalty-pre-prod.oolio.io/api/v0"
+    },
+    {
+      "url": "https://loyalty.oolio.io/api/v0"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
     }
   ],
   "paths": {
@@ -1301,6 +1312,13 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {
       "Member": {
         "type": "object",
