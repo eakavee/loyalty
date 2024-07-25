@@ -134,6 +134,7 @@ func getSearchableString(member models.Member) string {
 		strings.ToLower(member.Email),                              // email
 		strings.ReplaceAll(strings.ToLower(member.Phone), " ", ""), // phone
 		strings.ReplaceAll(strings.ToLower(member.Code), " ", ""),  // bar code
+		strings.ToLower(member.ExternalId),                         // external Id
 	}, " ")
 }
 
