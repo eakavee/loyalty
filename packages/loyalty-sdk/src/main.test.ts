@@ -1,7 +1,7 @@
 import { Order } from '@oolio-group/oom-types';
 import { LoyaltyApi } from './main';
 import fetchMock from 'jest-fetch-mock';
-import { EnrollmentSource } from './types';
+import { EnrollmentSource, Member } from './types';
 
 describe('Loyalty request URL and headers', () => {
   const api = new LoyaltyApi({
@@ -296,5 +296,45 @@ describe('API integrations - valid endpoints and methods', () => {
         method: 'GET',
       }),
     );
+  });
+
+  it('should fire a POST to create member', async () => {
+    const member = { firstName: 'Test', lastName: 'Member' };
+    await api.createMember(member);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify(member),
+      }),
+    );
+  });
+
+  it('should throw an error when creating member without data', () => {
+    expect(() => api.createMember(undefined as unknown as Member)).toThrow(
+      expect.objectContaining({ message: 'Member data is required' }),
+    );
+  });
+
+  it('should fire a PATCH to update member', async () => {
+    const member = { firstName: 'Test', lastName: 'Member' };
+    await api.updateMember(memberId, member);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify(member),
+      }),
+    );
+  });
+
+  it('should throw errors when updating member without required params', () => {
+    expect(() => api.updateMember('', undefined as unknown as Member)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+
+    expect(() =>
+      api.updateMember(memberId, undefined as unknown as Member),
+    ).toThrow(expect.objectContaining({ message: 'Member data is required' }));
   });
 });

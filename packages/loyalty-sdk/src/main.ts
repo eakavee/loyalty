@@ -239,4 +239,29 @@ export class LoyaltyApi {
       cursor,
     });
   }
+
+  public createMember(member: Partial<Member>) {
+    if (!member) {
+      throw new Error('Member data is required');
+    }
+
+    return this.request<Member>(`/members`, 'POST', undefined, member);
+  }
+
+  public updateMember(memberId: string, member: Partial<Member>) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+
+    if (!member) {
+      throw new Error('Member data is required');
+    }
+
+    return this.request<Member>(
+      `/members/${memberId}`,
+      'PATCH',
+      undefined,
+      member,
+    );
+  }
 }
