@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.34
+
+### Patch Changes
+
+- [#102](https://github.com/oolio-group/loyalty/pull/102) [`d8977f6`](https://github.com/oolio-group/loyalty/commit/d8977f6145e5710c3096617df8a5901bddf8a243) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: make external ID searchable
+
 ## 0.1.33
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.20
+
+### Patch Changes
+
+- [#103](https://github.com/oolio-group/loyalty/pull/103) [`33603c1`](https://github.com/oolio-group/loyalty/commit/33603c1ee804bed495375aca767f2efc245a0f8f) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add methods to create and update member
+
 ## 0.0.19
 
 ### Patch Changes
