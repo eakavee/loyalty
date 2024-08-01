@@ -32,7 +32,7 @@ func (r MemberRepository) GetMemberById(ctx context.Context, orgId string, id st
 	sk := dynago.StringValue(fmt.Sprintf("loyaltymember#%s", id))
 	var out models.Member
 	err, found := db.GetItem(ctx, pk, sk, &out)
-	if err != nil || !found {
+	if err != nil || !found || *out.IsDeleted {
 		return nil, err
 	}
 
