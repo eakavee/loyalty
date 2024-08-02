@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.35
+
+### Patch Changes
+
+- [#105](https://github.com/oolio-group/loyalty/pull/105) [`2135007`](https://github.com/oolio-group/loyalty/commit/21350070a38f5c1b889c3a7697ac172a9d21ef01) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: not allow to access deleted customers
+
 ## 0.1.34
 
 ### Patch Changes

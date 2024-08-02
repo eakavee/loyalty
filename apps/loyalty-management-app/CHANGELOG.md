@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.18
+
+### Patch Changes
+
+- [#109](https://github.com/oolio-group/loyalty/pull/109) [`8cf8694`](https://github.com/oolio-group/loyalty/commit/8cf8694f6f34c3aca23a494013f71a5403dd6e58) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: update favicon
+
 ## 0.0.17
 
 ### Patch Changes
