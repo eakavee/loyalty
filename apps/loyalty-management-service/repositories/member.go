@@ -122,7 +122,7 @@ func GenerateUniqueCode() string {
 	max := 9999999999 // maximum length of 10 digits
 	code := generator.Intn(max)
 	// sample format: LY0041234122
-	return fmt.Sprintf("LY%10d", code)
+	return fmt.Sprintf("LY%010d", code)
 }
 
 // return a searchable string to use with DynamoDB "contains" operator
