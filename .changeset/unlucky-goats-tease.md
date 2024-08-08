@@ -1,5 +1,5 @@
 ---
-'loyalty-member-app': patch
+'@oolio-group/loyalty-member-app': patch
 ---
 
 chore: init nextjs project for member app
