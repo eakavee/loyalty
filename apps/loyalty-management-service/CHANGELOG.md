@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.36
+
+### Patch Changes
+
+- [#113](https://github.com/oolio-group/loyalty/pull/113) [`e72287f`](https://github.com/oolio-group/loyalty/commit/e72287f701452d5c9c73897952feea322acb47df) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: error when customer has `isDeleted` nil
+
+- [#110](https://github.com/oolio-group/loyalty/pull/110) [`606b45f`](https://github.com/oolio-group/loyalty/commit/606b45f9443caeb02b787fa216a1f1f2aaeaa9ed) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: pad member code with zeros
+
 ## 0.1.35
 
 ### Patch Changes
