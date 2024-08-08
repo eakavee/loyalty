@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.2
+
+### Patch Changes
+
+- [#114](https://github.com/oolio-group/loyalty/pull/114) [`9cdb1c8`](https://github.com/oolio-group/loyalty/commit/9cdb1c845bd02c4c7bbdb0083edbf1a12696106c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: add loyalty sdk + env
+
 ## 0.0.1
 
 ### Patch Changes
