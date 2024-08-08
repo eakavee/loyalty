@@ -18,3 +18,24 @@ spec:
                 name: loyalty-management-app-svc
                 port:
                   name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loyalty-member-traefik
+spec:
+  tls:
+    - hosts:
+        - rewards.oolio.dev
+      secretName: oolio-dev-rewards-cert
+  rules:
+    - host: rewards.oolio.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: loyalty-member-app-svc
+                port:
+                  name: http

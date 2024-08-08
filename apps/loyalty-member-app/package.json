@@ -1,5 +1,5 @@
 {
-  "name": "@oolio-group/loyalty-member-app",
+  "name": "@oolio/loyalty-member-app",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -12,6 +12,7 @@
   "dependencies": {
     "@oolio-group/design-common": "0.1.9",
     "@oolio-group/design-ui-react": "0.15.6",
+    "@oolio-group/loyalty-sdk": "0.0.20",
     "next": "14.2.5",
     "react": "18.3.0",
     "react-dom": "18.3.0"

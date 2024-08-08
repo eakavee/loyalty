@@ -11,3 +11,5 @@ resources:
   - management-env.yml
   - management-secrets.yml
   - ingress-apps.yml
+  - member-app.yml
+  - member-app-env.yml

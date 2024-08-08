@@ -2264,23 +2264,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@oolio-group/loyalty-member-app@workspace:apps/loyalty-member-app":
-  version: 0.0.0-use.local
-  resolution: "@oolio-group/loyalty-member-app@workspace:apps/loyalty-member-app"
-  dependencies:
-    "@oolio-group/design-common": 0.1.9
-    "@oolio-group/design-ui-react": 0.15.6
-    "@types/node": ^20
-    "@types/react": 18.3.0
-    "@types/react-dom": 18.3.0
-    next: 14.2.5
-    react: 18.3.0
-    react-dom: 18.3.0
-    typescript: 5.5.4
-  languageName: unknown
-  linkType: soft
-
-"@oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
+"@oolio-group/loyalty-sdk@0.0.20, @oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
   version: 0.0.0-use.local
   resolution: "@oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk"
   dependencies:
@@ -2365,6 +2349,23 @@ __metadata:
   resolution: "@oolio/loyalty-management-service@workspace:apps/loyalty-management-service"
   dependencies:
     nodemon: ^2.0.15
+  languageName: unknown
+  linkType: soft
+
+"@oolio/loyalty-member-app@workspace:apps/loyalty-member-app":
+  version: 0.0.0-use.local
+  resolution: "@oolio/loyalty-member-app@workspace:apps/loyalty-member-app"
+  dependencies:
+    "@oolio-group/design-common": 0.1.9
+    "@oolio-group/design-ui-react": 0.15.6
+    "@oolio-group/loyalty-sdk": 0.0.20
+    "@types/node": ^20
+    "@types/react": 18.3.0
+    "@types/react-dom": 18.3.0
+    next: 14.2.5
+    react: 18.3.0
+    react-dom: 18.3.0
+    typescript: 5.5.4
   languageName: unknown
   linkType: soft
 

@@ -1,4 +1,4 @@
-# @oolio-group/loyalty-member-app
+# @oolio/loyalty-member-app
 
 ## 0.0.1
 

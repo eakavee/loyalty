@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loyalty-member-app
+  labels:
+    app.kubernetes.io/name: member-app
+    app.kubernetes.io/part-of: oolio-loyalty
+    app.kubernetes.io/version: '0.0.0'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loyalty-member-app
+  template:
+    metadata:
+      labels:
+        app: loyalty-member-app
+    spec:
+      shareProcessNamespace: true
+      serviceAccountName: oolio-service-sa
+      containers:
+        - image: loyalty-member-app
+          name: loyalty-member-app
+          envFrom:
+            - configMapRef:
+                name: member-app-env
+            - secretRef:
+                name: management-secrets
+          env:
+            - name: PORT
+              value: '3000'
+            - name: USERINFO_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  key: USERINFO_SERVICE_HOST
+                  name: default-env
+            - name: SSO_LOGOUT_URL
+              valueFrom:
+                configMapKeyRef:
+                  key: SSO_LOGOUT_URL
+                  name: default-env
+          ports:
+            - containerPort: 3000
+              name: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loyalty-member-app-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: loyalty-member-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
