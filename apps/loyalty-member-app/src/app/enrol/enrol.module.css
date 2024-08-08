@@ -1,0 +1,50 @@
+.screen,
+.header,
+.content,
+.form,
+.footer {
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  width: 100vw;
+  min-height: 100vh;
+  align-items: center;
+  padding: 60px 0;
+  background-color: var(--elevation1);
+  row-gap: 32px;
+}
+
+.header {
+  row-gap: 20px;
+  align-items: center;
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--text);
+}
+
+.content {
+  row-gap: 32px;
+  max-width: 300px;
+}
+
+.form {
+  row-gap: 16px;
+}
+
+.footer {
+  row-gap: 16px;
+}
+
+.footer > p {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  color: var(--text-light);
+}

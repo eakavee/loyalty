@@ -1,0 +1,25 @@
+{
+  "name": "@oolio-group/loyalty-member-app",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "docker-build": "../../common/scripts/docker-build.sh node loyalty member-app"
+  },
+  "dependencies": {
+    "@oolio-group/design-common": "0.1.9",
+    "@oolio-group/design-ui-react": "0.15.6",
+    "next": "14.2.5",
+    "react": "18.3.0",
+    "react-dom": "18.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "18.3.0",
+    "@types/react-dom": "18.3.0",
+    "typescript": "5.5.4"
+  }
+}
