@@ -4,6 +4,7 @@ import {
   type MetaFunction,
 } from '@remix-run/node';
 import {
+  ShouldRevalidateFunction,
   useFetcher,
   useLoaderData,
   useRouteLoaderData,
@@ -30,12 +31,26 @@ import {
 import { transformData } from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
 import { generateDefaultProgram } from '~/utils/program';
-import { useEffect } from 'react';
-import type { Location, Program } from '~/models';
+import { useEffect, useState } from 'react';
+import { ApiResponse, Status, type Location, type Program } from '~/models';
 import type { loader as adminLoader } from './admin';
+import { LOYALTY_MEMBER_APP_URL } from '~/config/config.server';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Loyalty Settings' }];
+};
+
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  actionResult,
+  defaultShouldRevalidate,
+  formMethod,
+}) => {
+  // Not call loader if action PUT gets bad request
+  if (formMethod === 'PUT' && actionResult?.status === Status.BAD_REQUEST) {
+    return false;
+  }
+
+  return defaultShouldRevalidate;
 };
 
 export const action: ActionFunction = async ({ request }) => {
@@ -60,7 +75,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
   const program = await getLoyaltyProgram(org.id);
 
-  return { program };
+  return { program, LOYALTY_MEMBER_APP_URL };
 };
 
 const schema = yup.object({
@@ -68,17 +83,25 @@ const schema = yup.object({
   description: yup.string().nullable().optional(),
   singularTerm: yup.string().required(),
   pluralTerm: yup.string().required(),
+  pageSlug: yup
+    .string()
+    .required('enrollmentPageSlug is a required field')
+    .matches(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      'enrollmentPageSlug must be a valid slug (lowercase letters, numbers, and hyphens)',
+    ),
   enabled: yup.boolean(),
 });
 
 export default function ProgramSettings() {
-  const { program } = useLoaderData<typeof loader>();
-  const fetcher = useFetcher();
+  const { program, LOYALTY_MEMBER_APP_URL } = useLoaderData<typeof loader>();
+  const { data, ...fetcher } = useFetcher();
   const { handleSubmit, control, formState, reset } = useForm<Program>({
     defaultValues: program as Program,
     resolver: yupResolver(schema),
     mode: 'all',
   });
+  const [message, setMessage] = useState<string>('');
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.locations as Location[];
 
@@ -91,14 +114,31 @@ export default function ProgramSettings() {
   const selectedLocations = transformedLocationData.map(
     location => location.value,
   );
+  useEffect(() => {
+    if ((data as ApiResponse)?.status === Status.BAD_REQUEST) {
+      showNotification({
+        message: (data as ApiResponse)?.message,
+        type: 'toast',
+        style: 'negative',
+      });
+    } else if (
+      message &&
+      (data === null || (data && !(data as ApiResponse)?.status))
+    ) {
+      showNotification({
+        message: message,
+        type: 'toast',
+        style: 'positive',
+      });
+      setMessage('');
+    }
+  }, [data, message]);
 
   const onUpdateProgram = (data: Program) => {
     fetcher.submit(data, { method: 'PUT', encType: 'application/json' });
-    showNotification({
-      message: 'Program updated successfully',
-      type: 'toast',
-      style: 'positive',
-    });
+    if (fetcher.state === 'idle') {
+      setMessage('Program updated successfully!');
+    }
   };
 
   useEffect(() => {
@@ -115,7 +155,7 @@ export default function ProgramSettings() {
         >
           <fetcher.Form method="POST" className={styles.emptyProgram}>
             <p data-test-id="text-inactive-program">
-              Looks like you don't have an active Loyalty Program running.
+              Looks like you don&apos;t have an active Loyalty Program running.
               <br />
               Click the button below to start setting up your Loyalty
             </p>
@@ -191,6 +231,30 @@ export default function ProgramSettings() {
                       errorMessage={fieldState.error?.message}
                       containerStyles="inputFluid"
                       placeholder="Enter description..."
+                      value={field.value || ''}
+                      data-test-id="input-description"
+                    />
+                  )}
+                />
+              </div>
+              <div className="formRow" data-test-id="row-enrollment-page-slug">
+                <Controller
+                  name="pageSlug"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InputText
+                      {...field}
+                      label={`${LOYALTY_MEMBER_APP_URL.replace(
+                        /^https?:\/\//,
+                        '',
+                      )}/`}
+                      title="Enrollment Page Slug"
+                      copyText={`${LOYALTY_MEMBER_APP_URL}/${
+                        field.value || ''
+                      }`}
+                      errorMessage={fieldState.error?.message}
+                      containerStyles="inputFluid"
+                      placeholder="Enter page slug..."
                       value={field.value || ''}
                       data-test-id="input-description"
                     />

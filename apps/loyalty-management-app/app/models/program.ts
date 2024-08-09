@@ -6,4 +6,5 @@ export type Program = BaseModel & {
   enabled: boolean;
   singularTerm: string;
   pluralTerm: string;
+  pageSlug?: string;
 };
