@@ -4,5 +4,6 @@ metadata:
   name: management-env
 data:
   DYNAMODB_TABLE: oolio-loyalty-dev
+  LOYALTY_MEMBER_APP_URL: https://rewards.oolio.dev
   LOYALTY_SERVICE_HOST: http://loyalty-management-api-svc
   OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
