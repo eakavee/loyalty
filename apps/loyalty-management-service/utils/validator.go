@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"oolio/loyalty-management-service/models"
+	"regexp"
 
 	"github.com/go-chi/render"
 	"github.com/go-playground/validator/v10"
@@ -21,6 +22,7 @@ func GenerateErrorModel(field string, err string) models.FieldError {
 
 func init() {
 	validate = validator.New(validator.WithRequiredStructEnabled())
+	validate.RegisterValidation("pageslug", ValidatePageSlug)
 }
 
 func ValidateRequestBody(request *http.Request, out any) *models.ValidationErrorResponse {
@@ -44,10 +46,28 @@ func ValidateInput(out any) *models.ValidationErrorResponse {
 			Errors: []models.FieldError{},
 		}
 		for _, err := range err.(validator.ValidationErrors) {
-			valError := GenerateErrorModel(err.Field(), err.Error())
+			var msg string
+			if err.Tag() == "pageslug" {
+				msg = "PageSlug must be a valid slug (lowercase letters, numbers, and hyphens)"
+			} else {
+				msg = err.Error()
+			}
+			valError := GenerateErrorModel(err.Field(), msg)
 			result.Errors = append(result.Errors, valError)
 		}
 		return result
 	}
 	return nil
+}
+
+// ValidatePageSlug implements validator.Func
+func ValidatePageSlug(fl validator.FieldLevel) bool {
+	pageSlug := fl.Field().String()
+	if pageSlug == "" {
+		return false // Empty strings are considered invalid
+	}
+
+	pageSlugRegex := regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
+
+	return pageSlugRegex.MatchString(pageSlug)
 }

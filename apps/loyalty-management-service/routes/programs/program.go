@@ -3,11 +3,13 @@ package programs
 import (
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/utils"
+	"strings"
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -164,6 +166,31 @@ func updateProgram(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if input.PageSlug != nil {
+		slug := strings.ToLower(*input.PageSlug)
+		if program.PageSlug == nil || *program.PageSlug != slug {
+			// Check page slug existed after changing
+			program, err := repo.GetProgramByPageSlug(ctx, slug)
+			if err != nil {
+				slog.Error(fmt.Sprintf("Error updating program: %s", err.Error()))
+				render.Status(r, http.StatusInternalServerError)
+				render.JSON(w, r, models.ErrorMessageResponse{
+					Status:  http.StatusText(http.StatusInternalServerError),
+					Message: http.StatusText(http.StatusInternalServerError),
+				})
+				return
+			}
+
+			if program != nil {
+				render.Status(r, http.StatusBadRequest)
+				render.JSON(w, r, models.ErrorMessageResponse{
+					Status:  http.StatusText(http.StatusBadRequest),
+					Message: fmt.Sprintf("Enrollment page slug '%s' has already existed", *input.PageSlug),
+				})
+				return
+			}
+		}
+	}
 	program, err = repo.UpdateProgram(ctx, program, input)
 	if err != nil {
 		log.Printf("Error updating program: %s", err.Error())

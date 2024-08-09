@@ -14,4 +14,5 @@ type UpdateProgramInput struct {
 	Description  *string `json:"description,omitempty"`
 	SingularTerm string  `json:"singularTerm,omitempty"`
 	PluralTerm   string  `json:"pluralTerm,omitempty"`
+	PageSlug     *string `json:"pageSlug,omitempty" validate:"omitempty,pageslug"`
 }

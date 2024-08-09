@@ -3,8 +3,13 @@ package repositories
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
+	"regexp"
+	"time"
+
+	"strings"
 
 	"github.com/oolio-group/dynago"
 )
@@ -34,6 +39,32 @@ func (r ProgramRepository) GetProgram(ctx context.Context, orgId string) (*model
 	return &out, nil
 }
 
+func (r ProgramRepository) GetProgramByPageSlug(ctx context.Context, pageSlug string) (*models.Program, error) {
+	condition := "gs1pk = :gs1pk AND begins_with(gs1sk, :gs1sk)"
+	slug := strings.ToLower(pageSlug)
+	values := map[string]dynago.Attribute{
+		":gs1pk": dynago.StringValue(fmt.Sprintf("pageslug#%s", slug)),
+		":gs1sk": dynago.StringValue(fmt.Sprintf("pageslug#%s", slug)),
+	}
+
+	var out []models.Program
+	opts := []dynago.QueryOptions{
+		dynago.WithIndex("gsi1"),
+		dynago.WithLimit(1),
+	}
+
+	_, err := db.Query(ctx, condition, values, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(out) > 0 {
+		return &out[0], nil
+	} else {
+		return nil, nil
+	}
+}
+
 func (r ProgramRepository) UpdateProgram(ctx context.Context, program *models.Program, input inputs.UpdateProgramInput) (*models.Program, error) {
 	if input.Enabled != nil {
 		program.Enabled = *input.Enabled
@@ -50,6 +81,17 @@ func (r ProgramRepository) UpdateProgram(ctx context.Context, program *models.Pr
 	if len(input.PluralTerm) > 0 {
 		program.PluralTerm = input.PluralTerm
 	}
+	if input.PageSlug != nil && len(*input.PageSlug) > 0 {
+		slug := strings.ToLower(*input.PageSlug)
+		program.PageSlug = &slug
+
+		gs1pk := fmt.Sprintf("pageslug#%s", slug)
+		gs1sk := fmt.Sprintf("pageslug#%s", slug)
+
+		program.Gs1pk = &gs1pk
+		program.Gs1sk = &gs1sk
+	}
+
 	pk := dynago.StringValue(program.Pk)
 	sk := dynago.StringValue(program.Sk)
 
@@ -64,17 +106,66 @@ func (r ProgramRepository) CreateProgram(ctx context.Context, orgId string, inpu
 	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))
 	sk := dynago.StringValue("generalsettings")
 
+	// Generate page-slug then check if not exist
+	var slug = r.GenerateSlug(input.Name)
+	for {
+		program, err := r.GetProgramByPageSlug(ctx, slug)
+		if err != nil {
+			return nil, err
+		}
+
+		if program == nil {
+			break
+		}
+
+		// Append a random value to the slug if the program exists
+		seed := time.Now().UnixNano()
+		source := rand.NewSource(seed)
+		generator := rand.New(source)
+		random := generator.Intn(999999)
+
+		slug = fmt.Sprintf("%s-%d", slug, random)
+	}
+
+	gs1pk := fmt.Sprintf("pageslug#%s", slug)
+	gs1sk := fmt.Sprintf("pageslug#%s", slug)
+
 	program := &models.Program{
 		Enabled:      true,
 		Name:         input.Name,
 		Description:  input.Description,
 		SingularTerm: input.SingularTerm,
 		PluralTerm:   input.PluralTerm,
+		PageSlug:     &slug,
 	}
+
+	program.Gs1pk = &gs1pk
+	program.Gs1sk = &gs1sk
 
 	if err := db.PutItem(ctx, pk, sk, program); err != nil {
 		return nil, err
 	}
 
 	return program, nil
+}
+
+func (r ProgramRepository) GenerateSlug(name string) string {
+	// Convert to lowercase
+	slug := strings.ToLower(name)
+
+	// Trim leading and trailing spaces
+	slug = strings.TrimSpace(slug)
+
+	// Remove all non-word characters (except whitespaces and hyphens)
+	re := regexp.MustCompile(`[^\w\s-]`)
+	slug = re.ReplaceAllString(slug, "")
+
+	// Replace whitespace with hyphens
+	slug = strings.ReplaceAll(slug, " ", "-")
+
+	// Replace multiple hyphens with a single hyphen
+	re = regexp.MustCompile(`-+`)
+	slug = re.ReplaceAllString(slug, "-")
+
+	return slug
 }
