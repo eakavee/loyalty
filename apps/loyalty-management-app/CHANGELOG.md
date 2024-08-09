@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.19
+
+### Patch Changes
+
+- [#106](https://github.com/oolio-group/loyalty/pull/106) [`937b05b`](https://github.com/oolio-group/loyalty/commit/937b05b74502477309e320b6acb50c70018946c9) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: enrollment page slug
+
 ## 0.0.18
 
 ### Patch Changes
