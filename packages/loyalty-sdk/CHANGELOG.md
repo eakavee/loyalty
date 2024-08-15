@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.21
+
+### Patch Changes
+
+- [#119](https://github.com/oolio-group/loyalty/pull/119) [`ec5764f`](https://github.com/oolio-group/loyalty/commit/ec5764f7984124a6d8da5d8cd779a476e8084c8a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add `orgId` to the `LoyaltyProgram` type
+
 ## 0.0.20
 
 ### Patch Changes

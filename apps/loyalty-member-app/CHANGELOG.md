@@ -1,5 +1,14 @@
 # @oolio/loyalty-member-app
 
+## 0.0.3
+
+### Patch Changes
+
+- [#120](https://github.com/oolio-group/loyalty/pull/120) [`50a645d`](https://github.com/oolio-group/loyalty/commit/50a645d6d1bb9fa509a7b1f0aaa7f84a2977bcbf) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: implement Novu workflow for welcome member
+
+- Updated dependencies [[`ec5764f`](https://github.com/oolio-group/loyalty/commit/ec5764f7984124a6d8da5d8cd779a476e8084c8a)]:
+  - @oolio-group/loyalty-sdk@0.0.21
+
 ## 0.0.2
 
 ### Patch Changes

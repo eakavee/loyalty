@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.38
+
+### Patch Changes
+
+- [#119](https://github.com/oolio-group/loyalty/pull/119) [`ec5764f`](https://github.com/oolio-group/loyalty/commit/ec5764f7984124a6d8da5d8cd779a476e8084c8a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: able to get program by slug
+
+- [#120](https://github.com/oolio-group/loyalty/pull/120) [`50a645d`](https://github.com/oolio-group/loyalty/commit/50a645d6d1bb9fa509a7b1f0aaa7f84a2977bcbf) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add ability to trigger Novu workflow
+
 ## 0.1.37
 
 ### Patch Changes
