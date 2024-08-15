@@ -131,6 +131,7 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusBadRequest),
+			Code:    "DUPLICATED_MEMBER",
 			Message: "Duplicated email or phone number or code",
 		})
 		return

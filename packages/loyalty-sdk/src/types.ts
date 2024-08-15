@@ -9,6 +9,7 @@ export interface Pageable<T> {
 export type ErrorResponse = {
   status: string;
   message: string;
+  code?: string;
 };
 
 export type Member = {

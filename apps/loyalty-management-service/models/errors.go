@@ -3,6 +3,7 @@ package models
 type ErrorMessageResponse struct {
 	Status  string `json:"status"`
 	Message string `json:"message"`
+	Code    string `json:"code,omitempty"`
 }
 
 type FieldError struct {
