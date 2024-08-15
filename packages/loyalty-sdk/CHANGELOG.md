@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.22
+
+### Patch Changes
+
+- [#122](https://github.com/oolio-group/loyalty/pull/122) [`e2b4718`](https://github.com/oolio-group/loyalty/commit/e2b47188358b525fedea60b2f67b13801941010f) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: show error code in error response
+
 ## 0.0.21
 
 ### Patch Changes

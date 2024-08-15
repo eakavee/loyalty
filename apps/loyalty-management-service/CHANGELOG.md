@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.39
+
+### Patch Changes
+
+- [#123](https://github.com/oolio-group/loyalty/pull/123) [`cebf922`](https://github.com/oolio-group/loyalty/commit/cebf9226a757967e8842522b8f91b0f89f3ae230) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: allow the service to shutdown gracefully
+
+- [#122](https://github.com/oolio-group/loyalty/pull/122) [`e2b4718`](https://github.com/oolio-group/loyalty/commit/e2b47188358b525fedea60b2f67b13801941010f) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: show error code in error response
+
 ## 0.1.38
 
 ### Patch Changes

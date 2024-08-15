@@ -1,5 +1,11 @@
 # @oolio/loyalty-event-handler
 
+## 0.0.4
+
+### Patch Changes
+
+- [#123](https://github.com/oolio-group/loyalty/pull/123) [`cebf922`](https://github.com/oolio-group/loyalty/commit/cebf9226a757967e8842522b8f91b0f89f3ae230) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: allow the service to shutdown gracefully
+
 ## 0.0.3
 
 ### Patch Changes
