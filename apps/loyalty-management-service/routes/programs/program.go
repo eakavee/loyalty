@@ -116,26 +116,46 @@ func createAndEnableProgram(w http.ResponseWriter, r *http.Request) {
 
 func getProgram(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	orgId := chi.URLParam(r, "orgId")
+	orgIdOrSlug := chi.URLParam(r, "orgId")
 
 	repo := repositories.GetProgramRepository()
-	program, err := repo.GetProgram(ctx, orgId)
+	var program, err = repo.GetProgram(ctx, orgIdOrSlug)
 
 	if err != nil {
-		log.Printf("Error  while getting program: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
-		return
-	}
-	if program == nil {
-		render.Status(r, http.StatusNotFound)
+		slog.Error(fmt.Sprintf("Error getting program: %s", err.Error()))
+		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Status:  http.StatusText(http.StatusNotFound),
-			Message: fmt.Sprintf("Program for org '%s' not found", orgId),
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: http.StatusText(http.StatusInternalServerError),
 		})
 		return
 	}
 
-	render.JSON(w, r, program)
+	if program == nil {
+		// Get program by page slug
+		program, err = repo.GetProgramByPageSlug(ctx, orgIdOrSlug)
+
+		if err != nil {
+			slog.Error(fmt.Sprintf("Error getting program: %s", err.Error()))
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: http.StatusText(http.StatusInternalServerError),
+			})
+			return
+		}
+
+		if program == nil {
+			render.Status(r, http.StatusNotFound)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusNotFound),
+				Message: fmt.Sprintf("Program for org '%s' not found", orgIdOrSlug),
+			})
+			return
+		}
+	}
+
+	render.JSON(w, r, program.GetProgramWithOrgId())
 }
 
 func updateProgram(w http.ResponseWriter, r *http.Request) {

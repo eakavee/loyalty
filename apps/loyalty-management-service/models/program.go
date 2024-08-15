@@ -1,5 +1,7 @@
 package models
 
+import "strings"
+
 type Program struct {
 	BaseModel
 	Enabled      bool    `json:"enabled" dynamodbav:"enabled"`
@@ -8,4 +10,20 @@ type Program struct {
 	SingularTerm string  `json:"singularTerm" dynamodbav:"singularTerm"`
 	PluralTerm   string  `json:"pluralTerm" dynamodbav:"pluralTerm"`
 	PageSlug     *string `json:"pageSlug" dynamodbav:"pageSlug"`
+}
+
+type ProgramWithId struct {
+	Program
+	OrgID string `json:"orgId"`
+}
+
+func (p Program) GetOrgId() string {
+	return strings.ReplaceAll(p.Pk, "org#", "")
+}
+
+func (p Program) GetProgramWithOrgId() ProgramWithId {
+	return ProgramWithId{
+		Program: p,
+		OrgID:   p.GetOrgId(),
+	}
 }

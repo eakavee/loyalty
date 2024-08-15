@@ -118,6 +118,7 @@ export type AvailableRewards = {
 };
 
 export type LoyaltyProgram = {
+  orgId: string;
   enabled: boolean;
   name: string;
   description?: string;
