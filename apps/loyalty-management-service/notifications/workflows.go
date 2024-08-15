@@ -1,0 +1,7 @@
+package notifications
+
+type workflow string
+
+const (
+	WELCOME_MEMBER workflow = "welcome-member"
+)

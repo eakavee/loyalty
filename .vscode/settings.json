@@ -17,5 +17,7 @@
     "**/build": true,
     "**/coverage": true
   },
-  "cSpell.words": ["Oolio"]
+  "cSpell.words": ["Oolio"],
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2
 }
