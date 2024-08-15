@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"oolio/loyalty-management-service/handlers"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
@@ -10,6 +12,8 @@ import (
 	"oolio/loyalty-management-service/routes/programs"
 	rewardrules "oolio/loyalty-management-service/routes/rewardRules"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -33,10 +37,26 @@ func main() {
 	r.Route("/organization/{orgId}/reward-rule", rewardrules.Routes)
 	r.Route("/events/members", events.Routes)
 
+	httpServer := &http.Server{
+		Addr:    fmt.Sprintf(":%s", port),
+		Handler: r,
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		<-ctx.Done()
+
+		log.Println("SIGTERM received. Gracefully shutting down server")
+		if err := httpServer.Shutdown(ctx); err != nil {
+			log.Fatal(err)
+		}
+	}()
+
 	fmt.Println("⚡ listening on: ", port)
 
-	err := http.ListenAndServe(fmt.Sprintf(":%s", port), r)
-	if err != nil {
-		panic(err)
+	if err := httpServer.ListenAndServe(); err != nil {
+		log.Fatal(err)
 	}
 }
