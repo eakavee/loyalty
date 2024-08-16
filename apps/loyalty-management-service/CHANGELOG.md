@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.40
+
+### Patch Changes
+
+- [#130](https://github.com/oolio-group/loyalty/pull/130) [`29f3972`](https://github.com/oolio-group/loyalty/commit/29f397229e6198f34e46d0d395fad68571112d1a) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: query program by slug syntax error
+
 ## 0.1.39
 
 ### Patch Changes
