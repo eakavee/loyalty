@@ -40,7 +40,7 @@ func (r ProgramRepository) GetProgram(ctx context.Context, orgId string) (*model
 }
 
 func (r ProgramRepository) GetProgramByPageSlug(ctx context.Context, pageSlug string) (*models.Program, error) {
-	condition := "gs1pk = :gs1pk AND gs1sk = :gs1sk)"
+	condition := "gs1pk = :gs1pk AND gs1sk = :gs1sk"
 	slug := strings.ToLower(pageSlug)
 	values := map[string]dynago.Attribute{
 		":gs1pk": dynago.StringValue(fmt.Sprintf("pageslug#%s", slug)),
