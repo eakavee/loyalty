@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.5
+
+### Patch Changes
+
+- [#116](https://github.com/oolio-group/loyalty/pull/116) [`044b680`](https://github.com/oolio-group/loyalty/commit/044b68055b09c221b683441283fcb82b50cdcbdc) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add member app landing page
+
 ## 0.0.4
 
 ### Patch Changes
