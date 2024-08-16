@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.6
+
+### Patch Changes
+
+- [`338c106`](https://github.com/oolio-group/loyalty/commit/338c106232992691682d10ebd26a3867ac91ede9) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: fix build issue
+
 ## 0.0.5
 
 ### Patch Changes
