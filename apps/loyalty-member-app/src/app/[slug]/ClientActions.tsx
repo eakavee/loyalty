@@ -1,26 +1,23 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import styles from './page.module.css';
 import { ButtonText } from '@oolio-group/design-ui-react';
+
+import { useProgramContext } from '@/components/program';
+import styles from './page.module.css';
+// ----------------------------------------------------------------------
 
 export const ClientActions = () => {
   const router = useRouter();
+  const { slug } = useProgramContext();
+
   return (
     <div className={styles.actions}>
       <ButtonText
         id="btn-enrol"
         height={50}
-        label="Enrol"
-        onClick={() => router.push('/enrol')}
-      />
-      <ButtonText
-        id="btn-login"
-        height={50}
-        label="Login"
-        buttonStyle="interface"
-        onClick={() => router.push('/enrol')}
-        containerStyles={styles.btnLogin}
+        label="Enrol Now"
+        onClick={() => router.push(`${slug}/enrol`)}
       />
     </div>
   );

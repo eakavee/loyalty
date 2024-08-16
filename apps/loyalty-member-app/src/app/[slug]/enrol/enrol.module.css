@@ -1,0 +1,21 @@
+.form,
+.footer {
+  display: flex;
+  flex-direction: column;
+}
+
+.form {
+  row-gap: 16px;
+}
+
+.footer {
+  row-gap: 16px;
+}
+
+.footer > p {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  color: var(--text-light);
+}

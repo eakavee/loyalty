@@ -1,0 +1,16 @@
+.actions {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+  width: calc(100vw - 32px);
+  max-width: 300px;
+}
+
+.desc h2 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  text-align: center;
+  color: var(--text-body);
+  margin-top: -24px;
+}

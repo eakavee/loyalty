@@ -11,14 +11,18 @@
     "novu": "novu dev --port=3000"
   },
   "dependencies": {
+    "@hookform/resolvers": "3.9.0",
     "@novu/framework": "2.0.0-canary.5",
     "@oolio-group/design-common": "0.1.9",
     "@oolio-group/design-ui-react": "0.15.6",
+    "@oolio-group/localization": "8.0.30",
     "@oolio-group/loyalty-sdk": "0.0.22",
     "@react-email/components": "0.0.22",
+    "dayjs": "1.11.12",
     "next": "14.2.5",
     "react": "18.3.0",
     "react-dom": "18.3.0",
+    "react-hook-form": "7.52.2",
     "zod": "3.23.8",
     "zod-to-json-schema": "3.23.2"
   },
