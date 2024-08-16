@@ -23,5 +23,5 @@ export const EnrolmentSchema = zod.object({
     .optional()
     .or(zod.literal('')),
   postalCode: zod.string().optional(),
-  dob: zod.union([zod.date(), zod.number(), zod.string()]),
+  dob: zod.union([zod.date(), zod.number(), zod.string()]).optional(),
 });

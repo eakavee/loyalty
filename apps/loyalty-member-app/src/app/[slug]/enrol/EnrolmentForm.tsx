@@ -24,7 +24,6 @@ export function EnrolmentForm() {
   const defaultValues = {
     firstName: '',
     lastName: '',
-    dob: new Date(),
   };
 
   const methods = useForm<EnrolmentSchemaType>({
