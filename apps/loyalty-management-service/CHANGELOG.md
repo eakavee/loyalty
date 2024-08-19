@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.41
+
+### Patch Changes
+
+- [#133](https://github.com/oolio-group/loyalty/pull/133) [`bfd63d3`](https://github.com/oolio-group/loyalty/commit/bfd63d3f3e53536504447147ff4678c123f6c370) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: performance improvement for member duplication check
+
 ## 0.1.40
 
 ### Patch Changes

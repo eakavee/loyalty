@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.7
+
+### Patch Changes
+
+- [#135](https://github.com/oolio-group/loyalty/pull/135) [`af3bfcd`](https://github.com/oolio-group/loyalty/commit/af3bfcd9cc8dd7133a5fbb5bbdaa6e7c53ac9254) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: only require first name or last name during enrollment
+
 ## 0.0.6
 
 ### Patch Changes
