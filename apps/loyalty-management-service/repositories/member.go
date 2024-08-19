@@ -181,7 +181,7 @@ func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId s
 	// append isDeleted afterward to make sure they dont overlap
 	filter = fmt.Sprintf("(isDeleted <> :isDeleted) AND (%s)", filter)
 	var out []models.Member
-	if _, err := db.Query(ctx, condition, values, &out, dynago.WithLimit(1), dynago.WithFilter(filter)); err != nil {
+	if _, err := db.Query(ctx, condition, values, &out, dynago.WithFilter(filter)); err != nil {
 		return false, err
 	}
 
