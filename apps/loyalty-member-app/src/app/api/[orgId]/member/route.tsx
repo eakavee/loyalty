@@ -28,9 +28,9 @@ export async function POST(
     const response = await createMember(orgId as string, {
       firstName: body.firstName,
       lastName: body.lastName,
-      email: body.email,
+      email: body.email || undefined,
       phone: `${body.phone.country.callingCode}${body.phone.phoneNumber}`,
-      dob: dayjs(body.dob).startOf('day').valueOf(),
+      dob: body.dob ? dayjs(body.dob).startOf('day').valueOf() : undefined,
       preferredAddress: {
         line1: '',
         line2: '',
