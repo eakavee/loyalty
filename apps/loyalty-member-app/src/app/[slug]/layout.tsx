@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
-import { getLoyaltyProgram } from '@/actions/program';
+import { revalidatePath } from 'next/cache';
 
+import { getLoyaltyProgram } from '@/actions/program';
 import { ProgramProvider } from '@/components/program';
 // ----------------------------------------------------------------------
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export default async function Layout({ children, params }: Props) {
+  revalidatePath(`/${params.slug}`);
   const program = await getLoyaltyProgram(params.slug);
   if (!program) {
     notFound();

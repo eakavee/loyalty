@@ -36,7 +36,11 @@ export function EnrolmentForm() {
     mode: 'all',
   });
 
-  const { handleSubmit, reset } = methods;
+  const {
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = methods;
 
   const onSubmit = handleSubmit(async data => {
     try {
@@ -83,12 +87,14 @@ export function EnrolmentForm() {
           id="input-firstName"
           title="First Name"
           placeholder="Enter first name..."
+          errorMessage={errors.firstName?.message && errors.lastName?.message}
         />
         <Field.Text
           name="lastName"
           id="input-lastName"
           title="Last Name"
           placeholder="Enter last name..."
+          errorMessage={errors.firstName?.message && errors.lastName?.message}
         />
         <Field.Phone name="phone" id="input-phone" title="Phone Number" />
         <Field.Email name="email" id="input-email" title="Email Address" />
