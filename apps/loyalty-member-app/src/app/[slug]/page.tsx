@@ -4,7 +4,7 @@ import { ClientActions } from './ClientActions';
 import { ProgramDescription } from './ProgramDescription';
 // ----------------------------------------------------------------------
 
-export const metadata = { title: `Home Page - ${CONFIG.site.name}` };
+export const metadata = { title: `Home - ${CONFIG.site.name}` };
 
 export default async function Home() {
   return (

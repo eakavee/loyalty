@@ -13,13 +13,16 @@ import { useProgramContext } from '@/components/program';
 
 import styles from './enrol.module.css';
 import { EnrolmentSchema } from './enrol.schema';
+import { Member } from '@oolio-group/loyalty-sdk';
+import { useRouter } from 'next/navigation';
 // ----------------------------------------------------------------------
 
 export type EnrolmentSchemaType = zod.infer<typeof EnrolmentSchema>;
 
 export function EnrolmentForm() {
-  const { program } = useProgramContext();
+  const { program, slug } = useProgramContext();
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const defaultValues = {
     firstName: '',
@@ -38,7 +41,6 @@ export function EnrolmentForm() {
 
   const {
     handleSubmit,
-    reset,
     formState: { errors },
   } = methods;
 
@@ -54,12 +56,10 @@ export function EnrolmentForm() {
       });
 
       if (response.ok) {
-        showNotification({
-          message: `Customer ${data.firstName} ${data.lastName} created successfully`,
-          type: 'toast',
-          style: 'positive',
-        });
-        reset(defaultValues);
+        const member = (await response.json()) as Member;
+        router.push(
+          `/${slug}/enrolled?id=${member.id}&memberCode=${member.code}`,
+        );
       } else {
         const err = await response.json();
         showNotification({

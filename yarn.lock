@@ -2457,14 +2457,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/design-common@npm:0.1.9":
-  version: 0.1.9
-  resolution: "@oolio-group/design-common@npm:0.1.9::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.9%2F559d240291b56100f6f941da9c60f7987e1c3a96"
-  checksum: cb59c9519679f52025b5a1278b419690498e3bfe72497b50f2516e209eb7d8dfb5e4cfb77f7d9c241af153b0c567b5e433859c69097d1fdb5ef6dd21d70f3837
-  languageName: node
-  linkType: hard
-
-"@oolio-group/design-common@npm:^0.1.10":
+"@oolio-group/design-common@npm:0.1.10, @oolio-group/design-common@npm:^0.1.10":
   version: 0.1.10
   resolution: "@oolio-group/design-common@npm:0.1.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.10%2F71f721b8ac06ff1a7b5c9617ba612646e4813110"
   checksum: fdc1de8918d48d63a788d882a9ed96723bf4d3c3e632ea3e30b8657bb1a1023489912f627841b696b91af6390a97df8c5f493cc9ac2e81e1a67e23763d619560
@@ -2493,9 +2486,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/design-ui-react@npm:0.15.6":
-  version: 0.15.6
-  resolution: "@oolio-group/design-ui-react@npm:0.15.6::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.6%2Fd2e29b4f1998afcd62cb99d981d754038faff077"
+"@oolio-group/design-ui-react@npm:0.15.10":
+  version: 0.15.10
+  resolution: "@oolio-group/design-ui-react@npm:0.15.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.10%2F1985d7b50eb4006ea0262ff5bbc5e3f425d9d4d7"
   dependencies:
     "@iconify/react": 5.0.1
     "@oolio-group/design-common": ^0.1.10
@@ -2504,7 +2497,7 @@ __metadata:
   peerDependencies:
     react: ^18.1.0
     react-dom: ^18.1.0
-  checksum: ec4f9d2f21da82560c0d85064d893dda1635d3d14c9577939b34d9c8f6209bb22309af8e235d3f17ee6cd5c200d33b1628ad3e0ae8b7c9914eb7f39e0928d4e3
+  checksum: 84158bddbb576ba592b768b5c2321c40d53e4205a109cb875e3500f9e0777fd34647569be93fca7d0c51797b0767e41aa3481adeacc0aed319d85307b2e4ce81
   languageName: node
   linkType: hard
 
@@ -2632,8 +2625,8 @@ __metadata:
   dependencies:
     "@hookform/resolvers": 3.9.0
     "@novu/framework": 2.0.0-canary.5
-    "@oolio-group/design-common": 0.1.9
-    "@oolio-group/design-ui-react": 0.15.6
+    "@oolio-group/design-common": 0.1.10
+    "@oolio-group/design-ui-react": 0.15.10
     "@oolio-group/localization": 8.0.30
     "@oolio-group/loyalty-sdk": 0.0.22
     "@react-email/components": 0.0.22

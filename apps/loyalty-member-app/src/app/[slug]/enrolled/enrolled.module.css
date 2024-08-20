@@ -1,0 +1,69 @@
+.screen {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  place-content: center;
+  background-color: var(--elevation1);
+}
+
+.content,
+.header,
+.body,
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.content {
+  width: calc(100vw - 64px);
+  max-width: 480px;
+  text-align: center;
+  row-gap: 32px;
+}
+
+.content h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  color: var(--text);
+}
+
+.header {
+  row-gap: 16px;
+}
+
+.body {
+  row-gap: 16px;
+}
+
+.body p {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--text-body);
+}
+
+.body p span {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.action {
+  row-gap: 16px;
+}
+
+.btnSend {
+  width: 200px;
+}
+
+.btnClose {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
+.btnClose button {
+  border-radius: 100%;
+  background-color: var(--elevation0) !important;
+}

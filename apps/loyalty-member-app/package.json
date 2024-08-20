@@ -13,8 +13,8 @@
   "dependencies": {
     "@hookform/resolvers": "3.9.0",
     "@novu/framework": "2.0.0-canary.5",
-    "@oolio-group/design-common": "0.1.9",
-    "@oolio-group/design-ui-react": "0.15.6",
+    "@oolio-group/design-common": "0.1.10",
+    "@oolio-group/design-ui-react": "0.15.10",
     "@oolio-group/localization": "8.0.30",
     "@oolio-group/loyalty-sdk": "0.0.22",
     "@react-email/components": "0.0.22",
