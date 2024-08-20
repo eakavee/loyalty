@@ -131,7 +131,7 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 	}
 	ruleNames := utils.Map(rules, func(rule models.EarningRule) string { return rule.Name })
 
-	memberAppUrl := os.Getenv("MEMBER_APP_URL")
+	memberAppUrl := os.Getenv("LOYALTY_MEMBER_APP_URL")
 	var rewardUrl string
 	if len(memberAppUrl) > 0 {
 		// making sure member app url is deployed and ready
