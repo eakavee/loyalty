@@ -18,7 +18,7 @@ export default function Enrolled() {
   const router = useRouter();
   const { slug } = useProgramContext();
   const searchParams = useSearchParams();
-  const memberId = searchParams.get('memberId');
+  const memberId = searchParams.get('id');
   const memberCode = searchParams.get('memberCode');
 
   if (!memberId || !memberCode) {
