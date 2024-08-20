@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.42
+
+### Patch Changes
+
+- [#139](https://github.com/oolio-group/loyalty/pull/139) [`4d9bd76`](https://github.com/oolio-group/loyalty/commit/4d9bd76f1b2db1b8f6e1e279bc75a854e243ce3f) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: normalize phone index for phone duplication check integrity
+
 ## 0.1.41
 
 ### Patch Changes

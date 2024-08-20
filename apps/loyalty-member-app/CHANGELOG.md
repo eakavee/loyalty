@@ -1,5 +1,13 @@
 # @oolio/loyalty-member-app
 
+## 0.0.8
+
+### Patch Changes
+
+- [#136](https://github.com/oolio-group/loyalty/pull/136) [`da3e7da`](https://github.com/oolio-group/loyalty/commit/da3e7dada321b548bbaa4ede0fe2ce65d3b504ec) Thanks [@redception](https://github.com/redception)! - feat: [LOY-320] added enrolled page's static ui
+
+- [#140](https://github.com/oolio-group/loyalty/pull/140) [`36a1edc`](https://github.com/oolio-group/loyalty/commit/36a1edccb63e1eb6164e634c5cb87746c91ba862) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: correct format of phone number request
+
 ## 0.0.7
 
 ### Patch Changes
