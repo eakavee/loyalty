@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.9
+
+### Patch Changes
+
+- [`b1315f0`](https://github.com/oolio-group/loyalty/commit/b1315f0cac8142243384e8ce03c4836fbc4d2e6e) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: enrolled id param
+
 ## 0.0.8
 
 ### Patch Changes
