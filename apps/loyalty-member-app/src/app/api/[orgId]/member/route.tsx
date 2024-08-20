@@ -29,7 +29,7 @@ export async function POST(
       firstName: body.firstName,
       lastName: body.lastName,
       email: body.email || undefined,
-      phone: `${body.phone.country.callingCode}${body.phone.phoneNumber}`,
+      phone: `${body.phone.country.callingCode} ${body.phone.phoneNumber}`,
       dob: body.dob ? dayjs(body.dob).startOf('day').valueOf() : undefined,
       preferredAddress: {
         line1: '',
