@@ -59,7 +59,7 @@ export default function Enrolled() {
             id="btn-viewPoints"
             height={50}
             label="View My Points"
-            onClick={() => router.push(`${slug}/member/${memberId}`)}
+            onClick={() => router.push(`/${slug}/member/${memberId}`)}
             containerStyles={styles.btnSend}
           />
         </div>
