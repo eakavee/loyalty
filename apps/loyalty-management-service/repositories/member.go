@@ -308,7 +308,7 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 	}
 	if input.Phone != nil {
 		member.Phone = *input.Phone
-		gs2pk := fmt.Sprintf("phoneno#%s", *input.Phone)
+		gs2pk := fmt.Sprintf("phoneno#%s", strings.ReplaceAll(*input.Phone, " ", ""))
 		member.Gs2pk = &gs2pk
 		member.Gs2sk = &member.Sk
 	}
