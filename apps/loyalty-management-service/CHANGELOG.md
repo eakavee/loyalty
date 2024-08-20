@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.43
+
+### Patch Changes
+
+- [#138](https://github.com/oolio-group/loyalty/pull/138) [`fad93df`](https://github.com/oolio-group/loyalty/commit/fad93dfaec09ffd097e941b0f4bd520e958c2a27) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add triggers to send welcome email
+
 ## 0.1.42
 
 ### Patch Changes
