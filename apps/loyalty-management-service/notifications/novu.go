@@ -14,9 +14,11 @@ func init() {
 	novuClient = *novu.NewAPIClient(API_KEY, &novu.Config{})
 }
 
-func SendEmail(ctx context.Context, workflow workflow, recipient string, payload interface{}) {
+func TriggerNovuWorkflow(ctx context.Context, workflow workflow, recipientId string, recipientEmail string, recipientPhone string, payload interface{}) {
 	to := map[string]interface{}{
-		"email": recipient,
+		"subscriberId": recipientId,
+		"email":        recipientEmail,
+		"phone":        recipientPhone,
 	}
 	data := novu.ITriggerPayloadOptions{
 		To:      to,

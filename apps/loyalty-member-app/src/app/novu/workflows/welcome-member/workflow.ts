@@ -9,7 +9,7 @@ export const welcomeMemberWorkflow = workflow(
       'send-email',
       async controls => {
         return {
-          subject: controls.subject,
+          subject: `Welcome to ${payload.program.name}!`,
           body: renderEmail(controls, payload),
         };
       },

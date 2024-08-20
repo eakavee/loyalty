@@ -1,4 +1,12 @@
-import { Button, Container, Img, Text, render } from '@react-email/components';
+import {
+  Container,
+  Heading,
+  Hr,
+  Img,
+  Link,
+  Text,
+  render,
+} from '@react-email/components';
 import { StandardEmailLayout } from '../common';
 import { ControlSchema, PayloadSchema } from '../../workflows/welcome-member';
 
@@ -9,33 +17,50 @@ export const WelcomeMember = ({
   program,
   memberId,
   rewardUrl,
+  briefIntroMsg,
+  greetingMsg,
 }: Props) => {
   // TODO: revise wording and styling
   return (
     <StandardEmailLayout subject={subject}>
-      {program.logo && (
-        <Container>
-          <Img src={program.logo} />
-        </Container>
-      )}
-      <Container>
-        <Text>Welcome to {program.name}</Text>
-        <Text>
-          We are thrilled to have you on board. As a valued member, you will
-          enjoy exclusive benefits, special discounts, and other unique offers.
-        </Text>
-        <Text>Your Member ID is {memberId}</Text>
-        <Text>
-          Your loyalty points are ready to be earned with every purchase. Start
-          shopping and watch your rewards grow!
-        </Text>
-        {rewardUrl && (
-          <>
-            <Text>View points and rewards on our app!</Text>
-            <Button>View My Rewards</Button>
-          </>
+      <div style={{ textAlign: 'center' }}>
+        {program.logo && (
+          <Img
+            src={program.logo}
+            style={{ maxWidth: 300, height: 'auto', margin: '0 auto' }}
+          />
         )}
-      </Container>
+        <Container>
+          <Heading as="h2">Welcome to {program.name}</Heading>
+          <Text>{greetingMsg}</Text>
+          <Text>Your Member ID is {memberId}</Text>
+          <Text>{briefIntroMsg}</Text>
+          {rewardUrl && (
+            <>
+              <Text>View points and rewards on our app!</Text>
+              <Link href={rewardUrl}>View My Rewards</Link>
+            </>
+          )}
+        </Container>
+        <Hr />
+        <Container>
+          <Heading as="h3">How does it work?</Heading>
+          <Heading as="h4">1</Heading>
+          <Text>
+            Order in-store or online using your phone number or member card
+          </Text>
+          <Heading as="h4">2</Heading>
+          {program.earningRules.map((rule, idx) => (
+            <Text key={idx}>{rule}</Text>
+          ))}
+          <Heading as="h4">3</Heading>
+          <Text>Use your {program.term} to redeem your exclusive rewards!</Text>
+          <Text>
+            Thank you for choosing to join {program.name}! We look forward to
+            serving you.
+          </Text>
+        </Container>
+      </div>
     </StandardEmailLayout>
   );
 };

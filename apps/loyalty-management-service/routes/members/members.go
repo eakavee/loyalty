@@ -11,8 +11,10 @@ import (
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
+	"oolio/loyalty-management-service/notifications"
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/utils"
+	"os"
 	"strconv"
 	"sync"
 
@@ -108,6 +110,45 @@ func getMemberBalance(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, balance)
 }
 
+func sendWelcomeNotifications(ctx context.Context, orgId string, member models.Member) {
+	if len(member.Email) == 0 && len(member.Phone) == 0 {
+		// skip if no email or phone provided
+		return
+	}
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting program", err)
+		return
+	}
+
+	earningRepo := repositories.GetEarningRuleRepository()
+	rules, err := earningRepo.GetAllEarningRules(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting earning rules", err)
+		return
+	}
+	ruleNames := utils.Map(rules, func(rule models.EarningRule) string { return rule.Name })
+
+	memberAppUrl := os.Getenv("MEMBER_APP_URL")
+	var rewardUrl string
+	if len(memberAppUrl) > 0 {
+		// making sure member app url is deployed and ready
+		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, member.ID)
+	}
+	payload := map[string]interface{}{
+		"program": map[string]interface{}{
+			"name":         program.Name,
+			"term":         program.PluralTerm,
+			"earningRules": ruleNames,
+			"rewardUrl":    rewardUrl,
+		},
+		"memberId": member.Code,
+	}
+	notifications.TriggerNovuWorkflow(ctx, notifications.WELCOME_MEMBER, member.ID, member.Email, member.Phone, payload)
+}
+
 func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	var input inputs.CreateCustomerInput
 	validationError := utils.ValidateRequestBody(r, &input)
@@ -162,6 +203,8 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 			log.Printf("Error creating member enroll activity: %s", err.Error())
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		}
+		// send notification in non-blocking fashion
+		go sendWelcomeNotifications(context.Background(), orgId, *member)
 	}
 
 	render.JSON(w, r, member)
@@ -256,6 +299,8 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	member.Balance = balance
+	// send notification in non-blocking fashion
+	go sendWelcomeNotifications(context.Background(), orgId, *member)
 
 	render.JSON(w, r, member)
 }
