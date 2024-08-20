@@ -102,7 +102,7 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 	}
 	if len(input.Phone) > 0 {
 		// look up by phone no
-		gs2pk := fmt.Sprintf("phoneno#%s", input.Phone)
+		gs2pk := fmt.Sprintf("phoneno#%s", strings.ReplaceAll(input.Phone, " ", ""))
 		indices.Gs2pk = &gs2pk
 		indices.Gs2sk = &sk.Value
 	}
@@ -161,7 +161,7 @@ func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId s
 		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
 		":sk":        dynago.StringValue("loyaltymember#"),
 		":gs1pk":     dynago.StringValue(fmt.Sprintf("email#%s", strings.ToLower(email))),
-		":gs2pk":     dynago.StringValue(fmt.Sprintf("phoneno#%s", phone)),
+		":gs2pk":     dynago.StringValue(fmt.Sprintf("phoneno#%s", strings.ReplaceAll(phone, " ", ""))),
 		":isDeleted": dynago.BoolValue(true),
 	}
 	filter := "gs1pk = :gs1pk OR gs2pk = :gs2pk"
