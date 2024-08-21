@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.11
+
+### Patch Changes
+
+- [#137](https://github.com/oolio-group/loyalty/pull/137) [`1b5d2ee`](https://github.com/oolio-group/loyalty/commit/1b5d2eeab475aec3590b31adddae70e15668588c) Thanks [@redception](https://github.com/redception)! - feat(member-app): added static ui for member home, member profile and not found pages.
+
 ## 0.0.10
 
 ### Patch Changes

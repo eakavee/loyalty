@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.44
+
+### Patch Changes
+
+- [#150](https://github.com/oolio-group/loyalty/pull/150) [`f19a6f8`](https://github.com/oolio-group/loyalty/commit/f19a6f852495de5108befcaa1b8649cc97386c3c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: add log for Novu debugging purpose
+
 ## 0.1.43
 
 ### Patch Changes
