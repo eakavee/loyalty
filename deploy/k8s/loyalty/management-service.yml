@@ -33,6 +33,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: management-env
+            - secretRef:
+                name: management-secrets
           env:
             - name: PORT
               value: '8080'
