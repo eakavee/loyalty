@@ -142,11 +142,14 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 			"name":         program.Name,
 			"term":         program.PluralTerm,
 			"earningRules": ruleNames,
-			"rewardUrl":    rewardUrl,
 		},
-		"memberId": member.Code,
+		"rewardUrl": rewardUrl,
+		"memberId":  member.Code,
 	}
-	notifications.TriggerNovuWorkflow(ctx, notifications.WELCOME_MEMBER, member.ID, member.Email, member.Phone, payload)
+	slog.Info("Sending Welcome email with ", "payload", payload)
+	if err := notifications.TriggerNovuWorkflow(ctx, notifications.WELCOME_MEMBER, member.ID, member.Email, member.Phone, payload); err != nil {
+		slog.Error("Error triggering Novu", "error", err)
+	}
 }
 
 func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {

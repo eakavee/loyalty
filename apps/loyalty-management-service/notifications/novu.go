@@ -14,7 +14,7 @@ func init() {
 	novuClient = *novu.NewAPIClient(API_KEY, &novu.Config{})
 }
 
-func TriggerNovuWorkflow(ctx context.Context, workflow workflow, recipientId string, recipientEmail string, recipientPhone string, payload interface{}) {
+func TriggerNovuWorkflow(ctx context.Context, workflow workflow, recipientId string, recipientEmail string, recipientPhone string, payload interface{}) error {
 	to := map[string]interface{}{
 		"subscriberId": recipientId,
 		"email":        recipientEmail,
@@ -24,5 +24,9 @@ func TriggerNovuWorkflow(ctx context.Context, workflow workflow, recipientId str
 		To:      to,
 		Payload: payload,
 	}
-	novuClient.EventApi.Trigger(ctx, string(workflow), data)
+	_, err := novuClient.EventApi.Trigger(ctx, string(workflow), data)
+	if err != nil {
+		return err
+	}
+	return nil
 }
