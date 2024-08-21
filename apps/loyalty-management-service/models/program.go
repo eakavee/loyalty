@@ -10,6 +10,8 @@ type Program struct {
 	SingularTerm string  `json:"singularTerm" dynamodbav:"singularTerm"`
 	PluralTerm   string  `json:"pluralTerm" dynamodbav:"pluralTerm"`
 	PageSlug     *string `json:"pageSlug" dynamodbav:"pageSlug"`
+	BrandColor   *string `json:"brandColor" dynamodbav:"brandColor"`
+	Logo         *string `json:"logo" dynamodbav:"logo"`
 }
 
 type ProgramWithId struct {

@@ -11,6 +11,7 @@ import (
 	"oolio/loyalty-management-service/utils"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
@@ -173,8 +174,11 @@ func updateProgram(w http.ResponseWriter, r *http.Request) {
 	program, err := repo.GetProgram(ctx, orgId)
 
 	if err != nil {
-		log.Printf("Error  while getting program: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error(fmt.Sprintf("Error while getting program: %s", err.Error()))
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: http.StatusText(http.StatusInternalServerError),
+		})
 		return
 	}
 	if program == nil {
@@ -211,10 +215,29 @@ func updateProgram(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if input.Logo != nil && len(*input.Logo) > 0 {
+		// TODO: revise the path
+		path := fmt.Sprintf("program-logo/%s/%d", orgId, time.Now().UnixMilli())
+		url, err := utils.UploadToS3(ctx, path, *input.Logo, true)
+		if err != nil {
+			slog.Error(fmt.Sprintf("Error uploading program logo: %s", err.Error()))
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: http.StatusText(http.StatusInternalServerError),
+			})
+		}
+		slog.Info("Uploaded file path", "path", url)
+		input.Logo = &url
+	}
+
 	program, err = repo.UpdateProgram(ctx, program, input)
 	if err != nil {
-		log.Printf("Error updating program: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error(fmt.Sprintf("Error updating program: %s", err.Error()))
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: http.StatusText(http.StatusInternalServerError),
+		})
 		return
 	}
 

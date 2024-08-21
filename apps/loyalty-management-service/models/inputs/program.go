@@ -15,4 +15,6 @@ type UpdateProgramInput struct {
 	SingularTerm string  `json:"singularTerm,omitempty"`
 	PluralTerm   string  `json:"pluralTerm,omitempty"`
 	PageSlug     *string `json:"pageSlug,omitempty" validate:"omitempty,pageslug"`
+	BrandColor   *string `json:"brandColor,omitempty"`
+	Logo         *string `json:"logo,omitempty"` // TODO: validation to enforce base64 data URL
 }

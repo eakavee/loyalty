@@ -7,3 +7,4 @@ data:
   LOYALTY_MEMBER_APP_URL: https://rewards.oolio.dev
   LOYALTY_SERVICE_HOST: http://loyalty-management-api-svc
   OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
+  STORAGE_BUCKET: oolio-loyalty-storage-test

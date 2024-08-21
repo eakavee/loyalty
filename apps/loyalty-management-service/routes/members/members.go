@@ -139,6 +139,7 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 	}
 	payload := map[string]interface{}{
 		"program": map[string]interface{}{
+			"logo":         program.Logo,
 			"name":         program.Name,
 			"term":         program.PluralTerm,
 			"earningRules": ruleNames,

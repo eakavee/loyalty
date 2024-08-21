@@ -91,6 +91,12 @@ func (r ProgramRepository) UpdateProgram(ctx context.Context, program *models.Pr
 		program.Gs1pk = &gs1pk
 		program.Gs1sk = &gs1sk
 	}
+	if input.BrandColor != nil {
+		program.BrandColor = input.BrandColor
+	}
+	if input.Logo != nil {
+		program.Logo = input.Logo
+	}
 
 	pk := dynago.StringValue(program.Pk)
 	sk := dynago.StringValue(program.Sk)
