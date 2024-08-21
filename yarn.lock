@@ -1569,6 +1569,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@iconify/react@npm:5.0.2":
+  version: 5.0.2
+  resolution: "@iconify/react@npm:5.0.2"
+  dependencies:
+    "@iconify/types": ^2.0.0
+  peerDependencies:
+    react: ">=16"
+  checksum: daf8c8146068a35b91c43b719ea3e93355d0b5c28756373db3bede5f171ffa800225eca77a84509bea5f7a20b283bbdda4b418cecef76975b73b8a533f7e8910
+  languageName: node
+  linkType: hard
+
 "@iconify/types@npm:^2.0.0":
   version: 2.0.0
   resolution: "@iconify/types@npm:2.0.0"
@@ -2486,18 +2497,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/design-ui-react@npm:0.15.10":
-  version: 0.15.10
-  resolution: "@oolio-group/design-ui-react@npm:0.15.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.10%2F1985d7b50eb4006ea0262ff5bbc5e3f425d9d4d7"
+"@oolio-group/design-ui-react@npm:0.15.12":
+  version: 0.15.12
+  resolution: "@oolio-group/design-ui-react@npm:0.15.12::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.12%2F1035c2ca009b195b4df7c084f07cff6ff4fa7dd1"
   dependencies:
-    "@iconify/react": 5.0.1
+    "@iconify/react": 5.0.2
     "@oolio-group/design-common": ^0.1.10
     "@radix-ui/react-popover": 1.1.1
     "@radix-ui/react-tooltip": 1.1.1
   peerDependencies:
     react: ^18.1.0
     react-dom: ^18.1.0
-  checksum: 84158bddbb576ba592b768b5c2321c40d53e4205a109cb875e3500f9e0777fd34647569be93fca7d0c51797b0767e41aa3481adeacc0aed319d85307b2e4ce81
+  checksum: 25871d578c63ee37e2a157006611fc3f21a2acce504a4a3be37e74792da21acc8856cb51eccaff3f2e265585e1e5c67b0f60ca976189a3119e6d620121ec5139
   languageName: node
   linkType: hard
 
@@ -2626,7 +2637,7 @@ __metadata:
     "@hookform/resolvers": 3.9.0
     "@novu/framework": 2.0.0-canary.5
     "@oolio-group/design-common": 0.1.10
-    "@oolio-group/design-ui-react": 0.15.10
+    "@oolio-group/design-ui-react": 0.15.12
     "@oolio-group/localization": 8.0.30
     "@oolio-group/loyalty-sdk": 0.0.22
     "@react-email/components": 0.0.22

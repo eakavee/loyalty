@@ -1,0 +1,53 @@
+.screen {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: var(--elevation1);
+}
+
+.navigation {
+  width: 100%;
+}
+
+.content {
+  width: 100vw;
+  max-width: 400px;
+  padding: 32px 16px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  row-gap: 32px;
+}
+
+.content section {
+  width: calc(100vw - 32px);
+  max-width: 320px;
+}
+
+.content section h2 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--text);
+  padding: 16px;
+  padding-top: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+}
+
+.linkedCards,
+.actions {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+}
+
+.toggle button {
+  background-color: var(--elevation0) !important;
+}

@@ -1,0 +1,21 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 32px;
+  padding: 60px 0;
+}
+
+.container a {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text);
+  opacity: 0.3;
+}
+
+.container a:hover {
+  transition: all 0.2s;
+  color: var(--accent);
+  opacity: 1;
+}

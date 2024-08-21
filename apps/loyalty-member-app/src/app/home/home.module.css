@@ -1,0 +1,53 @@
+.screen {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: var(--elevation1);
+}
+
+.navigation {
+  width: 100%;
+}
+
+.content {
+  width: 100vw;
+  max-width: 400px;
+  padding: 32px 16px;
+  display: flex;
+  flex-direction: column;
+  row-gap: 32px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 8px;
+}
+
+.intro h1 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--text);
+  text-align: center;
+}
+
+.banner {
+  box-sizing: border-box;
+  margin-top: 16px;
+}
+
+.points {
+  margin-top: 8px;
+}
+
+.segments {
+  margin-bottom: 16px;
+}
+
+.segments>div {
+  background-color: var(--elevation2) !important;
+}

@@ -1,0 +1,23 @@
+.container {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border-radius: var(--radius);
+  background-color: var(--elevation0);
+  /* box-shadow: var(--shadow-elevated1); */
+}
+
+.container p {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  row-gap: 4px;
+}
+
+.container p span {
+  color: var(--text-light);
+  font-variant-numeric: tabular-nums;
+}

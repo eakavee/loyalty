@@ -1,0 +1,16 @@
+.header {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background-color: var(--elevation2);
+}
+
+.header p:nth-child(2) {
+  text-align: right;
+}
+
+.btnLoad {
+  margin: 16px auto;
+}
