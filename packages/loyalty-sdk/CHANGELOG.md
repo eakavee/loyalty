@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.23
+
+### Patch Changes
+
+- [#125](https://github.com/oolio-group/loyalty/pull/125) [`a69a0fc`](https://github.com/oolio-group/loyalty/commit/a69a0fc847396e08b209c164637196ebfcbecd9d) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat(loyalty-sdk): get member detail
+
 ## 0.0.22
 
 ### Patch Changes
