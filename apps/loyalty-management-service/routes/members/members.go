@@ -647,7 +647,17 @@ func estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	points, err := core.CalculatePointsForOrder(ctx, orgId, order)
+	cleanOrder, err := core.ApplyFreeItemQuantityReduction(ctx, orgId, order)
+	if err != nil {
+		slog.Error(fmt.Sprintf("Error parsing order: %s", err.Error()))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	points, err := core.CalculatePointsForOrder(ctx, orgId, cleanOrder)
 	if err != nil {
 		log.Printf("Error estimating points: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)

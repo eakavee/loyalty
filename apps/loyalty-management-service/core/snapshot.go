@@ -7,7 +7,12 @@ import (
 )
 
 func EstimateSnapshot(ctx context.Context, orgId string, input inputs.EstimateSnapshotInput) (*models.EstimatedSnapshot, error) {
-	pointsEarned, err := CalculatePointsForOrder(ctx, orgId, input.Order)
+	cleanOrder, err := ApplyFreeItemQuantityReduction(ctx, orgId, input.Order)
+	if err != nil {
+		return nil, err
+	}
+
+	pointsEarned, err := CalculatePointsForOrder(ctx, orgId, cleanOrder)
 	if err != nil {
 		return nil, err
 	}

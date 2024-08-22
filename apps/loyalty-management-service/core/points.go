@@ -2,7 +2,9 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"log/slog"
 	"math"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
@@ -81,7 +83,12 @@ func CalculatePointsForOrder(ctx context.Context, orgId string, order models.Ord
 }
 
 func ClaimEarnedPoints(ctx context.Context, orgId string, order models.Order, memberId string) (int32, error) {
-	points, err := CalculatePointsForOrder(ctx, orgId, order)
+	cleanOrder, err := ApplyFreeItemQuantityReduction(ctx, orgId, order)
+	if err != nil {
+		return 0, err
+	}
+
+	points, err := CalculatePointsForOrder(ctx, orgId, cleanOrder)
 	if err != nil {
 		return 0, err
 	}
@@ -94,4 +101,57 @@ func ClaimEarnedPoints(ctx context.Context, orgId string, order models.Order, me
 		log.Printf("Error creating activity: %s", err.Error())
 	}
 	return points, nil
+}
+
+func ApplyFreeItemQuantityReduction(ctx context.Context, orgId string, order models.Order) (models.Order, error) {
+	rewardRulesRepo := repositories.GetRewardRuleRepository()
+	allRules, err := rewardRulesRepo.GetAllRewardRules(ctx, orgId)
+	if err != nil {
+		return order, err
+	}
+
+	redeemedRewardsMap := make(map[string]models.OrderReward)
+	for _, reward := range order.Loyalty.RedeemedRewards {
+		redeemedRewardsMap[reward.RewardId] = reward
+	}
+
+	for _, rule := range allRules {
+		matchedRule, redeemed := redeemedRewardsMap[rule.ID]
+		if rule.RewardType == constants.DISCOUNT_FREE_ITEM && redeemed {
+			untypedPayload, payloadValErr, err := utils.TransformPayload(rule.RewardType, rule.Payload)
+			if err != nil {
+				slog.Error(fmt.Sprintf("Error processing payload  %s", err.Error()))
+				continue
+			}
+			if payloadValErr != nil {
+				slog.Error(fmt.Sprintf("Invalid Payload  %s", payloadValErr))
+				continue
+			}
+			payload := untypedPayload.(inputs.ApplicableRewardItems)
+			productMaps := make(map[string]inputs.RewardItem)
+			for _, product := range payload.ApplicableItems {
+				productMaps[product.RefId] = product
+			}
+
+			var rewardQuantity float64 = float64(matchedRule.Quantity)
+			for i, item := range order.Items {
+				matched, found := productMaps[item.PosId]
+
+				if found && matched.Type == constants.PRODUCT && rewardQuantity > 0 {
+					if order.Items[i].Quantity <= rewardQuantity {
+						// If item quantity is less than or equal to reward quantity, subtract the entire quantity
+						rewardQuantity -= order.Items[i].Quantity
+						order.Items[i].Quantity = 0
+					} else {
+						// If item quantity is greater than reward quantity, just subtract the reward quantity
+						order.Items[i].Quantity -= rewardQuantity
+						rewardQuantity = 0
+						break
+					}
+				}
+			}
+		}
+	}
+
+	return order, nil
 }
