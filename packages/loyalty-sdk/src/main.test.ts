@@ -64,6 +64,25 @@ describe('Loyalty request URL and headers', () => {
     );
   });
 
+  it('should allow using custom authorization header', async () => {
+    const customHeader = 'Basic abcxyz';
+    const api = new LoyaltyApi({
+      baseUrl: 'https://loyalty.oolio.dev/api/v0/',
+      organization: 'test',
+      authorizationHeader: customHeader,
+    });
+
+    await api.getMemberBalance('test-mem-id');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const params = fetchMock.mock.calls[0];
+    expect(params[1]).toHaveProperty('headers');
+    expect(params[1]?.headers).toEqual(
+      expect.objectContaining({
+        Authorization: customHeader,
+      }),
+    );
+  });
+
   it('should throw error for non-2xx response', async () => {
     fetchMock.mockResponse(() => {
       return Promise.resolve({

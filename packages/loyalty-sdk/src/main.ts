@@ -31,11 +31,13 @@ export type LoyaltyApiOptions = {
   baseUrl: string;
   organization: string;
 } & ( // require either token or tokenStore
-  | { token: string; tokenStore?: never }
+  | { token: string; tokenStore?: never; authorizationHeader?: never }
   | {
       token?: never;
       tokenStore: TokenStore;
+      authorizationHeader?: never;
     }
+  | { authorizationHeader: string; token?: never; tokenStore?: never }
 );
 
 export type Params = Record<string, string | string[] | undefined>;
@@ -62,10 +64,19 @@ export class LoyaltyApi {
   private organization: string;
   private token?: string;
   private tokenStore?: TokenStore;
-  constructor({ baseUrl, organization, token, tokenStore }: LoyaltyApiOptions) {
+  private authorizationHeader?: string;
+  constructor({
+    baseUrl,
+    organization,
+    token,
+    tokenStore,
+    authorizationHeader,
+  }: LoyaltyApiOptions) {
     this.baseUrl = baseUrl;
     this.organization = organization;
-    if (tokenStore) {
+    if (authorizationHeader) {
+      this.authorizationHeader = authorizationHeader;
+    } else if (tokenStore) {
       this.tokenStore = tokenStore;
     } else {
       this.token = token;
@@ -101,15 +112,20 @@ export class LoyaltyApi {
     params?: Params,
     body?: unknown,
   ) {
-    let token = this.token;
-    if (this.tokenStore) {
-      token = this.tokenStore.getToken();
+    let authHeader;
+    if (this.authorizationHeader) {
+      authHeader = this.authorizationHeader;
+    } else if (this.tokenStore) {
+      authHeader = `Bearer ${this.tokenStore.getToken()}`;
+    } else {
+      authHeader = `Bearer ${this.token}`;
     }
+
     const response = await fetch(this.buildUrl(path, params), {
       method,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: authHeader,
       },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     });
