@@ -9,7 +9,7 @@ import {
   useLoaderData,
   useRouteLoaderData,
 } from '@remix-run/react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, ControllerRenderProps, useForm } from 'react-hook-form';
 import Layout from '~/components/Layout/AdminLayout';
 import { processAuth } from '~/services/authentication.server';
 import {
@@ -21,14 +21,17 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import {
   ButtonText,
+  InputColor,
   InputMultiline,
   InputText,
+  Message,
   ScreenFooter,
   Section,
+  SelectImage,
   SelectMultiple,
   showNotification,
 } from '@oolio-group/design-ui-react';
-import { transformData } from '~/utils/common';
+import { convertFileToBase64, transformData } from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
 import { generateDefaultProgram } from '~/utils/program';
 import { useEffect, useState } from 'react';
@@ -80,6 +83,8 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 const schema = yup.object({
   name: yup.string().required(),
+  brandColor: yup.string().optional().nullable(),
+  logo: yup.string().optional().nullable(),
   description: yup.string().nullable().optional(),
   singularTerm: yup.string().required(),
   pluralTerm: yup.string().required(),
@@ -135,6 +140,10 @@ export default function ProgramSettings() {
   }, [data, message]);
 
   const onUpdateProgram = (data: Program) => {
+    if (!formState.dirtyFields.logo) {
+      // only send logo if it is updated (dirty)
+      delete data.logo;
+    }
     fetcher.submit(data, { method: 'PUT', encType: 'application/json' });
     if (fetcher.state === 'idle') {
       setMessage('Program updated successfully!');
@@ -145,6 +154,18 @@ export default function ProgramSettings() {
     // call reset to change useForm.defaultValues
     reset(program as Program);
   }, [program, reset]);
+
+  const onChangeLogo = (field: ControllerRenderProps<Program, 'logo'>) => {
+    return async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (files?.length) {
+        const file = files[0];
+        const base64 = await convertFileToBase64(file);
+
+        field.onChange(base64);
+      }
+    };
+  };
 
   return (
     <Layout data-test-id="layout-program-settings" title="Program Settings">
@@ -169,12 +190,31 @@ export default function ProgramSettings() {
         </Section>
       ) : (
         <>
-          <Section
-            data-test-id="main-section-program"
-            id="main-section"
-            title="Details"
-          >
+          <Section data-test-id="main-section-program" id="main-section">
             <form onSubmit={handleSubmit(onUpdateProgram)}>
+              <div className={`${styles.logoContainer} formRow`}>
+                <Controller
+                  name="logo"
+                  control={control}
+                  render={({ field }) => (
+                    <SelectImage
+                      id="input-logo"
+                      initials={program.name}
+                      size={{ width: 100, height: 100 }}
+                      type="avatar"
+                      value={field.value}
+                      onInput={onChangeLogo(field)}
+                      onRemove={() => field.onChange('')}
+                    />
+                  )}
+                />
+                <Message
+                  id="logo-recommendation"
+                  message="We recommend an image size of at least 256x256."
+                  type="neutral"
+                  containerStyles={styles.logoMsg}
+                />
+              </div>
               <div data-test-id="input-program-name" className="formRow">
                 <Controller
                   name="name"
@@ -186,6 +226,19 @@ export default function ProgramSettings() {
                       errorMessage={fieldState.error?.message}
                       containerStyles="inputHalf"
                       placeholder="Enter name..."
+                    />
+                  )}
+                />
+                <Controller
+                  name="brandColor"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <InputColor
+                      {...field}
+                      id="input-brand-color"
+                      title="Brand Color"
+                      errorMessage={fieldState.error?.message}
+                      containerStyles="inputHalf"
                     />
                   )}
                 />

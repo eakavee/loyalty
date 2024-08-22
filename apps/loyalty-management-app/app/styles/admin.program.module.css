@@ -17,3 +17,15 @@
   width: 100%;
   z-index: 1;
 }
+
+.logoContainer {
+  display: flex;
+  justify-items: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.logoMsg {
+  width: 100%;
+}

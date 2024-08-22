@@ -110,3 +110,14 @@ export const formatToDigitsStr = (
   // Return the formatted string, ensuring it does not exceed the maximum length.
   return onlyDigitValue.substr(0, isHavingMinus ? maxLength + 1 : maxLength);
 };
+
+export const convertFileToBase64 = (
+  file: File,
+): Promise<string | ArrayBuffer | null> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+  });
+};
