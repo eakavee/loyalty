@@ -1,3 +1,5 @@
+'use client';
+
 import { ReactNode } from 'react';
 import styles from './layout.module.css';
 import {
@@ -31,7 +33,7 @@ export default function HomeLayout({
       <div className={styles.navigation}>
         <NavigationBar
           title={title}
-          bgColor={'var(--primary)'}
+          bgColor={program?.brandColor ? 'var(--primary)' : '#673AB6'}
           actionLeft={{
             id: 'btn-logout',
             icon: 'lock-alt',
