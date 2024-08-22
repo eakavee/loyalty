@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo } from 'react';
 import { Member } from '@oolio-group/loyalty-sdk';
 // ----------------------------------------------------------------------
 
-type MemberState = Member | null;
+type MemberState = Member;
 
 type MemberContextValue = {
   member: MemberState;

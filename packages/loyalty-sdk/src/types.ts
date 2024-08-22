@@ -123,8 +123,11 @@ export type LoyaltyProgram = {
   enabled: boolean;
   name: string;
   description?: string;
+  pageSlug?: string;
+  logo?: string;
   singularTerm: string;
   pluralTerm: string;
+  brandColor?: string;
 };
 
 export type EstimatedSnapshot = {

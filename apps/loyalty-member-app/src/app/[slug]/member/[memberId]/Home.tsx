@@ -8,7 +8,6 @@ import {
   Avatar,
   LoyaltyBalance,
   LoyaltyBanner,
-  NavigationBar,
   SegmentControl,
   SegmentTab,
 } from '@oolio-group/design-ui-react';
@@ -23,6 +22,7 @@ import { useProgramContext } from '@/components/program';
 import { useMemberContext } from '@/components/member';
 
 import styles from './home.module.css';
+import HomeLayout from '@/layouts/home/layout';
 
 const HOME_TABS: SegmentTab[] = [
   {
@@ -35,6 +35,7 @@ const HOME_TABS: SegmentTab[] = [
   },
 ];
 
+// TODO: make this component a RSC for integration
 export default function Home() {
   const router = useRouter();
   const { program, slug } = useProgramContext();
@@ -43,62 +44,40 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState(HomeContent.Rewards);
 
   return (
-    <main className={styles.screen}>
-      <div className={styles.navigation}>
-        <NavigationBar
-          title={program?.name || ''}
-          bgColor="#673AB6"
-          actionLeft={{
-            id: 'btn-logout',
-            icon: 'lock-alt',
-            action: () => router.push(paths.home(slug)),
-          }}
-          actionRight={{
-            id: 'btn-profile',
-            icon: 'user-circle',
-            action: () => router.push(paths.profile(slug, member?.id!)),
-          }}
+    <HomeLayout title={program.name} program={program} member={member}>
+      <section>
+        <div className={styles.intro}>
+          <Avatar name={member.firstName || member.lastName || ''} />
+          <h1>Hello {member.firstName || member.lastName}! 👋</h1>
+        </div>
+        {/* TODO: Hide if all details are inputted. */}
+        <LoyaltyBanner
+          icon="arrow-right"
+          message="Add details to complete your profile!"
+          onClick={() => router.push(paths.profile(slug, member.id!))}
+          containerStyles={styles.banner}
         />
-      </div>
-      <div className={styles.content}>
-        <section>
-          <div className={styles.intro}>
-            <Avatar name={member?.firstName || member?.lastName || ''} />
-            <h1>Hello {member?.firstName || member?.lastName}! 👋</h1>
-          </div>
-          {/* TODO: Hide if all details are inputted. */}
-          <LoyaltyBanner
-            icon="arrow-right"
-            message="Add details to complete your profile!"
-            onClick={() => router.push(paths.profile(slug, member?.id!))}
-            containerStyles={styles.banner}
-          />
-        </section>
-        <section>
-          <Card name={program?.name!} barcode={member?.code} />
-          <LoyaltyBalance
-            term={program?.pluralTerm}
-            balance={`${member?.balance?.availableBalance || 0}`}
-            containerStyles={styles.points}
-          />
-          <Wallets />
-        </section>
-        <section>
-          <SegmentControl
-            id="segments-activty"
-            tabs={HOME_TABS}
-            selectedTab={activeTab}
-            onClick={v => setActiveTab(v as HomeContent)}
-            containerStyles={styles.segments}
-          />
-          {activeTab === HomeContent.Rewards ? (
-            <RewardsList />
-          ) : (
-            <ActivityLog />
-          )}
-        </section>
-        <Instructions />
-      </div>
-    </main>
+      </section>
+      <section>
+        <Card name={program.name!} barcode={member.code} logo={program.logo} />
+        <LoyaltyBalance
+          term={program.pluralTerm}
+          balance={`${member.balance?.availableBalance || 0}`}
+          containerStyles={styles.points}
+        />
+        <Wallets />
+      </section>
+      <section>
+        <SegmentControl
+          id="segments-activty"
+          tabs={HOME_TABS}
+          selectedTab={activeTab}
+          onClick={v => setActiveTab(v as HomeContent)}
+          containerStyles={styles.segments}
+        />
+        {activeTab === HomeContent.Rewards ? <RewardsList /> : <ActivityLog />}
+      </section>
+      <Instructions />
+    </HomeLayout>
   );
 }
