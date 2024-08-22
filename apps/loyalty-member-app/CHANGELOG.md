@@ -1,5 +1,14 @@
 # @oolio/loyalty-member-app
 
+## 0.0.14
+
+### Patch Changes
+
+- [#154](https://github.com/oolio-group/loyalty/pull/154) [`2b498d8`](https://github.com/oolio-group/loyalty/commit/2b498d892c2e991f60364de959ad2ed2a4e27d05) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: apply program logo and brand color
+
+- Updated dependencies [[`2b498d8`](https://github.com/oolio-group/loyalty/commit/2b498d892c2e991f60364de959ad2ed2a4e27d05)]:
+  - @oolio-group/loyalty-sdk@0.0.24
+
 ## 0.0.13
 
 ### Patch Changes

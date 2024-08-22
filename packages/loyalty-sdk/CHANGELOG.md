@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.24
+
+### Patch Changes
+
+- [#154](https://github.com/oolio-group/loyalty/pull/154) [`2b498d8`](https://github.com/oolio-group/loyalty/commit/2b498d892c2e991f60364de959ad2ed2a4e27d05) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore(sdk): add additional properties for Program
+
 ## 0.0.23
 
 ### Patch Changes
