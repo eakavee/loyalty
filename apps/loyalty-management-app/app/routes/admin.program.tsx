@@ -83,17 +83,22 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 const schema = yup.object({
   name: yup.string().required(),
-  brandColor: yup.string().optional().nullable(),
+  brandColor: yup
+    .string()
+    .optional()
+    .nullable()
+    .matches(/(^#[a-f0-9]{6}$)|(^$)/i, 'Must be a valid color'),
   logo: yup.string().optional().nullable(),
   description: yup.string().nullable().optional(),
   singularTerm: yup.string().required(),
   pluralTerm: yup.string().required(),
   pageSlug: yup
     .string()
-    .required('enrollmentPageSlug is a required field')
+    .optional()
+    .nullable()
     .matches(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      'enrollmentPageSlug must be a valid slug (lowercase letters, numbers, and hyphens)',
+      /(^[a-z0-9]+(?:-[a-z0-9]+)*$)|(^$)/,
+      'Must be a valid slug (lowercase letters, numbers, and hyphens)',
     ),
   enabled: yup.boolean(),
 });
