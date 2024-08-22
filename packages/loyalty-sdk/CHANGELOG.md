@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.25
+
+### Patch Changes
+
+- [#156](https://github.com/oolio-group/loyalty/pull/156) [`1467e9a`](https://github.com/oolio-group/loyalty/commit/1467e9ae319745f4536f5e8e268e92bb5c89cb3b) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: allow custom authorization header for sdk requests
+
 ## 0.0.24
 
 ### Patch Changes
