@@ -14,10 +14,6 @@ const EARN_BY_OPTIONS = [
     label: 'Product Purchase',
     value: EarnBy.PRODUCT_PURCHASE,
   },
-  {
-    label: 'Category Purchase',
-    value: EarnBy.CATEGORY_PURCHASE,
-  },
 ];
 interface Props {
   onCreateAndUpdate: (data: EarningRule) => void;

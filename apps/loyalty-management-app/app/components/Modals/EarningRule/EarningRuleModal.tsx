@@ -64,8 +64,14 @@ export default function EarningRuleModal(props: Props) {
   );
 
   useEffect(() => {
-    methods.reset(selectedRule || {});
-  }, [methods, selectedRule, showModal]);
+    if (selectedRule) {
+      methods.reset(selectedRule || {});
+    } else {
+      methods.reset({
+        locations: allLocations.map(location => location.posLocationId),
+      });
+    }
+  }, [methods, selectedRule, showModal, allLocations]);
 
   const [showSelectionModal, setShowSelectionModal] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -86,7 +92,14 @@ export default function EarningRuleModal(props: Props) {
       );
     } else {
       methods.trigger().then(() => {
-        if (Object.keys(methods.formState.errors).length === 0) {
+        const errorKeys = Object.keys(methods.formState.errors);
+        const hasPayloadError = errorKeys.includes('payload');
+        const hasNoErrors = errorKeys.length === 0;
+        const hasOnlyPayloadError = errorKeys.length === 1 && hasPayloadError;
+
+        if (hasOnlyPayloadError) {
+          setShowSelectionModal(true);
+        } else if (hasNoErrors) {
           if (showSelectionModal) {
             onCreateAndUpdate(methods.getValues() as EarningRule);
             setShowSelectionModal(false);
@@ -98,26 +111,15 @@ export default function EarningRuleModal(props: Props) {
     }
   };
 
-  const purchaseType =
-    earnBy === EarnBy.PRODUCT_PURCHASE
-      ? PurchaseType.PRODUCT
-      : PurchaseType.CATEGORY;
-
   const getConfirmButtonLabel = () => {
-    if (showSelectionModal) {
-      if (selectedRule) {
-        return 'Edit Rule';
-      } else {
-        return 'Create Rule';
-      }
-    } else if (!earnBy || earnBy === EarnBy.AMOUNT_SPENT) {
-      if (selectedRule) {
-        return 'Edit Rule';
-      } else {
-        return 'Create Rule';
-      }
-    } else {
-      return `Select ${capitalCase(purchaseType)}`;
+    if (showSelectionModal || !earnBy || earnBy === EarnBy.AMOUNT_SPENT) {
+      return selectedRule ? 'Update Rule' : 'Create Rule';
+    }
+    switch (earnBy) {
+      case EarnBy.PRODUCT_PURCHASE:
+        return 'Select Products';
+      case EarnBy.CATEGORY_PURCHASE:
+        return 'Select Category';
     }
   };
 
@@ -126,8 +128,10 @@ export default function EarningRuleModal(props: Props) {
       id="earning-rule-modal"
       title={
         !showSelectionModal
-          ? 'Earning Rule'
-          : `Select Eligible ${capitalCase(purchaseType)}`
+          ? selectedRule
+            ? 'Update Earning Rule'
+            : 'Create Earning Rule'
+          : `Select Eligible Products`
       }
       show={showModal}
       type={selectedRule ? 'neutral' : 'positive'}

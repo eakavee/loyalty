@@ -81,7 +81,7 @@ export default function SelectProducts({ allProducts, loading }: Props) {
                   {...field}
                   id="select-single"
                   options={allProducts}
-                  placeholder="Search products by name or category to add..."
+                  placeholder="Search products by name to add..."
                   selectedOptions={selectedProducts}
                   onChange={handleSelectedProductChange}
                   containerStyles={styles.search}

@@ -19,10 +19,6 @@ const REWARD_TYPE_OPTIONS = [
     value: RewardType.DISCOUNT_PRODUCT,
   },
   {
-    label: 'Category Discount',
-    value: RewardType.DISCOUNT_CATEGORY,
-  },
-  {
     label: 'Free Item',
     value: RewardType.DISCOUNT_FREE_ITEM,
   },

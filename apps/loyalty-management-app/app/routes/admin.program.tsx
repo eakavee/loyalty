@@ -233,6 +233,8 @@ export default function ProgramSettings() {
                       placeholder="Enter description..."
                       value={field.value || ''}
                       data-test-id="input-description"
+                      lines={3}
+                      maxLength={200}
                     />
                   )}
                 />

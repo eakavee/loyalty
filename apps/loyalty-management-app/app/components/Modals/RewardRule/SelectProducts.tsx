@@ -4,7 +4,7 @@ import {
   useFieldArray,
   useFormContext,
 } from 'react-hook-form';
-import { RedemptionType, RewardRule } from '~/models';
+import { RedemptionType, RewardRule, RewardType } from '~/models';
 import styles from '../EarningRule/SelectProducts.module.css';
 import {
   SelectMultiple,
@@ -29,6 +29,11 @@ export default function SelectProducts({ allProducts, loading }: Props) {
     name: 'payload.applicableItems',
   });
   const formData = getValues();
+
+  const purchaseType =
+    formData.rewardType === RewardType.DISCOUNT_PRODUCT
+      ? RedemptionType.PRODUCT
+      : RedemptionType.CATEGORY;
 
   const redemptionType: string = redemptionTypeMap[formData.rewardType];
 
@@ -75,7 +80,7 @@ export default function SelectProducts({ allProducts, loading }: Props) {
                   {...field}
                   id="select-single"
                   options={allProducts}
-                  placeholder="Search products by name or category to add..."
+                  placeholder="Search products by name to add..."
                   selectedOptions={field?.value?.map(item => item.refId)}
                   onChange={e => {
                     selectProductHandler(field, e);
@@ -106,7 +111,7 @@ export default function SelectProducts({ allProducts, loading }: Props) {
                   key={item.id}
                 >
                   <div className={styles.entityName}>
-                    <Identifier entity="product" />
+                    <Identifier entity={purchaseType.toLowerCase()} />
                     <p>{productName(item.refId)}</p>
                   </div>
                   <ButtonIcon

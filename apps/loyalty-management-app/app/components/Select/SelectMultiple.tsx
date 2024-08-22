@@ -1,6 +1,5 @@
 import {
   Option,
-  OptionGroup,
   SelectMultiple as SelectMultipleDropdown,
   SelectMultipleProps,
 } from '@oolio-group/design-ui-react';

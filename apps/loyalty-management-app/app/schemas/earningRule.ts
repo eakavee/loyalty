@@ -14,7 +14,7 @@ const schema = yup.object({
         return schema.required('Points earned is required');
       },
       otherwise(schema) {
-        return schema.notRequired(); // Ensure it's not required for other cases
+        return schema.notRequired();
       },
     })
     .positive('Points earned cannot be negative')
@@ -39,21 +39,24 @@ const schema = yup.object({
     otherwise: schema =>
       schema
         .shape({
-          applicableItems: yup.array().of(
-            yup
-              .object()
-              .required()
-              .shape({
-                refId: yup.string().uuid().required('Must enter item id'),
-                type: yup.string().required('Must enter item type'),
-                pointsEarned: yup
-                  .number()
-                  .integer()
-                  .positive('Points earned cannot be negative')
-                  .min(1, 'Points earned is required')
-                  .typeError('Must be a valid number'),
-              }),
-          ),
+          applicableItems: yup
+            .array()
+            .of(
+              yup
+                .object()
+                .required()
+                .shape({
+                  refId: yup.string().uuid().required('Must enter item id'),
+                  type: yup.string().required('Must enter item type'),
+                  pointsEarned: yup
+                    .number()
+                    .integer()
+                    .positive('Points earned cannot be negative')
+                    .min(1, 'Points earned is required')
+                    .typeError('Must be a valid number'),
+                }),
+            )
+            .min(1, 'Must have at least one item'),
         })
         .default(undefined),
   }),

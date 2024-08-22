@@ -12,6 +12,7 @@ import {
   Location,
   Product,
   Program,
+  RedemptionType,
   RewardRule,
   RewardType,
 } from '~/models';
@@ -72,8 +73,14 @@ export default function RewardRuleModal(props: Props) {
   );
 
   useEffect(() => {
-    methods.reset(selectedRule || {});
-  }, [methods, selectedRule, showModal]);
+    if (selectedRule) {
+      methods.reset(selectedRule || {});
+    } else {
+      methods.reset({
+        locations: allLocations.map(location => location.posLocationId),
+      });
+    }
+  }, [methods, selectedRule, showModal, allLocations]);
 
   const onHandleDismiss = () => {
     if (!showSelectionModal) {
@@ -107,36 +114,43 @@ export default function RewardRuleModal(props: Props) {
         new Event('submit', { cancelable: true, bubbles: true }),
       );
     } else {
-      if (showSelectionModal) {
-        handleFormSubmit();
-        setShowSelectionModal(false);
-      } else {
-        methods.trigger().then(() => {
-          if (Object.keys(methods.formState.errors).length === 0) {
+      methods.trigger().then(() => {
+        const errorKeys = Object.keys(methods.formState.errors);
+        const hasPayloadError = errorKeys.includes('payload');
+        const hasNoErrors = errorKeys.length === 0;
+        const hasOnlyPayloadError = errorKeys.length === 1 && hasPayloadError;
+
+        if (hasOnlyPayloadError) {
+          setShowSelectionModal(true);
+        } else if (hasNoErrors) {
+          if (showSelectionModal) {
+            handleFormSubmit();
+            setShowSelectionModal(false);
+          } else {
             setShowSelectionModal(true);
           }
-        });
-      }
+        }
+      });
     }
   };
 
   const redemptionType: string = redemptionTypeMap[rewardType];
 
   const getConfirmButtonLabel = () => {
-    if (showSelectionModal) {
-      if (selectedRule) {
-        return 'Edit Rule';
-      } else {
-        return 'Create Rule';
-      }
-    } else if (!rewardType || rewardType === RewardType.DISCOUNT_ENTIRE_SALE) {
-      if (selectedRule) {
-        return 'Edit Rule';
-      } else {
-        return 'Create Rule';
-      }
-    } else {
-      return `Select ${capitalCase(redemptionType)}`;
+    if (
+      showSelectionModal ||
+      !rewardType ||
+      rewardType === RewardType.DISCOUNT_ENTIRE_SALE
+    ) {
+      return selectedRule ? 'Update Reward' : 'Create Reward';
+    }
+    switch (redemptionType) {
+      case RedemptionType.PRODUCT:
+        return 'Select Products';
+      case RedemptionType.CATEGORY:
+        return 'Select Category';
+      case RedemptionType.FREE_ITEM:
+        return 'Select Free Items';
     }
   };
 
@@ -145,8 +159,10 @@ export default function RewardRuleModal(props: Props) {
       id="reward-rule-modal"
       title={
         !showSelectionModal
-          ? 'Rewards'
-          : `Select Eligible ${capitalCase(redemptionType)}`
+          ? selectedRule
+            ? 'Update Rewards'
+            : 'Create Rewards'
+          : `Select Eligible Products`
       }
       show={showModal}
       type={selectedRule ? 'neutral' : 'positive'}

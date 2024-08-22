@@ -44,16 +44,19 @@ const schema = yup.object({
       rewardType.includes(RewardType.DISCOUNT_CATEGORY)
     ) {
       return schema.shape({
-        applicableItems: yup.array().of(
-          yup
-            .object()
-            .required()
-            .default(undefined)
-            .shape({
-              refId: yup.string().uuid().required('Must enter item id'),
-              type: yup.string().required('Must enter item type'),
-            }),
-        ),
+        applicableItems: yup
+          .array()
+          .of(
+            yup
+              .object()
+              .required()
+              .default(undefined)
+              .shape({
+                refId: yup.string().uuid().required('Must enter item id'),
+                type: yup.string().required('Must enter item type'),
+              }),
+          )
+          .min(1, 'Must have at least one item'),
         discountAmount: yup.object().shape({
           type: yup.string().required('Discount type is required'),
           amount: yup
@@ -80,16 +83,19 @@ const schema = yup.object({
       });
     } else {
       return schema.shape({
-        applicableItems: yup.array().of(
-          yup
-            .object()
-            .required()
-            .default(undefined)
-            .shape({
-              refId: yup.string().uuid().required('Must enter item id'),
-              type: yup.string().required('Must enter item type'),
-            }),
-        ),
+        applicableItems: yup
+          .array()
+          .of(
+            yup
+              .object()
+              .required()
+              .default(undefined)
+              .shape({
+                refId: yup.string().uuid().required('Must enter item id'),
+                type: yup.string().required('Must enter item type'),
+              }),
+          )
+          .min(1, 'Must have at least one item'),
         discountAmount: yup.object().shape({
           type: yup.string().required('Discount type is required'),
           amount: yup.number().typeError('Must be a valid number'),
