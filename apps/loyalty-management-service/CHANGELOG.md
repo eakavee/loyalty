@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.45
+
+### Patch Changes
+
+- [#147](https://github.com/oolio-group/loyalty/pull/147) [`815cabf`](https://github.com/oolio-group/loyalty/commit/815cabf4e9891305a21dbb340ae9ee3748ed92e2) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add ability to upload program logo and brand color
+
+- [#146](https://github.com/oolio-group/loyalty/pull/146) [`27e42f9`](https://github.com/oolio-group/loyalty/commit/27e42f936c2b68acf8696ba36c6e954815c62f48) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): reduce free items quantity from order to correctly calculate points
+
 ## 0.1.44
 
 ### Patch Changes

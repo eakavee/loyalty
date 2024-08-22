@@ -1,5 +1,15 @@
 # @oolio/loyalty-management-app
 
+## 0.0.20
+
+### Patch Changes
+
+- [#149](https://github.com/oolio-group/loyalty/pull/149) [`a4c0fab`](https://github.com/oolio-group/loyalty/commit/a4c0fabdac59cdca750048085c9989b14d0d8e62) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: implement UI to upload program logo and brand color
+
+- [#101](https://github.com/oolio-group/loyalty/pull/101) [`91235aa`](https://github.com/oolio-group/loyalty/commit/91235aa5a9907c5a9e8fc9da611a05cf35a36aff) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: remove category selections from management app
+  fix: validations stopping navigation
+  feat: update UI based on feedback
+
 ## 0.0.19
 
 ### Patch Changes
