@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.13
+
+### Patch Changes
+
+- [#126](https://github.com/oolio-group/loyalty/pull/126) [`2553b3b`](https://github.com/oolio-group/loyalty/commit/2553b3bc48ba4aa38ea59dd866507f74fc8edcb2) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: show member identification barcode
+
 ## 0.0.12
 
 ### Patch Changes
