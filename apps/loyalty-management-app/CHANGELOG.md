@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.21
+
+### Patch Changes
+
+- [#160](https://github.com/oolio-group/loyalty/pull/160) [`808de40`](https://github.com/oolio-group/loyalty/commit/808de40d8bc1c2b261bf6cca215a1b3f5ac2abda) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: validate brand color and slug input settings
+
 ## 0.0.20
 
 ### Patch Changes

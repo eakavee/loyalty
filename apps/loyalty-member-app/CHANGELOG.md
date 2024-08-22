@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.16
+
+### Patch Changes
+
+- [#158](https://github.com/oolio-group/loyalty/pull/158) [`e5165b3`](https://github.com/oolio-group/loyalty/commit/e5165b3f2443415cb87a505b4742ba199dffa531) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: app crash without program brand color
+
 ## 0.0.15
 
 ### Patch Changes
