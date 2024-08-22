@@ -122,6 +122,13 @@ export class LoyaltyApi {
     throw new ApiError(response.statusText, errorBody);
   }
 
+  public getMember(memberId: string) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+    return this.request<Member>(`/members/${memberId}`);
+  }
+
   public getMemberBalance(memberId: string) {
     if (!memberId) {
       throw new Error('Member ID is required');

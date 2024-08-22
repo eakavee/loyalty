@@ -337,4 +337,24 @@ describe('API integrations - valid endpoints and methods', () => {
       api.updateMember(memberId, undefined as unknown as Member),
     ).toThrow(expect.objectContaining({ message: 'Member data is required' }));
   });
+
+  it('should fire a GET to the correct URL to get member details', async () => {
+    await api.getMember(memberId);
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it('should throw errors when getting member without required params', () => {
+    expect(() => api.getMember('')).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+
+    expect(() => api.getMember(undefined as unknown as string)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+  });
 });
