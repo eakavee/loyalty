@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.18
+
+### Patch Changes
+
+- [#164](https://github.com/oolio-group/loyalty/pull/164) [`ce4a5af`](https://github.com/oolio-group/loyalty/commit/ce4a5afa340580580ad4bd70a01d129fcd373ae3) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: force reinvalidate fetch data
+
 ## 0.0.17
 
 ### Patch Changes
