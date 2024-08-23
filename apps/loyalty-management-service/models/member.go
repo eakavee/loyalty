@@ -25,6 +25,7 @@ type Member struct {
 	Searchable       string           `json:"-" dynamodbav:"searchable"`
 	Enrolled         bool             `json:"enrolled" dynamodbav:"enrolled"`
 	IsDeleted        *bool            `json:"-" dynamodbav:"isDeleted"`
+	Preferences      *Preferences     `json:"preferences,omitempty" dynamodbav:"preferences,omitempty"`
 }
 
 type Balance struct {
@@ -48,6 +49,10 @@ type Address struct {
 	Country          string `json:"country" dynamodbav:"country,omitempty"`
 	IsoCountryCode   string `json:"isoCountryCode" dynamodbav:"isoCountryCode,omitempty"`
 	ExtraAddressInfo string `json:"extraAddressInfo" dynamodbav:"extraAddressInfo,omitempty"`
+}
+
+type Preferences struct {
+	MarketingEmails *bool `json:"marketingEmails,omitempty" dynamodbav:"marketingEmails,omitempty"`
 }
 
 func (m Member) GetOrgId() string {

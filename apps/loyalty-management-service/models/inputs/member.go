@@ -16,14 +16,15 @@ type CreateCustomerInput struct {
 }
 
 type UpdateCustomerInput struct {
-	FirstName        *string         `json:"firstName,omitempty"`
-	LastName         *string         `json:"lastName,omitempty"`
-	DOB              *int64          `json:"dob,omitempty"`
-	Email            *string         `json:"email,omitempty" validate:"omitempty,eq=|email"`
-	Phone            *string         `json:"phone,omitempty"`
-	Code             *string         `json:"code,omitempty"`
-	ExternalId       *string         `json:"externalId,omitempty"`
-	PreferredAddress *models.Address `json:"preferredAddress,omitempty"`
+	FirstName        *string             `json:"firstName,omitempty"`
+	LastName         *string             `json:"lastName,omitempty"`
+	DOB              *int64              `json:"dob,omitempty"`
+	Email            *string             `json:"email,omitempty" validate:"omitempty,eq=|email"`
+	Phone            *string             `json:"phone,omitempty"`
+	Code             *string             `json:"code,omitempty"`
+	ExternalId       *string             `json:"externalId,omitempty"`
+	PreferredAddress *models.Address     `json:"preferredAddress,omitempty"`
+	Preferences      *models.Preferences `json:"preferences,omitempty"`
 }
 
 type EnrollCustomerInput struct {

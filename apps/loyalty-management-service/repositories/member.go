@@ -324,6 +324,9 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 	if input.PreferredAddress != nil {
 		member.PreferredAddress = input.PreferredAddress
 	}
+	if input.Preferences != nil {
+		member.Preferences = input.Preferences
+	}
 	now := time.Now().UnixMilli()
 	// update searchable on data change
 	member.Searchable = getSearchableString(*member)

@@ -29,6 +29,7 @@ export type Member = {
   updatedAt: number;
   externalId?: string;
   enrolled: boolean;
+  preferences?: Preferences;
 };
 
 export type Address = {
@@ -41,6 +42,10 @@ export type Address = {
   country: string;
   isoCountryCode: string;
   extraAddressInfo: string;
+};
+
+export type Preferences = {
+  marketingEmails?: boolean;
 };
 
 export enum RewardType {

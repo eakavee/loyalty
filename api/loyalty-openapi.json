@@ -23,7 +23,9 @@
   "paths": {
     "/organization/{orgId}/members/{id}": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "get member details",
         "parameters": [
           {
@@ -59,7 +61,9 @@
         }
       },
       "patch": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "update member information",
         "parameters": [
           {
@@ -108,7 +112,9 @@
     },
     "/organization/{orgId}/members/{id}/balance": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "get member balance - including outstanding and lifetime totals",
         "parameters": [
           {
@@ -144,7 +150,9 @@
         }
       },
       "patch": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "adjust member's balance",
         "parameters": [
           {
@@ -193,7 +201,9 @@
     },
     "/organization/{orgId}/members/{id}/rewards": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "get member available rewards",
         "parameters": [
           {
@@ -231,7 +241,9 @@
     },
     "/organization/{orgId}/members/search": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "search for members",
         "parameters": [
           {
@@ -309,7 +321,9 @@
     },
     "/organization/{orgId}/members/": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "get member list",
         "parameters": [
           {
@@ -376,7 +390,9 @@
         }
       },
       "post": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "create a new member",
         "parameters": [
           {
@@ -416,7 +432,9 @@
     },
     "/organization/{orgId}/members/{memberId}/enroll": {
       "post": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "enroll a new member",
         "parameters": [
           {
@@ -464,7 +482,9 @@
     },
     "/organization/{orgId}/members/{id}/deactivate": {
       "post": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "deactivate a member",
         "parameters": [
           {
@@ -502,7 +522,9 @@
     },
     "/organization/{orgId}/members/{id}/estimate-redemption": {
       "post": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "estimate redemption prior to transaction",
         "parameters": [
           {
@@ -551,7 +573,9 @@
     },
     "/organization/{orgId}/members/{id}/estimate-points": {
       "post": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "estimate points prior to transaction",
         "parameters": [
           {
@@ -600,7 +624,9 @@
     },
     "/organization/{orgId}/members/{id}/estimate": {
       "post": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "estimate snapshot when an order is transacted",
         "parameters": [
           {
@@ -649,7 +675,9 @@
     },
     "/organization/{orgId}/members/{id}/redemptions": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "Get member redemptions",
         "parameters": [
           {
@@ -700,7 +728,9 @@
     },
     "/organization/{orgId}/members/{id}/redemptions/search": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "Search for member redemptions",
         "parameters": [
           {
@@ -750,7 +780,9 @@
     },
     "/organization/{orgId}/members/{id}/activities": {
       "get": {
-        "tags": ["Members"],
+        "tags": [
+          "Members"
+        ],
         "summary": "Get member activities",
         "parameters": [
           {
@@ -791,7 +823,9 @@
     },
     "/organization/{orgId}/program": {
       "get": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "get loyalty program details",
         "parameters": [
           {
@@ -824,7 +858,9 @@
         }
       },
       "post": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "enable loyalty program",
         "parameters": [
           {
@@ -868,7 +904,9 @@
         }
       },
       "patch": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "update loyalty program information",
         "parameters": [
           {
@@ -914,7 +952,9 @@
     },
     "/organization/{orgId}/earning-rules": {
       "get": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "get earning rules details",
         "parameters": [
           {
@@ -977,7 +1017,9 @@
         }
       },
       "post": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "create a earning rule",
         "parameters": [
           {
@@ -1023,7 +1065,9 @@
     },
     "/organization/{orgId}/earning-rules/{ruleId}": {
       "patch": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "update a earning rule",
         "parameters": [
           {
@@ -1076,7 +1120,9 @@
         }
       },
       "delete": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "delete a earning rule",
         "parameters": [
           {
@@ -1113,7 +1159,9 @@
     },
     "/organization/{orgId}/reward-rules/": {
       "get": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "get reward rules details",
         "parameters": [
           {
@@ -1176,7 +1224,9 @@
         }
       },
       "post": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "create a reward rule",
         "parameters": [
           {
@@ -1222,7 +1272,9 @@
     },
     "/organization/{orgId}/reward-rules/{ruleId}": {
       "patch": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "update a reward rule",
         "parameters": [
           {
@@ -1275,7 +1327,9 @@
         }
       },
       "delete": {
-        "tags": ["Loyalty Program"],
+        "tags": [
+          "Loyalty Program"
+        ],
         "summary": "delete a reward rule",
         "parameters": [
           {
@@ -1375,9 +1429,14 @@
           },
           "enrolled": {
             "type": "boolean"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
           }
         },
-        "required": ["id"]
+        "required": [
+          "id"
+        ]
       },
       "Address": {
         "type": "object",
@@ -1405,6 +1464,14 @@
           },
           "isoCountryCode": {
             "type": "string"
+          }
+        }
+      },
+      "Preferences": {
+        "type": "object",
+        "properties": {
+          "marketingEmails": {
+            "type": "boolean"
           }
         }
       },
@@ -1442,6 +1509,9 @@
           },
           "enrolled": {
             "type": "boolean"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
           }
         }
       },
@@ -1455,7 +1525,10 @@
             "type": "integer"
           }
         },
-        "required": ["availableBalance", "lifetimeBalance"]
+        "required": [
+          "availableBalance",
+          "lifetimeBalance"
+        ]
       },
       "BalanceUpdate": {
         "type": "object",
@@ -1496,7 +1569,13 @@
             }
           }
         },
-        "required": ["id", "name", "rewardType", "payload", "pointsRequired"]
+        "required": [
+          "id",
+          "name",
+          "rewardType",
+          "payload",
+          "pointsRequired"
+        ]
       },
       "RewardList": {
         "type": "object",
@@ -1511,7 +1590,10 @@
             "type": "number"
           }
         },
-        "required": ["availableRewards", "availableBalance"]
+        "required": [
+          "availableRewards",
+          "availableBalance"
+        ]
       },
       "RedeemedReward": {
         "type": "object",
@@ -1637,10 +1719,19 @@
       "LoyaltyProgram": {
         "type": "object",
         "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "logo": { "type": "string", "format": "url" },
-          "brandColor": { "type": "string" },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string",
+            "format": "url"
+          },
+          "brandColor": {
+            "type": "string"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -1665,10 +1756,18 @@
       "CreateOrUpdateLoyaltyProgram": {
         "type": "object",
         "properties": {
-          "name": { "type": "string" },
-          "description": { "type": "string" },
-          "brandColor": { "type": "string" },
-          "logo": { "type": "string" },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "brandColor": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -1682,15 +1781,28 @@
             "type": "string"
           }
         },
-        "required": ["enabled", "pageSlug", "singularTerm", "pluralTerm"]
+        "required": [
+          "enabled",
+          "pageSlug",
+          "singularTerm",
+          "pluralTerm"
+        ]
       },
       "EarnByEnum": {
         "type": "string",
-        "enum": ["AMOUNT_SPENT", "PRODUCT_PURCHASE", "CATEGORY_PURCHASE"]
+        "enum": [
+          "AMOUNT_SPENT",
+          "PRODUCT_PURCHASE",
+          "CATEGORY_PURCHASE"
+        ]
       },
       "ApplicableOnEnum": {
         "type": "string",
-        "enum": ["PRODUCT", "CATEGORY", "ENTIRE_SALE"]
+        "enum": [
+          "PRODUCT",
+          "CATEGORY",
+          "ENTIRE_SALE"
+        ]
       },
       "EarningRule": {
         "type": "object",
@@ -1717,7 +1829,12 @@
             }
           }
         },
-        "required": ["id", "name", "earnBy", "payload"]
+        "required": [
+          "id",
+          "name",
+          "earnBy",
+          "payload"
+        ]
       },
       "CreateOrUpdateEarningRule": {
         "type": "object",
@@ -1738,7 +1855,10 @@
             }
           }
         },
-        "required": ["earnBy", "payload"]
+        "required": [
+          "earnBy",
+          "payload"
+        ]
       },
       "RewardRuleType": {
         "type": "string",
@@ -1750,7 +1870,10 @@
       },
       "DiscountAmountType": {
         "type": "string",
-        "enum": ["PERCENTAGE", "FLAT"]
+        "enum": [
+          "PERCENTAGE",
+          "FLAT"
+        ]
       },
       "EarningRulePayload": {
         "type": "object",
@@ -1811,7 +1934,13 @@
             }
           }
         },
-        "required": ["id", "name", "rewardType", "payload", "pointsRequired"]
+        "required": [
+          "id",
+          "name",
+          "rewardType",
+          "payload",
+          "pointsRequired"
+        ]
       },
       "CreateOrUpdateRewardRule": {
         "type": "object",
@@ -1838,7 +1967,12 @@
             }
           }
         },
-        "required": ["name", "rewardType", "payload", "pointsRequired"]
+        "required": [
+          "name",
+          "rewardType",
+          "payload",
+          "pointsRequired"
+        ]
       },
       "RewardRulePayload": {
         "type": "object",
@@ -1899,7 +2033,11 @@
       },
       "CustomerGroup": {
         "type": "string",
-        "enum": ["loyalty", "regular", "all"]
+        "enum": [
+          "loyalty",
+          "regular",
+          "all"
+        ]
       },
       "EnrollCustomerInput": {
         "type": "object",
@@ -1922,7 +2060,10 @@
             "$ref": "#/components/schemas/Order"
           }
         },
-        "required": ["currentBalance", "order"]
+        "required": [
+          "currentBalance",
+          "order"
+        ]
       },
       "EstimatedSnapshot": {
         "type": "object",
