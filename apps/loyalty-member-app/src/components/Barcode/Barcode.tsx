@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import JsBarcode, { type Options } from 'jsbarcode';
-
-export enum Renderer {
-  SVG = 'svg',
-  IMAGE = 'image',
-  CANVAS = 'canvas',
-}
+import { Renderer } from './renderer';
 
 interface BarcodeProps {
   /**

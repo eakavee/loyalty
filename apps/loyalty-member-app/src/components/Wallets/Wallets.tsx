@@ -1,21 +1,20 @@
-import { useEffect, useState } from 'react';
+'use client';
+
+import { useMemo } from 'react';
 import Image from 'next/image';
 import styles from './Wallets.module.css';
 
 export const Wallets: React.FC = () => {
-  const [deviceType, setDeviceType] = useState<'android' | 'ios' | null>(null);
-
-  useEffect(() => {
+  const deviceType = useMemo(() => {
     const userAgent = navigator.userAgent.toLowerCase();
 
     if (userAgent.includes('android')) {
-      setDeviceType('android');
+      return 'android';
     } else if (/iphone|ipad|ipod/.test(userAgent)) {
-      setDeviceType('ios');
-    } else {
-      setDeviceType(null);
+      return 'ios';
     }
-  }, []);
+    return null;
+  }, [navigator.userAgent]);
 
   if (!deviceType) {
     return <></>;

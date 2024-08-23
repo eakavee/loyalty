@@ -17,7 +17,13 @@ const DATA = [
   },
 ];
 
-export const ActivityLog: React.FC = () => {
+interface Props {
+  memberId: string;
+}
+
+export const ActivityLog: React.FC<Props> = ({ memberId }) => {
+  // TODO: use member Id to make activity logs request
+
   return (
     <div className={styles.list}>
       <div className={styles.header}>
@@ -29,6 +35,7 @@ export const ActivityLog: React.FC = () => {
           DATA.map((log, i) => {
             return (
               <ActivityRow
+                key={i}
                 title={log.title}
                 subtitle={log.subtitle}
                 balance={log.balance}
@@ -45,7 +52,8 @@ export const ActivityLog: React.FC = () => {
           id="btn-loadmore"
           compact
           label="Load More"
-          onClick={() => 'Load more!'}
+          // TODO: make this work with RSC
+          // onClick={() => 'Load more!'}
           containerStyles={styles.btnLoad}
         />
       </center>
