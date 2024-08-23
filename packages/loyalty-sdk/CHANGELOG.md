@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.26
+
+### Patch Changes
+
+- [#161](https://github.com/oolio-group/loyalty/pull/161) [`cfb3fa3`](https://github.com/oolio-group/loyalty/commit/cfb3fa3ac3e0cda81e64f5442e9ff230e218170b) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add member marketing emails option
+
 ## 0.0.25
 
 ### Patch Changes

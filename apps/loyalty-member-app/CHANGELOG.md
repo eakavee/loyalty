@@ -1,5 +1,14 @@
 # @oolio/loyalty-member-app
 
+## 0.0.17
+
+### Patch Changes
+
+- [#162](https://github.com/oolio-group/loyalty/pull/162) [`81025f9`](https://github.com/oolio-group/loyalty/commit/81025f925206e5c2197af237780562a3ae48f605) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add condition to hide/show Loyalty Banner
+
+- Updated dependencies [[`cfb3fa3`](https://github.com/oolio-group/loyalty/commit/cfb3fa3ac3e0cda81e64f5442e9ff230e218170b)]:
+  - @oolio-group/loyalty-sdk@0.0.26
+
 ## 0.0.16
 
 ### Patch Changes
