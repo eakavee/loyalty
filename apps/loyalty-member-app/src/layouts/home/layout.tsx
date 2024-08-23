@@ -23,7 +23,7 @@ export default function HomeLayout({
   member,
   title,
 }: Props) {
-  if (program?.brandColor) {
+  if (program?.brandColor && typeof document !== 'undefined') {
     setPrimaryColorInStylesheet(program.brandColor);
   }
   const router = useRouter();
@@ -33,7 +33,7 @@ export default function HomeLayout({
       <div className={styles.navigation}>
         <NavigationBar
           title={title}
-          bgColor={program?.brandColor ? 'var(--primary)' : '#673AB6'}
+          bgColor={program?.brandColor ? program.brandColor : '#673AB6'}
           actionLeft={{
             id: 'btn-logout',
             icon: 'lock-alt',

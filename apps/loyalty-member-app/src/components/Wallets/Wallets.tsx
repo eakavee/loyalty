@@ -5,16 +5,17 @@ import Image from 'next/image';
 import styles from './Wallets.module.css';
 
 export const Wallets: React.FC = () => {
-  const deviceType = useMemo(() => {
-    const userAgent = navigator.userAgent.toLowerCase();
+  const agent =
+    typeof navigator !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
 
-    if (userAgent.includes('android')) {
+  const deviceType = useMemo(() => {
+    if (agent.includes('android')) {
       return 'android';
-    } else if (/iphone|ipad|ipod/.test(userAgent)) {
+    } else if (/iphone|ipad|ipod/.test(agent)) {
       return 'ios';
     }
     return null;
-  }, [navigator.userAgent]);
+  }, [agent]);
 
   if (!deviceType) {
     return <></>;

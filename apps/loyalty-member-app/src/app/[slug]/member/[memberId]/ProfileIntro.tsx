@@ -17,7 +17,7 @@ export default function ProfileIntro({ member }: Props) {
   return (
     <>
       <div className={styles.intro}>
-        <Avatar name={member.firstName || member.lastName || ''} />
+        <Avatar name={member.firstName || member.lastName || ''} imageUrl="" />
         <h1>Hello {member.firstName || member.lastName}! 👋</h1>
       </div>
       {((!member.firstName && !member.lastName) ||
