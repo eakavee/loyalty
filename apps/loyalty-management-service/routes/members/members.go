@@ -207,9 +207,8 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 			log.Printf("Error creating member enroll activity: %s", err.Error())
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		}
-		// send notification in non-blocking fashion
-		mem := *member
-		go sendWelcomeNotifications(context.Background(), orgId, mem)
+		// FIXME: goroutine not working as intented
+		sendWelcomeNotifications(ctx, orgId, *member)
 	}
 
 	render.JSON(w, r, member)
@@ -304,9 +303,8 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	member.Balance = balance
-	// send notification in non-blocking fashion
-	mem := *member
-	go sendWelcomeNotifications(context.Background(), orgId, mem)
+	//FIXME: goroutine not working as intented
+	sendWelcomeNotifications(ctx, orgId, *member)
 
 	render.JSON(w, r, member)
 }
