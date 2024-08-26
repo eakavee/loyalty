@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.47
+
+### Patch Changes
+
+- [#170](https://github.com/oolio-group/loyalty/pull/170) [`d13deaa`](https://github.com/oolio-group/loyalty/commit/d13deaad4c87f31551a2b53df5e973dae289074e) Thanks [@tillpos-tony](https://github.com/tillpos-tony)! - fix: copy value from member pointer before passing to go routine
+
 ## 0.1.46
 
 ### Patch Changes

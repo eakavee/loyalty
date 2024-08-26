@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.19
+
+### Patch Changes
+
+- [#166](https://github.com/oolio-group/loyalty/pull/166) [`2bda799`](https://github.com/oolio-group/loyalty/commit/2bda799f44194df7b9ee27b8325e84fb5e3434b0) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: render errors during SSR
+
 ## 0.0.18
 
 ### Patch Changes
