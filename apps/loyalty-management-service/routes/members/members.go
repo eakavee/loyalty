@@ -208,7 +208,8 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		}
 		// send notification in non-blocking fashion
-		go sendWelcomeNotifications(context.Background(), orgId, *member)
+		mem := *member
+		go sendWelcomeNotifications(context.Background(), orgId, mem)
 	}
 
 	render.JSON(w, r, member)
@@ -304,7 +305,8 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 
 	member.Balance = balance
 	// send notification in non-blocking fashion
-	go sendWelcomeNotifications(context.Background(), orgId, *member)
+	mem := *member
+	go sendWelcomeNotifications(context.Background(), orgId, mem)
 
 	render.JSON(w, r, member)
 }
