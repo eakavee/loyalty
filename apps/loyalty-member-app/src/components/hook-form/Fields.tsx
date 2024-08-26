@@ -1,12 +1,16 @@
-import { RHFDateField } from './RHFDateField';
-import { RHFEmailField } from './RHFEmailField';
-import { RHFPhoneField } from './RHFPhoneField';
-import { RHFTextField } from './RHFTextField';
+import { SelectDateField } from './SelectDateField';
+import { PickerDateField } from './PickerDateField';
+import { EmailField } from './EmailField';
+import { PhoneField } from './PhoneField';
+import { TextField } from './TextField';
+import { ToggleField } from './ToggleField';
 // ----------------------------------------------------------------------
 
 export const Field = {
-  Date: RHFDateField,
-  Email: RHFEmailField,
-  Phone: RHFPhoneField,
-  Text: RHFTextField,
+  SelectDate: SelectDateField,
+  PickerDate: PickerDateField,
+  Email: EmailField,
+  Phone: PhoneField,
+  Text: TextField,
+  Toggle: ToggleField,
 };

@@ -20,7 +20,8 @@ export default function ProfileIntro({ member }: Props) {
         <Avatar name={member.firstName || member.lastName || ''} imageUrl="" />
         <h1>Hello {member.firstName || member.lastName}! 👋</h1>
       </div>
-      {((!member.firstName && !member.lastName) ||
+      {(!member.firstName ||
+        !member.lastName ||
         !member.email ||
         !member.phone ||
         !member.dob ||

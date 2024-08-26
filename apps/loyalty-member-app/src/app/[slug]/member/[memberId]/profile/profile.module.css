@@ -7,10 +7,6 @@
   background-color: var(--elevation1);
 }
 
-.navigation {
-  width: 100%;
-}
-
 .content {
   width: 100vw;
   max-width: 400px;

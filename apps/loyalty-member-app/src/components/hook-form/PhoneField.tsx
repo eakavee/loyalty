@@ -1,26 +1,28 @@
 import { Controller, useFormContext } from 'react-hook-form';
-import { InputEmail, InputEmailProps } from '@oolio-group/design-ui-react';
+import { InputPhone, InputPhoneProps } from '@oolio-group/design-ui-react';
 // ----------------------------------------------------------------------
 
-type Props = InputEmailProps & {
+type Props = InputPhoneProps & {
   name: string;
 };
 
-export function RHFEmailField({ name, type, ...other }: Props) {
+export function PhoneField({ name, type, ...other }: Props) {
   const { control } = useFormContext();
 
   return (
     <Controller
       name={name}
       control={control}
-      render={({ field, fieldState: { error } }) => (
-        <InputEmail
+      render={({ field, fieldState: { error, invalid, isDirty } }) => (
+        <InputPhone
           {...field}
+          name={name}
           type={type}
-          title="Email Address"
+          title="Phone number"
           errorMessage={error?.message}
           containerStyles="inputHalf"
-          placeholder="Enter email..."
+          placeholder="Enter phone..."
+          verified={!isDirty ? undefined : !invalid}
           {...other}
         />
       )}

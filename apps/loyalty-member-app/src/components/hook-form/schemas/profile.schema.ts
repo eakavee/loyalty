@@ -3,39 +3,46 @@ import { PhoneValue } from '@oolio-group/design-ui-react';
 import { isValidPhoneNumber } from '@oolio-group/localization/dist/phone';
 // ----------------------------------------------------------------------
 
-export const EnrolmentSchema = zod
+export type ProfileSchemaType = zod.infer<typeof ProfileSchema>;
+
+export const ProfileSchema = zod
   .object({
     firstName: zod.string().optional(),
     lastName: zod.string().optional(),
     phone: zod
       .custom<PhoneValue>()
       .refine(data => !!data?.phoneNumber, {
-        message: 'Please enter a Phone Number',
+        message: 'Required',
       })
       .refine(
         data => isValidPhoneNumber(data?.phoneNumber, data?.country?.code),
         {
-          message: 'Invalid Phone Number',
+          message: 'Invalid',
         },
       ),
     email: zod
       .string()
-      .email({ message: 'Invalid Email Address' })
-      .optional()
-      .or(zod.literal('')),
+      .min(1, { message: 'Required' })
+      .email({ message: 'Invalid' }),
     postalCode: zod.string().optional(),
     dob: zod.union([zod.date(), zod.number(), zod.string()]).optional(),
+    marketing: zod.string(),
+    preferences: zod
+      .object({
+        marketingEmails: zod.boolean(),
+      })
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.firstName && !data.lastName) {
       ctx.addIssue({
         code: zod.ZodIssueCode.custom,
-        message: 'Please enter a Name',
+        message: 'Required',
         path: ['firstName'],
       });
       ctx.addIssue({
         code: zod.ZodIssueCode.custom,
-        message: 'Please enter a Name',
+        message: 'Required',
         path: ['lastName'],
       });
     }

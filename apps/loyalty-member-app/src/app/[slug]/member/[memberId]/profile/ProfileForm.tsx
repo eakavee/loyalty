@@ -1,0 +1,160 @@
+'use client';
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import dayjs from 'dayjs';
+import { z as zod } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Member } from '@oolio-group/loyalty-sdk';
+import {
+  ButtonText,
+  PhoneValue,
+  showNotification,
+} from '@oolio-group/design-ui-react';
+import { COUNTRIES, DEFAULT_COUNTRY } from '@oolio-group/design-common';
+
+import { Form } from '@/components/hook-form';
+import { Field } from '@/components/hook-form/Fields';
+import { ProfileSchema } from '@/components/hook-form/schemas/profile.schema';
+import { updateMember } from '@/actions/member';
+import { useProgramContext } from '@/components/program';
+import styles from './profile.module.css';
+
+// ----------------------------------------------------------------------
+
+export type ProfileSchemaType = zod.infer<typeof ProfileSchema>;
+
+export type Props = {
+  member: Member;
+};
+
+export default function ProfileForm({ member }: Props) {
+  const [loading, setLoading] = useState(false);
+  const { program } = useProgramContext();
+
+  const phone: PhoneValue = {
+    phoneNumber: member.phone.substring(member.phone.indexOf(' ') + 1),
+    country:
+      COUNTRIES.find(
+        country =>
+          country.callingCode ===
+          member.phone.substring(0, member.phone.indexOf(' ')),
+      ) || DEFAULT_COUNTRY,
+  };
+
+  const defaultValues = {
+    firstName: member?.firstName,
+    lastName: member?.lastName,
+    phone,
+    email: member?.email,
+    dob: member?.dob ? dayjs(member.dob).toDate() : undefined,
+    postalCode: member?.preferredAddress?.postalCode,
+    marketing: member?.preferences?.marketingEmails ? 'on' : 'off',
+  };
+
+  const methods = useForm<ProfileSchemaType>({
+    resolver: zodResolver(ProfileSchema),
+    defaultValues,
+    mode: 'all',
+  });
+
+  const {
+    handleSubmit,
+    formState: { errors },
+  } = methods;
+
+  const onSubmit = handleSubmit(async data => {
+    try {
+      setLoading(true);
+      const response = await updateMember(
+        program.orgId,
+        member.id,
+        data,
+        program.pageSlug!,
+      );
+
+      if ('error' in response && response.error) {
+        showNotification({
+          message: response.message,
+          type: 'toast',
+          style: 'negative',
+        });
+      } else {
+        showNotification({
+          message: 'Profile updated successfully!',
+          type: 'toast',
+          style: 'positive',
+        });
+      }
+    } catch (err) {
+      showNotification({
+        message: err instanceof Error ? err.message : 'Error',
+        type: 'toast',
+        style: 'negative',
+      });
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  return (
+    <div>
+      <Form methods={methods} onSubmit={onSubmit} className={styles.content}>
+        <section>
+          <h2>Profile</h2>
+          <div className={styles.form}>
+            <Field.Text
+              name="firstName"
+              id="input-firstName"
+              title="First Name"
+              placeholder="Enter first name..."
+              errorMessage={
+                errors.firstName?.message && errors.lastName?.message
+              }
+            />
+            <Field.Text
+              name="lastName"
+              id="input-lastName"
+              title="Last Name"
+              placeholder="Enter last name..."
+              errorMessage={
+                errors.firstName?.message && errors.lastName?.message
+              }
+            />
+            <Field.Phone name="phone" id="input-phone" title="Phone Number" />
+            <Field.Email name="email" id="input-email" title="Email Address" />
+            <Field.PickerDate name="dob" id="pick-birthday" title="Birthday" />
+            <Field.Text
+              name="postalCode"
+              id="input-postalCode"
+              title="Postal Code"
+              placeholder="0000"
+            />
+          </div>
+        </section>
+        <section>
+          <h2>Preferences</h2>
+          <div>
+            <Field.Toggle
+              name="marketing"
+              id="toggle-marketing"
+              title="Marketing Emails"
+              containerStyles={styles.toggle}
+            />
+          </div>
+        </section>
+        <section>
+          <div className={styles.actions}>
+            <ButtonText
+              id="btn-save"
+              height={50}
+              label="Update Profile"
+              buttonStyle="positive"
+              loading={loading}
+            />
+          </div>
+        </section>
+      </Form>
+    </div>
+  );
+}

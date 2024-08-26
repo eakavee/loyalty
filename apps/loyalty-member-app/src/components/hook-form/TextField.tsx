@@ -1,29 +1,26 @@
 import { Controller, useFormContext } from 'react-hook-form';
-import { SelectDate, SelectDateProps } from '@oolio-group/design-ui-react';
+import { InputText, InputTextProps } from '@oolio-group/design-ui-react';
 // ----------------------------------------------------------------------
 
-type Props = SelectDateProps & {
+type Props = InputTextProps & {
   name: string;
 };
 
-export function RHFDateField({ name, ...other }: Props) {
-  const { control, setValue } = useFormContext();
+export function TextField({ name, type, ...other }: Props) {
+  const { control } = useFormContext();
 
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => (
-        <SelectDate
+        <InputText
           {...field}
-          title="Date"
+          type={type}
+          title="Name"
           errorMessage={error?.message}
           containerStyles="inputHalf"
-          placeholder="Enter date..."
-          value={field.value}
-          onChange={newValue =>
-            setValue(name, newValue, { shouldValidate: true })
-          }
+          placeholder="Enter name..."
           {...other}
         />
       )}

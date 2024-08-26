@@ -1,20 +1,141 @@
 'use server';
 
-import { EnrollmentSource, LoyaltyApi, Member } from '@oolio-group/loyalty-sdk';
+import { revalidatePath } from 'next/cache';
+import dayjs from 'dayjs';
+import {
+  ApiError,
+  EnrollmentSource,
+  LoyaltyApi,
+} from '@oolio-group/loyalty-sdk';
+
 import { CONFIG } from '@/config-global';
+import { ErrorResponse } from '@/lib/errors';
+import {
+  EnrolmentSchema,
+  EnrolmentSchemaType,
+} from '@/components/hook-form/schemas/enrol.schema';
+import {
+  ProfileSchema,
+  ProfileSchemaType,
+} from '@/components/hook-form/schemas/profile.schema';
+
 // ----------------------------------------------------------------------
 
-export async function createMember(orgId: string, data: Partial<Member>) {
+export async function createMember(orgId: string, data: EnrolmentSchemaType) {
+  const validatedData = EnrolmentSchema.safeParse(data);
+  if (!validatedData.success) {
+    return {
+      error: true,
+      message: 'Validation Failed',
+      code: 400,
+    } as ErrorResponse;
+  }
+
   const loyaltyApi = new LoyaltyApi({
     token: '',
     baseUrl: CONFIG.site.loyaltyServiceHost,
     organization: orgId,
   });
 
-  return await loyaltyApi.createMember({
-    ...data,
-    enrolledThrough: EnrollmentSource.LOYALTY_APP,
+  try {
+    return await loyaltyApi.createMember({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email || undefined,
+      phone: `${data.phone.country.callingCode} ${data.phone.phoneNumber}`,
+      dob: data.dob ? dayjs(data.dob).startOf('day').valueOf() : undefined,
+      preferredAddress: {
+        line1: '',
+        line2: '',
+        city: '',
+        state: '',
+        suburb: '',
+        country: '',
+        isoCountryCode: '',
+        extraAddressInfo: '',
+        postalCode: data.postalCode ?? '',
+      },
+      enrolled: true,
+      enrolledThrough: EnrollmentSource.LOYALTY_APP,
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        error: true,
+        code: error.body.code,
+        message: error.body.message,
+      } as ErrorResponse;
+    }
+
+    console.error(error);
+    return {
+      error: true,
+      message: 'Error',
+      code: 500,
+    } as ErrorResponse;
+  }
+}
+
+export async function updateMember(
+  orgId: string,
+  memberId: string,
+  data: ProfileSchemaType,
+  slug: string,
+) {
+  const validatedData = ProfileSchema.safeParse(data);
+  if (!validatedData.success) {
+    return {
+      error: true,
+      message: 'Validation Failed',
+      code: 400,
+    } as ErrorResponse;
+  }
+
+  const loyaltyApi = new LoyaltyApi({
+    token: '',
+    baseUrl: CONFIG.site.loyaltyServiceHost,
+    organization: orgId,
   });
+
+  try {
+    revalidatePath(`/${slug}/member/${memberId}`);
+    return await loyaltyApi.updateMember(memberId, {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email || undefined,
+      phone: `${data.phone.country.callingCode} ${data.phone.phoneNumber}`,
+      dob: data.dob ? dayjs(data.dob).startOf('day').valueOf() : undefined,
+      preferredAddress: {
+        line1: '',
+        line2: '',
+        city: '',
+        state: '',
+        suburb: '',
+        country: '',
+        isoCountryCode: '',
+        extraAddressInfo: '',
+        postalCode: data.postalCode ?? '',
+      },
+      preferences: {
+        marketingEmails: data.marketing === 'on',
+      },
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        error: true,
+        code: error.body.code,
+        message: error.body.message,
+      } as ErrorResponse;
+    }
+
+    console.error(error);
+    return {
+      error: true,
+      message: 'Error',
+      code: 500,
+    } as ErrorResponse;
+  }
 }
 
 export async function getMember(orgId: string, memberId: string) {

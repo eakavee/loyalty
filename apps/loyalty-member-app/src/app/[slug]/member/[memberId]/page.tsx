@@ -1,18 +1,20 @@
-import { CONFIG } from '@/config-global';
 import { notFound } from 'next/navigation';
 import { LoyaltyBalance } from '@oolio-group/design-ui-react';
+
+import { CONFIG } from '@/config-global';
+import { paths } from '@/routes/paths';
 import { Card } from '@/components/Card/Card';
 import { Wallets } from '@/components/Wallets/Wallets';
 import { RewardsList } from '@/components/RewardsList/RewardsList';
 import { ActivityLog } from '@/components/ActivityLog/ActivityLog';
 import { Instructions } from '@/components/Instructions/Instructions';
-import styles from './home.module.css';
+import { Tab, TabControl } from '@/components/TabControl/TabControl';
+import { HomeContent } from '@/lib/enums';
 import HomeLayout from '@/layouts/home/layout';
 import { getLoyaltyProgram } from '@/actions/program';
 import { getMember } from '@/actions/member';
 import ProfileIntro from './ProfileIntro';
-import { Tab, TabControl } from '@/components/TabControl/TabControl';
-import { HomeContent } from '@/lib/enums';
+import styles from './home.module.css';
 
 // ----------------------------------------------------------------------
 
@@ -38,7 +40,20 @@ export default async function Member({
   }
 
   return (
-    <HomeLayout title={program.name} program={program} member={member}>
+    <HomeLayout
+      title={program.name}
+      program={program}
+      backAction={{
+        id: 'btn-logout',
+        icon: 'lock-alt',
+        path: paths.home(program.pageSlug!),
+      }}
+      forwardAction={{
+        id: 'btn-profile',
+        icon: 'user-circle',
+        path: paths.profile(program.pageSlug!, member.id),
+      }}
+    >
       <section>
         <ProfileIntro member={member} />
       </section>

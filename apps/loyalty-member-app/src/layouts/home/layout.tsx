@@ -6,22 +6,29 @@ import {
   NavigationBar,
   setPrimaryColorInStylesheet,
 } from '@oolio-group/design-ui-react';
-import type { LoyaltyProgram, Member } from '@oolio-group/loyalty-sdk';
+import type { LoyaltyProgram } from '@oolio-group/loyalty-sdk';
 import { useRouter } from 'next/navigation';
-import { paths } from '@/routes/paths';
+
+export interface NavigationAction {
+  id: string;
+  icon: string;
+  path: string;
+}
 
 interface Props {
   children: ReactNode;
   program: LoyaltyProgram;
-  member: Member;
   title: string;
+  backAction?: NavigationAction;
+  forwardAction?: NavigationAction;
 }
 
 export default function HomeLayout({
   children,
   program,
-  member,
   title,
+  backAction,
+  forwardAction,
 }: Props) {
   if (program?.brandColor && typeof document !== 'undefined') {
     setPrimaryColorInStylesheet(program.brandColor);
@@ -34,17 +41,24 @@ export default function HomeLayout({
         <NavigationBar
           title={title}
           bgColor={program?.brandColor ? program.brandColor : '#673AB6'}
-          actionLeft={{
-            id: 'btn-logout',
-            icon: 'lock-alt',
-            action: () => router.push(paths.home(program.pageSlug!)),
-          }}
-          actionRight={{
-            id: 'btn-profile',
-            icon: 'user-circle',
-            action: () =>
-              router.push(paths.profile(program.pageSlug!, member.id)),
-          }}
+          actionLeft={
+            backAction
+              ? {
+                  id: backAction.id,
+                  icon: backAction.icon,
+                  action: () => router.push(backAction.path),
+                }
+              : undefined
+          }
+          actionRight={
+            forwardAction
+              ? {
+                  id: forwardAction.id,
+                  icon: forwardAction.icon,
+                  action: () => router.push(forwardAction.path),
+                }
+              : undefined
+          }
         />
       </div>
       <div className={styles.content}>{children}</div>

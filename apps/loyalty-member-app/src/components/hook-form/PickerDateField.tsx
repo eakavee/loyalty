@@ -1,12 +1,12 @@
 import { Controller, useFormContext } from 'react-hook-form';
-import { InputText, InputTextProps } from '@oolio-group/design-ui-react';
+import { PickerDate, PickerDateProps } from '@oolio-group/design-ui-react';
 // ----------------------------------------------------------------------
 
-type Props = InputTextProps & {
+type Props = Omit<PickerDateProps, 'onChange'> & {
   name: string;
 };
 
-export function RHFTextField({ name, type, ...other }: Props) {
+export function PickerDateField({ name, ...other }: Props) {
   const { control } = useFormContext();
 
   return (
@@ -14,13 +14,14 @@ export function RHFTextField({ name, type, ...other }: Props) {
       name={name}
       control={control}
       render={({ field, fieldState: { error } }) => (
-        <InputText
+        <PickerDate
           {...field}
-          type={type}
-          title="Name"
+          title="Date"
           errorMessage={error?.message}
-          containerStyles="inputHalf"
-          placeholder="Enter name..."
+          value={field.value}
+          onChange={date =>
+            field.onChange(date, { shouldValidate: true })
+          }
           {...other}
         />
       )}
