@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.20
+
+### Patch Changes
+
+- [#148](https://github.com/oolio-group/loyalty/pull/148) [`1c565f1`](https://github.com/oolio-group/loyalty/commit/1c565f19240a9e3fcdb5cf3712ef6aedf2292647) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add member profile page
+
 ## 0.0.19
 
 ### Patch Changes
