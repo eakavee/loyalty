@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.48
+
+### Patch Changes
+
+- [#172](https://github.com/oolio-group/loyalty/pull/172) [`2870e3b`](https://github.com/oolio-group/loyalty/commit/2870e3b84b6373fd03a9f65019a355e01d9d5231) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: revert changes and remove routines
+
 ## 0.1.47
 
 ### Patch Changes
