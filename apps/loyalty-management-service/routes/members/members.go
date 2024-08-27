@@ -123,6 +123,10 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 		return
 	}
 
+	if program.PageSlug == nil {
+		return
+	}
+
 	earningRepo := repositories.GetEarningRuleRepository()
 	rules, err := earningRepo.GetAllEarningRules(ctx, orgId)
 	if err != nil {
@@ -207,8 +211,8 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 			log.Printf("Error creating member enroll activity: %s", err.Error())
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		}
-		// FIXME: goroutine not working as intented
-		sendWelcomeNotifications(ctx, orgId, *member)
+		// send notification in non-blocking fashion
+		go sendWelcomeNotifications(context.Background(), orgId, *member)
 	}
 
 	render.JSON(w, r, member)
@@ -303,8 +307,8 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	member.Balance = balance
-	//FIXME: goroutine not working as intented
-	sendWelcomeNotifications(ctx, orgId, *member)
+	// send notification in non-blocking fashion
+	go sendWelcomeNotifications(context.Background(), orgId, *member)
 
 	render.JSON(w, r, member)
 }
