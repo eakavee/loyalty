@@ -376,4 +376,14 @@ describe('API integrations - valid endpoints and methods', () => {
       expect.objectContaining({ message: 'Member ID is required' }),
     );
   });
+
+  it('should fire a GET to the correct URL to get organization earning rule', async () => {
+    await api.getEarningRules();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/earning-rule',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
 });

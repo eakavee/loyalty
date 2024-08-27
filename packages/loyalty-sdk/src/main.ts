@@ -10,6 +10,7 @@ import {
   Member,
   Activity,
   Pageable,
+  EarningRule,
 } from './types';
 
 export class ApiError extends Error {
@@ -286,5 +287,12 @@ export class LoyaltyApi {
       undefined,
       member,
     );
+  }
+
+  public getEarningRules(limit?: number, cursor?: string) {
+    return this.request<Pageable<EarningRule>>(`/earning-rule`, 'GET', {
+      limit: limit?.toString(),
+      cursor,
+    });
   }
 }

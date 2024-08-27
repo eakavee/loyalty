@@ -214,3 +214,43 @@ export type Activity =
   | RewardActivity
   | PointsActivity
   | BalanceAdjustmentActivity;
+
+export enum EarnBy {
+  AMOUNT_SPENT = 'AMOUNT_SPENT',
+  PRODUCT_PURCHASE = 'PRODUCT_PURCHASE',
+  CATEGORY_PURCHASE = 'CATEGORY_PURCHASE',
+}
+
+interface BaseEarningRule {
+  id: string;
+  name: string;
+  pointsEarned?: number;
+  locations: string[];
+}
+
+export type AmountSpentPayload = {
+  amountSpent: number;
+  includeTaxInAmountSpent: boolean;
+};
+
+type EarnableItem = {
+  refId: string;
+  type: RewardItemType;
+  pointsEarned?: number;
+};
+
+export type ApplicableItemsEarningRulePayload = {
+  applicableItems: Array<EarnableItem>;
+};
+
+interface AmountSpentEarningRule extends BaseEarningRule {
+  earnBy: EarnBy.AMOUNT_SPENT;
+  payload: AmountSpentPayload;
+}
+
+interface ApplicableItemsEarningRule extends BaseEarningRule {
+  earnBy: EarnBy.PRODUCT_PURCHASE | EarnBy.CATEGORY_PURCHASE;
+  payload: ApplicableItemsEarningRulePayload;
+}
+
+export type EarningRule = AmountSpentEarningRule | ApplicableItemsEarningRule;
