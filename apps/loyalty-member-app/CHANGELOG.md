@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.22
+
+### Patch Changes
+
+- [#168](https://github.com/oolio-group/loyalty/pull/168) [`80a9a8c`](https://github.com/oolio-group/loyalty/commit/80a9a8c8edc6fae85e5377674eabff63f8502be6) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: list of available rewards
+
 ## 0.0.21
 
 ### Patch Changes

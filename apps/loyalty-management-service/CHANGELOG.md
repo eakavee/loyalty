@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.49
+
+### Patch Changes
+
+- [#176](https://github.com/oolio-group/loyalty/pull/176) [`962afd5`](https://github.com/oolio-group/loyalty/commit/962afd57450cde6d7585bbe1f78818f6924a76b4) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): no email to be sent if missing page slug
+
 ## 0.1.48
 
 ### Patch Changes
