@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.27
+
+### Patch Changes
+
+- [#174](https://github.com/oolio-group/loyalty/pull/174) [`04c7a4b`](https://github.com/oolio-group/loyalty/commit/04c7a4bebaf8cb24fb87297846bd0fe2c55e30f5) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-sdk): add support for fetching earning rules in loyalty SDK
+
 ## 0.0.26
 
 ### Patch Changes
