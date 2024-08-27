@@ -1,43 +1,43 @@
-'use client';
-
-import { useCallback } from 'react';
-import styles from './RewardsList.module.css';
 import { Empty } from '@oolio-group/design-ui-react';
+import { LoyaltyProgram } from '@oolio-group/loyalty-sdk';
+
+import { getMemberRewards } from '@/actions/reward';
+import styles from './RewardsList.module.css';
 import { RewardRow } from './RewardRow/RewardRow';
+import { getProgramUnit } from '@/lib/program';
 
-const DATA = [
-  {
-    id: 'R1',
-    title: '$10.00 Off Entire Sale',
-    subtitle: '200 Points',
-  },
-  {
-    id: 'R2',
-    title: 'Free Coffee',
-    subtitle: '5/10 Completed',
-  },
-];
+interface Props {
+  program: LoyaltyProgram;
+  memberId: string;
+}
 
-export const RewardsList: React.FC = () => {
-  const handlePress = useCallback((id: string) => {
-    console.log(`${id} pressed!`);
-  }, []);
+export const RewardsList: React.FC<Props> = async ({ program, memberId }) => {
+  const rewards = await getMemberRewards(program.orgId, memberId);
 
   return (
     <div className={styles.container}>
-      {DATA.length > 0 ? (
-        DATA.map((reward, i) => {
+      {rewards && rewards.availableRewards?.length > 0 ? (
+        rewards.availableRewards.map(reward => {
           return (
             <RewardRow
-              key={i}
-              title={reward.title}
-              subtitle={reward.subtitle}
-              onClick={() => handlePress(reward.id)}
+              key={reward.id}
+              title={reward.name}
+              subtitle={`${reward.pointsRequired} ${getProgramUnit(
+                reward.pointsRequired,
+                program,
+              )}`}
+              // onClick={() => handlePress(reward.id)}
             />
           );
         })
       ) : (
-        <Empty label="No rewards to show." />
+        <Empty
+          label={
+            rewards
+              ? 'No rewards available at this time.'
+              : 'An error occurred while fetching your rewards. Try again later.'
+          }
+        />
       )}
     </div>
   );

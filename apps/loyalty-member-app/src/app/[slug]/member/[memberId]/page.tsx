@@ -69,7 +69,7 @@ export default async function Member({
       <section>
         <TabControl>
           <Tab id={HomeContent.Rewards} label="Rewards">
-            <RewardsList />
+            <RewardsList program={program} memberId={member.id} />
           </Tab>
           <Tab id={HomeContent.Activity} label="Activity">
             <ActivityLog memberId={member.id} />

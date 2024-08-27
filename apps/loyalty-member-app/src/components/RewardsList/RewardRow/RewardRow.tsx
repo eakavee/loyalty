@@ -1,10 +1,10 @@
-import { ButtonIcon, Icon } from '@oolio-group/design-ui-react';
+import { Icon } from '@oolio-group/design-ui-react';
 import styles from './RewardRow.module.css';
 
 interface Props {
   title: string;
   subtitle: string;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 export const RewardRow: React.FC<Props> = ({ title, subtitle, onClick }) => {

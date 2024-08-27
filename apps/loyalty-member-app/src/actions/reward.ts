@@ -1,0 +1,22 @@
+'use server';
+
+import { LoyaltyApi } from '@oolio-group/loyalty-sdk';
+
+import { CONFIG } from '@/config-global';
+
+// ----------------------------------------------------------------------
+
+export async function getMemberRewards(orgId: string, memberId: string) {
+  const loyaltyApi = new LoyaltyApi({
+    token: '',
+    baseUrl: CONFIG.site.loyaltyServiceHost,
+    organization: orgId,
+  });
+
+  try {
+    return await loyaltyApi.getMemberAvailableRewards(memberId);
+  } catch (error) {
+    console.error(error);
+    return;
+  }
+}
