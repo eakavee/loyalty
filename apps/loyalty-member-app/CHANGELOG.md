@@ -1,5 +1,15 @@
 # @oolio/loyalty-member-app
 
+## 0.0.23
+
+### Patch Changes
+
+- [#179](https://github.com/oolio-group/loyalty/pull/179) [`2a52f6b`](https://github.com/oolio-group/loyalty/commit/2a52f6bb1fe45b14c984cfadfc1cf91c180bbe4c) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): update welcome email styling
+
+- [#169](https://github.com/oolio-group/loyalty/pull/169) [`2bd4a76`](https://github.com/oolio-group/loyalty/commit/2bd4a768a8f09eb4727b4de5218d01139e502ee9) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: list of member activity logs
+
+- [#178](https://github.com/oolio-group/loyalty/pull/178) [`5a57604`](https://github.com/oolio-group/loyalty/commit/5a576045dfb7a04cd693cf4b92a5ff5fb2983cb4) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-member-app): show earning rules in member app
+
 ## 0.0.22
 
 ### Patch Changes
