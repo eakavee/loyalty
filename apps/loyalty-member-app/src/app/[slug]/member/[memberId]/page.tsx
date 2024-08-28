@@ -76,7 +76,7 @@ export default async function Member({
           </Tab>
         </TabControl>
       </section>
-      <Instructions />
+      <Instructions orgId={program.orgId} />
     </HomeLayout>
   );
 }
