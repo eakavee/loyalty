@@ -33,12 +33,34 @@ export const WelcomeMember = ({
         <Container>
           <Heading as="h2">Welcome to {program.name}</Heading>
           <Text>{greetingMsg}</Text>
-          <Text>Your Member ID is {memberId}</Text>
+          <Text>
+            Your Member ID is
+            <Text style={{ fontWeight: 'bold' }}>{memberId}</Text>
+          </Text>
           <Text>{briefIntroMsg}</Text>
           {rewardUrl && (
             <>
-              <Text>View points and rewards on our app!</Text>
-              <Link href={rewardUrl}>View My Rewards</Link>
+              <Text style={{ fontWeight: 'bold' }}>
+                View points and rewards on our app!
+              </Text>
+              <Link
+                style={{
+                  display: 'inline-block',
+                  fontSize: 14,
+                  color: 'white',
+                  paddingTop: 12,
+                  paddingBottom: 12,
+                  paddingLeft: 16,
+                  paddingRight: 16,
+                  borderRadius: 4,
+                  backgroundColor: '#000',
+                  textDecoration: 'none',
+                  marginBottom: 20,
+                }}
+                href={rewardUrl}
+              >
+                View My Rewards
+              </Link>
             </>
           )}
         </Container>
