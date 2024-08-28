@@ -14,9 +14,9 @@ export const RewardRow: React.FC<Props> = ({ title, subtitle, onClick }) => {
         {title}
         <span>{subtitle}</span>
       </p>
-      <div className={styles.icon}>
+      {/* <div className={styles.icon}>
         <Icon name="qrcode-scan" color="var(--text)" />
-      </div>
+      </div> */}
     </div>
   );
 };

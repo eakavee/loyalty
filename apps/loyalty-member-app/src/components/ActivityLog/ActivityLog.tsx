@@ -1,62 +1,71 @@
-import styles from './ActivityLog.module.css';
-import { ActivityRow } from './ActivityRow/ActivityRow';
-import { Chip, Empty } from '@oolio-group/design-ui-react';
+'use client';
 
-const DATA = [
-  {
-    title: 'Earning Points',
-    subtitle: '+24 Points',
-    balance: '6,393',
-    date: '31 Dec 2024, 20:23',
-  },
-  {
-    title: 'Redeemed Reward',
-    subtitle: '10% Off Coffees',
-    balance: '6,369',
-    date: '31 Dec 2024, 20:23',
-  },
-];
+import { Chip, Empty, LoadingIndicator } from '@oolio-group/design-ui-react';
+import { Activity, LoyaltyProgram, Pageable } from '@oolio-group/loyalty-sdk';
+
+import { ActivityRow } from './ActivityRow/ActivityRow';
+import styles from './ActivityLog.module.css';
+import { useEffect, useState } from 'react';
 
 interface Props {
-  memberId: string;
+  program: LoyaltyProgram;
+  initialActivities: Pageable<Activity> | undefined;
+  loading?: boolean;
+  error?: boolean;
 }
 
-export const ActivityLog: React.FC<Props> = ({ memberId }) => {
-  // TODO: use member Id to make activity logs request
+export const ActivityLog: React.FC<Props> = ({
+  initialActivities,
+  program,
+  loading,
+  error,
+}) => {
+  const [page, setPage] = useState(1);
+  const [activities, setActivities] = useState<Activity[]>(
+    initialActivities ? initialActivities?.items.slice(0, 5) : [],
+  );
+
+  useEffect(() => {
+    if (initialActivities && initialActivities.items.length > 0) {
+      setActivities(initialActivities?.items.slice(0, page * 5));
+    }
+  }, [page, initialActivities]);
 
   return (
     <div className={styles.list}>
       <div className={styles.header}>
         <p className="tableHeaderText">Event</p>
-        <p className="tableHeaderText">Balance</p>
+        <p className="tableHeaderText">Timestamp</p>
       </div>
-      <div>
-        {DATA.length > 0 ? (
-          DATA.map((log, i) => {
-            return (
-              <ActivityRow
-                key={i}
-                title={log.title}
-                subtitle={log.subtitle}
-                balance={log.balance}
-                date={log.date}
-              />
-            );
+      {activities && activities.length > 0
+        ? activities.map((log, i) => {
+            return <ActivityRow key={i} activity={log} program={program} />;
           })
-        ) : (
-          <Empty label="No activity to show." />
-        )}
-      </div>
-      <center>
-        <Chip
-          id="btn-loadmore"
-          compact
-          label="Load More"
-          // TODO: make this work with RSC
-          // onClick={() => 'Load more!'}
-          containerStyles={styles.btnLoad}
-        />
+        : !loading && (
+            <Empty
+              label={
+                error
+                  ? 'An error occurred while fetching your activities. Try again later."'
+                  : 'No activities.'
+              }
+            />
+          )}
+      <center className={styles.loading}>
+        <LoadingIndicator loading={loading} />
       </center>
+      {!loading &&
+        initialActivities &&
+        initialActivities.items.length / 5 > page && (
+          <center>
+            <Chip
+              id="btn-loadmore"
+              compact
+              label={'Load More'}
+              onClick={() => setPage(page + 1)}
+              containerStyles={styles.btnLoad}
+            />
+          </center>
+        )}
     </div>
   );
 };

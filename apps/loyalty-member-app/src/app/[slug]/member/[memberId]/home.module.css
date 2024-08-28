@@ -21,3 +21,12 @@
 .points {
   margin-top: 8px;
 }
+
+.segments {
+  margin-bottom: 16px;
+}
+
+.segments>div {
+  background-color: var(--elevation2) !important;
+}
+

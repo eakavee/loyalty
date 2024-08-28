@@ -4,15 +4,11 @@ import { LoyaltyBalance } from '@oolio-group/design-ui-react';
 import { CONFIG } from '@/config-global';
 import { paths } from '@/routes/paths';
 import { Card } from '@/components/Card/Card';
-import { Wallets } from '@/components/Wallets/Wallets';
-import { RewardsList } from '@/components/RewardsList/RewardsList';
-import { ActivityLog } from '@/components/ActivityLog/ActivityLog';
 import { Instructions } from '@/components/Instructions/Instructions';
-import { Tab, TabControl } from '@/components/TabControl/TabControl';
-import { HomeContent } from '@/lib/enums';
 import HomeLayout from '@/layouts/home/layout';
 import { getLoyaltyProgram } from '@/actions/program';
 import { getMember } from '@/actions/member';
+import { MemberTabControl } from './MemberTabControl';
 import ProfileIntro from './ProfileIntro';
 import styles from './home.module.css';
 
@@ -64,17 +60,12 @@ export default async function Member({
           balance={`${member.balance?.availableBalance || 0}`}
           containerStyles={styles.points}
         />
-        <Wallets />
+
+        {/* TODO: Wallets will be enabled in next release */}
+        {/* <Wallets /> */}
       </section>
       <section>
-        <TabControl>
-          <Tab id={HomeContent.Rewards} label="Rewards">
-            <RewardsList program={program} memberId={member.id} />
-          </Tab>
-          <Tab id={HomeContent.Activity} label="Activity">
-            <ActivityLog memberId={member.id} />
-          </Tab>
-        </TabControl>
+        <MemberTabControl program={program} memberId={memberId} />
       </section>
       <Instructions orgId={program.orgId} />
     </HomeLayout>

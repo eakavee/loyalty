@@ -17,6 +17,6 @@ export async function getMemberRewards(orgId: string, memberId: string) {
     return await loyaltyApi.getMemberAvailableRewards(memberId);
   } catch (error) {
     console.error(error);
-    return;
+    throw error;
   }
 }

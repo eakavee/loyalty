@@ -1,44 +1,53 @@
-import { Empty } from '@oolio-group/design-ui-react';
-import { LoyaltyProgram } from '@oolio-group/loyalty-sdk';
+'use client';
 
-import { getMemberRewards } from '@/actions/reward';
+import { Empty, LoadingIndicator } from '@oolio-group/design-ui-react';
+import { AvailableRewards, LoyaltyProgram } from '@oolio-group/loyalty-sdk';
+
 import styles from './RewardsList.module.css';
 import { RewardRow } from './RewardRow/RewardRow';
 import { getProgramUnit } from '@/lib/program';
 
 interface Props {
+  rewards: AvailableRewards | undefined;
   program: LoyaltyProgram;
-  memberId: string;
+  loading?: boolean;
+  error?: boolean;
 }
 
-export const RewardsList: React.FC<Props> = async ({ program, memberId }) => {
-  const rewards = await getMemberRewards(program.orgId, memberId);
-
+export const RewardsList: React.FC<Props> = ({
+  program,
+  rewards,
+  loading,
+  error,
+}) => {
   return (
     <div className={styles.container}>
-      {rewards && rewards.availableRewards?.length > 0 ? (
-        rewards.availableRewards.map(reward => {
-          return (
-            <RewardRow
-              key={reward.id}
-              title={reward.name}
-              subtitle={`${reward.pointsRequired} ${getProgramUnit(
-                reward.pointsRequired,
-                program,
-              )}`}
-              // onClick={() => handlePress(reward.id)}
+      <div className={styles.loading}>
+        <LoadingIndicator loading={loading} />
+      </div>
+      {rewards && rewards.availableRewards?.length > 0
+        ? rewards.availableRewards.map(reward => {
+            return (
+              <RewardRow
+                key={reward.id}
+                title={reward.name}
+                subtitle={`${reward.pointsRequired} ${getProgramUnit(
+                  reward.pointsRequired,
+                  program,
+                )}`}
+                // onClick={() => handlePress(reward.id)}
+              />
+            );
+          })
+        : !loading && (
+            <Empty
+              label={
+                error
+                  ? 'An error occurred while fetching your rewards. Try again later.'
+                  : 'No rewards available at this time.'
+              }
             />
-          );
-        })
-      ) : (
-        <Empty
-          label={
-            rewards
-              ? 'No rewards available at this time.'
-              : 'An error occurred while fetching your rewards. Try again later.'
-          }
-        />
-      )}
+          )}
     </div>
   );
 };

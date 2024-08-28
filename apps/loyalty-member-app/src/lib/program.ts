@@ -6,3 +6,7 @@ export const getProgramUnit = (value: number, program: LoyaltyProgram) => {
   }
   return program.pluralTerm;
 };
+
+export const formatPoints = (points?: number) => {
+  return (points || 0) >= 0 ? `+${points}` : points;
+};
