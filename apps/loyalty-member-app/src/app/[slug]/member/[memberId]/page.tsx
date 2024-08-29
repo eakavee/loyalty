@@ -5,6 +5,7 @@ import { CONFIG } from '@/config-global';
 import { paths } from '@/routes/paths';
 import { Card } from '@/components/Card/Card';
 import { Instructions } from '@/components/Instructions/Instructions';
+import { Footer } from '@/components/Footer/Footer';
 import HomeLayout from '@/layouts/home/layout';
 import { getLoyaltyProgram } from '@/actions/program';
 import { getMember } from '@/actions/member';
@@ -68,6 +69,7 @@ export default async function Member({
         <MemberTabControl program={program} memberId={memberId} />
       </section>
       <Instructions orgId={program.orgId} />
+      <Footer />
     </HomeLayout>
   );
 }
