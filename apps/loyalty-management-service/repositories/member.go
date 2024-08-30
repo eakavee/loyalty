@@ -69,7 +69,7 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 		LastName:         input.LastName,
 		DOB:              input.DOB,
 		Email:            strings.ToLower(input.Email),
-		Phone:            input.Phone,
+		Phone:            models.PhoneNumber(input.Phone).Format().ToString(), // Remove 0 but keep space. Eg: +61 42xx
 		Code:             code,
 		EnrolledThrough:  input.EnrolledThrough,
 		ExternalId:       input.ExternalId,
@@ -102,7 +102,7 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 	}
 	if len(input.Phone) > 0 {
 		// look up by phone no
-		gs2pk := fmt.Sprintf("phoneno#%s", strings.ReplaceAll(input.Phone, " ", ""))
+		gs2pk := fmt.Sprintf("phoneno#%s", models.PhoneNumber(input.Phone).Normalize().ToString())
 		indices.Gs2pk = &gs2pk
 		indices.Gs2sk = &sk.Value
 	}
@@ -161,7 +161,7 @@ func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId s
 		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
 		":sk":        dynago.StringValue("loyaltymember#"),
 		":gs1pk":     dynago.StringValue(fmt.Sprintf("email#%s", strings.ToLower(email))),
-		":gs2pk":     dynago.StringValue(fmt.Sprintf("phoneno#%s", strings.ReplaceAll(phone, " ", ""))),
+		":gs2pk":     dynago.StringValue(fmt.Sprintf("phoneno#%s", models.PhoneNumber(phone).Normalize().ToString())),
 		":isDeleted": dynago.BoolValue(true),
 	}
 	filter := "gs1pk = :gs1pk OR gs2pk = :gs2pk"
@@ -307,8 +307,8 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 		member.Gs1sk = &member.Sk
 	}
 	if input.Phone != nil {
-		member.Phone = *input.Phone
-		gs2pk := fmt.Sprintf("phoneno#%s", strings.ReplaceAll(*input.Phone, " ", ""))
+		member.Phone = models.PhoneNumber(*input.Phone).Format().ToString() // Remove 0 but keep space. Eg: +61 42xx
+		gs2pk := fmt.Sprintf("phoneno#%s", models.PhoneNumber(*input.Phone).Normalize().ToString())
 		member.Gs2pk = &gs2pk
 		member.Gs2sk = &member.Sk
 	}

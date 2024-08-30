@@ -58,3 +58,22 @@ type Preferences struct {
 func (m Member) GetOrgId() string {
 	return strings.ReplaceAll(m.Pk, "org#", "")
 }
+
+type PhoneNumber string
+
+func (p PhoneNumber) Format() PhoneNumber {
+	// Remove leading 0
+	cleaned := strings.ReplaceAll(string(p), " 0", " ")
+	return PhoneNumber(cleaned)
+}
+
+func (p PhoneNumber) Normalize() PhoneNumber {
+	// Remove all spaces and leading 0
+	cleaned := strings.ReplaceAll(string(p), " 0", "")
+	cleaned = strings.ReplaceAll(cleaned, " ", "")
+	return PhoneNumber(cleaned)
+}
+
+func (p PhoneNumber) ToString() string {
+	return string(p)
+}
