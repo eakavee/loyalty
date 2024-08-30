@@ -141,9 +141,9 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 		// making sure member app url is deployed and ready
 		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, member.ID)
 	}
+
 	payload := map[string]interface{}{
 		"program": map[string]interface{}{
-			"logo":         program.Logo,
 			"name":         program.Name,
 			"term":         program.PluralTerm,
 			"earningRules": ruleNames,
@@ -151,6 +151,11 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 		"rewardUrl": rewardUrl,
 		"memberId":  member.Code,
 	}
+
+	if program.Logo != nil && *program.Logo != "" {
+		payload["program"].(map[string]interface{})["logo"] = program.Logo
+	}
+
 	slog.Info("Sending Welcome email with ", "payload", payload)
 	if err := notifications.TriggerNovuWorkflow(ctx, notifications.WELCOME_MEMBER, member.ID, member.Email, member.Phone, payload); err != nil {
 		slog.Error("Error triggering Novu", "error", err)
