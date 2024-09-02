@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.50
+
+### Patch Changes
+
+- [#184](https://github.com/oolio-group/loyalty/pull/184) [`09f28a3`](https://github.com/oolio-group/loyalty/commit/09f28a36358f2ba723422f6a365df2bb23432c00) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: member phone number should be not duplicated
+
+- [#183](https://github.com/oolio-group/loyalty/pull/183) [`8ab02aa`](https://github.com/oolio-group/loyalty/commit/8ab02aa711551cba830a78deae968bba0d8f35bf) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: error with sending email without program logo
+
 ## 0.1.49
 
 ### Patch Changes

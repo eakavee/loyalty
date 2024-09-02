@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.24
+
+### Patch Changes
+
+- [#181](https://github.com/oolio-group/loyalty/pull/181) [`be244de`](https://github.com/oolio-group/loyalty/commit/be244de1aeb5e4c12acd454e24427b4d26252e82) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add privacy policy in footer
+
 ## 0.0.23
 
 ### Patch Changes
