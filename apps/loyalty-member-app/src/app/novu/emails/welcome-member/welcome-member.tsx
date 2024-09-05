@@ -23,19 +23,22 @@ export const WelcomeMember = ({
   // TODO: revise wording and styling
   return (
     <StandardEmailLayout subject={subject}>
-      <div style={{ textAlign: 'center' }}>
+      <div style={{ textAlign: 'center', color: '#222222' }}>
         {program.logo && (
           <Img
             src={program.logo}
-            style={{ maxWidth: 300, height: 'auto', margin: '0 auto' }}
+            style={{
+              maxWidth: 300,
+              height: 'auto',
+              margin: '0 auto 40px auto',
+            }}
           />
         )}
         <Container>
           <Heading as="h2">Welcome to {program.name}</Heading>
           <Text>{greetingMsg}</Text>
           <Text>
-            Your Member ID is
-            <Text style={{ fontWeight: 'bold' }}>{memberId}</Text>
+            Your Member ID is <b>{memberId}</b>
           </Text>
           <Text>{briefIntroMsg}</Text>
           {rewardUrl && (

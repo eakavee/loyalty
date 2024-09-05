@@ -1,6 +1,7 @@
 package events
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -9,6 +10,7 @@ import (
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/routes/members"
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -96,7 +98,18 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		totalPoints += points
 	}
 	if totalPoints != 0 {
-		_, err := memberRepo.IncreaseMemberBalance(ctx, memberId, totalPoints)
+		prevAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId)
+
+		if err != nil {
+			slog.Error("Error fetching old rewards:", err)
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "Error fetching old rewards",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+		}
+
+		_, err = memberRepo.IncreaseMemberBalance(ctx, memberId, totalPoints)
 		if err != nil {
 			slog.Error("Error updating balance:", err)
 			render.Status(r, http.StatusInternalServerError)
@@ -105,6 +118,25 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 				Status:  http.StatusText(http.StatusInternalServerError),
 			})
 			return
+		}
+
+		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId)
+
+		if err != nil {
+			slog.Error("Error fetching newly available rewards:", err)
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "Error fetching newly available rewards",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+		}
+
+		if newAvailableRewards != nil && prevAvailableRewards != nil {
+			newReward := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+
+			if len(newReward) > 0 {
+				go members.SendUnlockRewardNotifications(context.Background(), member.GetOrgId(), *member, newReward)
+			}
 		}
 	}
 

@@ -82,3 +82,22 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32)
 
 	return filteredRewardRules, nil
 }
+
+func GetNewlyAvailableRewards(prevAvailableReward []models.RewardRule, newlyAvailableRewards []models.RewardRule) []string {
+	ruleSet := make(map[string]bool)
+	if len(newlyAvailableRewards) == 0 {
+		return make([]string, 0)
+	}
+	for _, rule := range prevAvailableReward {
+		ruleSet[rule.Name] = true
+	}
+
+	var result []string
+	for _, rule := range newlyAvailableRewards {
+		if !ruleSet[rule.Name] {
+			result = append(result, rule.Name)
+		}
+	}
+
+	return result
+}

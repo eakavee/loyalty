@@ -142,22 +142,64 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, member.ID)
 	}
 
-	payload := map[string]interface{}{
-		"program": map[string]interface{}{
-			"name":         program.Name,
-			"term":         program.PluralTerm,
-			"earningRules": ruleNames,
+	payload := models.WelcomeEmailPayload{
+		Program: models.ProgramInfo{
+			Name:         program.Name,
+			Term:         program.PluralTerm,
+			EarningRules: ruleNames,
 		},
-		"rewardUrl": rewardUrl,
-		"memberId":  member.Code,
+		RewardUrl: rewardUrl,
+		MemberId:  member.Code,
 	}
 
 	if program.Logo != nil && *program.Logo != "" {
-		payload["program"].(map[string]interface{})["logo"] = program.Logo
+		payload.Program.Logo = program.Logo
 	}
 
 	slog.Info("Sending Welcome email with ", "payload", payload)
 	if err := notifications.TriggerNovuWorkflow(ctx, notifications.WELCOME_MEMBER, member.ID, member.Email, member.Phone, payload); err != nil {
+		slog.Error("Error triggering Novu", "error", err)
+	}
+}
+
+func SendUnlockRewardNotifications(ctx context.Context, orgId string, member models.Member, rewards []string) {
+	if len(member.Email) == 0 && len(member.Phone) == 0 {
+		// skip if no email or phone provided
+		return
+	}
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting program", err)
+		return
+	}
+
+	if program.PageSlug == nil {
+		return
+	}
+
+	memberAppUrl := os.Getenv("LOYALTY_MEMBER_APP_URL")
+	var rewardUrl string
+	if len(memberAppUrl) > 0 {
+		// making sure member app url is deployed and ready
+		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, member.ID)
+	}
+
+	payload := models.UnlockRewardsPayload{
+		Program: models.ProgramRewards{
+			Name:    program.Name,
+			Rewards: rewards,
+		},
+		RewardUrl: rewardUrl,
+		MemberId:  member.Code,
+	}
+
+	if program.Logo != nil && *program.Logo != "" {
+		payload.Program.Logo = program.Logo
+	}
+	slog.Info("Sending unlock reward email with ", "payload", payload)
+	if err := notifications.TriggerNovuWorkflow(ctx, notifications.UNLOCK_REWARD, member.ID, member.Email, member.Phone, payload); err != nil {
 		slog.Error("Error triggering Novu", "error", err)
 	}
 }
@@ -930,9 +972,19 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	}
 
 	pointsChanged := *input.Points - bal.AvailableBalance
+	var prevAvailableRewards *models.RewardList
 
 	bal.AvailableBalance = *input.Points
 	if pointsChanged > 0 {
+		prevAvailableRewards, err = core.GetAvailableRewards(ctx, orgId, memberId)
+		if err != nil {
+			slog.Error("Error fetching old rewards:", err)
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "Error fetching old rewards",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+		}
 		bal.LifeTimeBalance += pointsChanged
 	}
 
@@ -952,6 +1004,25 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error updating member balance: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
+	}
+
+	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId)
+
+	if err != nil {
+		slog.Error("Error fetching newly available rewards:", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error fetching newly available rewards",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+	}
+
+	if newAvailableRewards != nil && prevAvailableRewards != nil {
+		newReward := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+
+		if len(newReward) > 0 {
+			go SendUnlockRewardNotifications(context.Background(), orgId, *member, newReward)
+		}
 	}
 
 	render.JSON(w, r, balance)

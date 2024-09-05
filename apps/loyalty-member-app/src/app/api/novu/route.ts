@@ -1,6 +1,9 @@
-import { welcomeMemberWorkflow } from '@/app/novu/workflows';
+import {
+  unlockRewardWorkflow,
+  welcomeMemberWorkflow,
+} from '@/app/novu/workflows';
 import { serve } from '@novu/framework/next';
 
 export const { GET, POST, OPTIONS } = serve({
-  workflows: [welcomeMemberWorkflow],
+  workflows: [welcomeMemberWorkflow, unlockRewardWorkflow],
 });

@@ -4,4 +4,5 @@ type workflow string
 
 const (
 	WELCOME_MEMBER workflow = "welcome-member"
+	UNLOCK_REWARD  workflow = "unlock-reward"
 )
