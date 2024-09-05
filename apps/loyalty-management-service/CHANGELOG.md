@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.51
+
+### Patch Changes
+
+- [#189](https://github.com/oolio-group/loyalty/pull/189) [`045a3c4`](https://github.com/oolio-group/loyalty/commit/045a3c40ff37038472bd7bdd1eea6f42c566a0d1) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: return activities record in desc order
+
+- [#185](https://github.com/oolio-group/loyalty/pull/185) [`5ea7eae`](https://github.com/oolio-group/loyalty/commit/5ea7eae96d35890cd9611314c30aad1d77b2a5d6) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add functionality to recognize and send email for newly unlocked rewards
+
 ## 0.1.50
 
 ### Patch Changes
