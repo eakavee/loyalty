@@ -13,7 +13,7 @@ export type MainLayoutProps = {
 
 export default function MainLayout({ children }: MainLayoutProps) {
   const { program } = useProgramContext();
-  if (program.brandColor) {
+  if (typeof document !== 'undefined' && program.brandColor) {
     setPrimaryColorInStylesheet(program.brandColor);
   }
 

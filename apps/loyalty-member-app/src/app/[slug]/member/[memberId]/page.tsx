@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { LoyaltyBalance } from '@oolio-group/design-ui-react';
+import { LoadingIndicator, LoyaltyBalance } from '@oolio-group/design-ui-react';
 
 import { CONFIG } from '@/config-global';
 import { paths } from '@/routes/paths';
@@ -9,9 +9,13 @@ import { Footer } from '@/components/Footer/Footer';
 import HomeLayout from '@/layouts/home/layout';
 import { getLoyaltyProgram } from '@/actions/program';
 import { getMember } from '@/actions/member';
-import { MemberTabControl } from './MemberTabControl';
 import ProfileIntro from './ProfileIntro';
 import styles from './home.module.css';
+import { Tab, TabControl } from '@/components/TabControl/TabControl';
+import { HomeContent } from '@/lib/enums';
+import { RewardsList } from '@/components/RewardsList/RewardsList';
+import { ActivityLog } from '@/components/ActivityLog/ActivityLog';
+import { Suspense } from 'react';
 
 // ----------------------------------------------------------------------
 
@@ -66,7 +70,30 @@ export default async function Member({
         {/* <Wallets /> */}
       </section>
       <section>
-        <MemberTabControl program={program} memberId={memberId} />
+        <TabControl id="segments-activty">
+          <Tab id={HomeContent.Rewards} label="Rewards">
+            <Suspense
+              fallback={
+                <center>
+                  <LoadingIndicator loading={true} />
+                </center>
+              }
+            >
+              <RewardsList program={program} memberId={member.id} />
+            </Suspense>
+          </Tab>
+          <Tab id={HomeContent.Activity} label="Activity">
+            <Suspense
+              fallback={
+                <center>
+                  <LoadingIndicator loading={true} />
+                </center>
+              }
+            >
+              <ActivityLog memberId={member.id} program={program} />
+            </Suspense>
+          </Tab>
+        </TabControl>
       </section>
       <Instructions orgId={program.orgId} />
       <Footer />

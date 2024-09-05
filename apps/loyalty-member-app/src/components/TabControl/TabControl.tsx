@@ -12,10 +12,11 @@ import {
 import styles from './TabControl.module.css';
 
 interface Props {
+  id: string;
   children: ReactElement<TabProps> | Array<ReactElement<TabProps>>;
 }
 
-export const TabControl = ({ children }: Props) => {
+export const TabControl = ({ id, children }: Props) => {
   const allTabs = Children.toArray(children).filter(child => {
     return isValidElement(child);
   }) as Array<ReactElement<TabProps>>;
@@ -34,7 +35,7 @@ export const TabControl = ({ children }: Props) => {
   return (
     <div>
       <SegmentControl
-        id="segments-activty"
+        id={id}
         tabs={controlTabs}
         selectedTab={activeTab}
         onClick={v => setActiveTab(v)}

@@ -69,6 +69,7 @@ func (r ActivityRepository) GetMemberActivities(ctx context.Context, orgId strin
 	opts := []dynago.QueryOptions{
 		dynago.WithIndex("gsi1"),
 		dynago.WithLimit(limit),
+		dynago.SortByAsc(false),
 	}
 
 	if len(cursor) > 0 {
