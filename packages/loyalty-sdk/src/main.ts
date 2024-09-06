@@ -295,4 +295,12 @@ export class LoyaltyApi {
       cursor,
     });
   }
+
+  public sendRewardSummary(memberId: string) {
+    if (!memberId) {
+      throw new Error('Member ID is required');
+    }
+
+    return this.request(`/members/${memberId}/reward-summary`, 'POST');
+  }
 }

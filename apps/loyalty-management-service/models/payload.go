@@ -24,3 +24,27 @@ type UnlockRewardsPayload struct {
 	RewardUrl string         `json:"rewardUrl"`
 	MemberId  string         `json:"memberId"`
 }
+
+type RewardForSummary struct {
+	Name     string   `json:"name"`
+	Points   int32    `json:"points"`
+	Location []string `json:"location"`
+}
+
+type MemberForSummary struct {
+	MemberId string `json:"memberId"`
+	Balance  int32  `json:"balance"`
+}
+
+type ProgramRewardSummary struct {
+	Name    string             `json:"name"`
+	Term    string             `json:"term"`
+	Logo    *string            `json:"logo,omitempty"` // Optional logo
+	Rewards []RewardForSummary `json:"rewards"`        // Optional logo
+}
+
+type RewardSummaryPayload struct {
+	Program   ProgramRewardSummary `json:"program"`
+	RewardUrl string               `json:"rewardUrl"`
+	Member    MemberForSummary     `json:"member"`
+}

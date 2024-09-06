@@ -386,4 +386,24 @@ describe('API integrations - valid endpoints and methods', () => {
       }),
     );
   });
+
+  it('should throw errors when getting member without required params', () => {
+    expect(() => api.sendRewardSummary('')).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+
+    expect(() => api.sendRewardSummary(undefined as unknown as string)).toThrow(
+      expect.objectContaining({ message: 'Member ID is required' }),
+    );
+  });
+
+  it('should fire a POST to the correct URL to send reward summary', async () => {
+    await api.sendRewardSummary('test-mem-id');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/reward-summary',
+      expect.objectContaining({
+        method: 'POST',
+      }),
+    );
+  });
 });
