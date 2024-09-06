@@ -12,7 +12,7 @@ import (
 // GetAvailableReward filters the available rewards based on the available balance.
 // It takes the available balance and a list of reward rules as input.
 // It returns a filtered list of reward rules.
-func GetAvailableRewards(ctx context.Context, orgId string, memberId string) (*models.RewardList, error) {
+func GetAvailableRewards(ctx context.Context, orgId string, memberId string, locationId string) (*models.RewardList, error) {
 	memberRepo := repositories.GetMemberRepository()
 	balance, err := memberRepo.GetMemberBalance(ctx, memberId)
 	if err != nil {
@@ -20,7 +20,7 @@ func GetAvailableRewards(ctx context.Context, orgId string, memberId string) (*m
 		return nil, err
 	}
 
-	availableRewards, err := CalculateAvailableRewards(ctx, orgId, balance.AvailableBalance)
+	availableRewards, err := CalculateAvailableRewards(ctx, orgId, balance.AvailableBalance, locationId)
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +60,7 @@ func findRuleIndex(allRules []models.RewardRule, rewardId string) int {
 	})
 }
 
-func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32) ([]models.RewardRule, error) {
+func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32, locationId string) ([]models.RewardRule, error) {
 	if balance == 0 {
 		return make([]models.RewardRule, 0), nil
 	}
@@ -75,7 +75,7 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32)
 	filteredRewardRules := make([]models.RewardRule, 0)
 
 	for _, reward := range rewardRules {
-		if reward.PointsRequired <= balance {
+		if reward.PointsRequired <= balance && (len(locationId) == 0 || slices.Contains(reward.Locations, locationId)) {
 			filteredRewardRules = append(filteredRewardRules, reward)
 		}
 	}

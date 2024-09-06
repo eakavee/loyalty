@@ -98,7 +98,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		totalPoints += points
 	}
 	if totalPoints != 0 {
-		prevAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId)
+		prevAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
 		if err != nil {
 			slog.Error("Error fetching old rewards:", err)
@@ -120,7 +120,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId)
+		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
 		if err != nil {
 			slog.Error("Error fetching newly available rewards:", err)

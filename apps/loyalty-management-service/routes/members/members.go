@@ -601,6 +601,7 @@ func getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
+	locationId := r.URL.Query().Get("locationId")
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 
@@ -642,7 +643,7 @@ func getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId)
+	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId, locationId)
 
 	if err != nil {
 		log.Printf("Error fetching available rewards: %s", err.Error())
@@ -985,7 +986,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 
 	bal.AvailableBalance = *input.Points
 	if pointsChanged > 0 {
-		prevAvailableRewards, err = core.GetAvailableRewards(ctx, orgId, memberId)
+		prevAvailableRewards, err = core.GetAvailableRewards(ctx, orgId, memberId, "")
 		if err != nil {
 			slog.Error("Error fetching old rewards:", err)
 			render.Status(r, http.StatusInternalServerError)
@@ -1015,7 +1016,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId)
+	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")
 
 	if err != nil {
 		slog.Error("Error fetching newly available rewards:", err)
@@ -1194,7 +1195,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId)
+	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")
 
 	if err != nil {
 		slog.Error("Error fetching available rewards: %s", err)

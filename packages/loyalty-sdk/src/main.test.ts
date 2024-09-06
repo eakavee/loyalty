@@ -163,6 +163,16 @@ describe('API integrations - valid endpoints and methods', () => {
     );
   });
 
+  it('should fire a GET to with location ID param get available rewards by location', async () => {
+    await api.getMemberAvailableRewards(memberId, 'test-cafe');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/test-mem-id/rewards?locationId=test-cafe',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
   it('should throw an error when getting rewards without member ID', () => {
     expect(() => api.getMemberAvailableRewards('')).toThrow(
       expect.objectContaining({ message: 'Member ID is required' }),

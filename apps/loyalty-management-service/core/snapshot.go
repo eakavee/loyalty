@@ -22,7 +22,8 @@ func EstimateSnapshot(ctx context.Context, orgId string, input inputs.EstimateSn
 	}
 
 	newBalance := input.CurrentBalance + pointsEarned - pointsRedeemed
-	availableRewards, err := CalculateAvailableRewards(ctx, orgId, newBalance)
+	locationId := input.Order.PosLocationId
+	availableRewards, err := CalculateAvailableRewards(ctx, orgId, newBalance, locationId)
 	if err != nil {
 		return nil, err
 	}

@@ -153,11 +153,15 @@ export class LoyaltyApi {
     return this.request<MemberBalance>(`/members/${memberId}/balance`);
   }
 
-  public getMemberAvailableRewards(memberId: string) {
+  public getMemberAvailableRewards(memberId: string, locationId?: string) {
     if (!memberId) {
       throw new Error('Member ID is required');
     }
-    return this.request<AvailableRewards>(`/members/${memberId}/rewards`);
+    return this.request<AvailableRewards>(
+      `/members/${memberId}/rewards`,
+      'GET',
+      { locationId },
+    );
   }
 
   public estimateEarningPoints(memberId: string, order: Order) {
