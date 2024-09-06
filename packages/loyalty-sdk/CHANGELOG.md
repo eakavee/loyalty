@@ -1,5 +1,15 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.28
+
+### Patch Changes
+
+- [#191](https://github.com/oolio-group/loyalty/pull/191) [`15b3a2d`](https://github.com/oolio-group/loyalty/commit/15b3a2da0b73212b3c03f45a730b553342f7ea50) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add endpoint for sending reward summary
+
+- [#193](https://github.com/oolio-group/loyalty/pull/193) [`971c287`](https://github.com/oolio-group/loyalty/commit/971c2872eb2ff29449112d77da6085af84bbe74c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: allow filtering rewards by location ID
+
+- [#187](https://github.com/oolio-group/loyalty/pull/187) [`26c135a`](https://github.com/oolio-group/loyalty/commit/26c135aa330aea808040ab97ba0076d4752fea06) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: retrieve member data when create an existing member
+
 ## 0.0.27
 
 ### Patch Changes
