@@ -155,7 +155,7 @@ func (r MemberRepository) CreateNewBalance(ctx context.Context, memberId string)
 	return balance, nil
 }
 
-func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId string, email string, phone string, code string, exceptIds ...string) (bool, error) {
+func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId string, email string, phone string, code string, exceptIds ...string) (*models.Member, error) {
 	condition := "pk = :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{
 		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
@@ -182,10 +182,14 @@ func (r MemberRepository) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId s
 	filter = fmt.Sprintf("(isDeleted <> :isDeleted) AND (%s)", filter)
 	var out []models.Member
 	if _, err := db.Query(ctx, condition, values, &out, dynago.WithFilter(filter)); err != nil {
-		return false, err
+		return nil, err
 	}
 
-	return len(out) > 0, nil
+	if len(out) > 0 {
+		return &out[0], nil
+	}
+
+	return nil, nil
 }
 
 func (r MemberRepository) GetAllMembers(ctx context.Context, orgId string) ([]models.Member, error) {

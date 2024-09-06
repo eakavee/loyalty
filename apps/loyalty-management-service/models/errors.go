@@ -6,6 +6,11 @@ type ErrorMessageResponse struct {
 	Code    string `json:"code,omitempty"`
 }
 
+type ErrorMessageResponseWithData struct {
+	ErrorMessageResponse
+	Data any `json:"data,omitempty"`
+}
+
 type FieldError struct {
 	Field   string `json:"field"`
 	Message string `json:"message"`

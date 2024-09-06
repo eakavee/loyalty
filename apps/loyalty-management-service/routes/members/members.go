@@ -223,12 +223,19 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
-	if duplicated {
+	if duplicated != nil {
 		render.Status(r, http.StatusBadRequest)
-		render.JSON(w, r, models.ErrorMessageResponse{
-			Status:  http.StatusText(http.StatusBadRequest),
-			Code:    "DUPLICATED_MEMBER",
-			Message: "Duplicated email or phone number or code",
+		render.JSON(w, r, models.ErrorMessageResponseWithData{
+			ErrorMessageResponse: models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusBadRequest),
+				Code:    "DUPLICATED_MEMBER",
+				Message: "Duplicated email or phone number or code",
+			},
+			Data: map[string]interface{}{
+				"id":       duplicated.ID,
+				"enrolled": duplicated.Enrolled,
+				"email":    duplicated.Email,
+			},
 		})
 		return
 	}
@@ -505,10 +512,11 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
-	if duplicated {
+	if duplicated != nil {
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusBadRequest),
+			Code:    "DUPLICATED_MEMBER",
 			Message: "Duplicated email or phone number or code",
 		})
 		return

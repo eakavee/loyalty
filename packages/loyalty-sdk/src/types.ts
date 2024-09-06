@@ -10,6 +10,7 @@ export type ErrorResponse = {
   status: string;
   message: string;
   code?: string;
+  data?: unknown;
 };
 
 export type Member = {
