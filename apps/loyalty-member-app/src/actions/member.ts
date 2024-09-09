@@ -152,3 +152,18 @@ export async function getMember(orgId: string, memberId: string) {
     return;
   }
 }
+
+export async function deleteMembership(orgId: string, memberId: string) {
+  const loyaltyApi = new LoyaltyApi({
+    token: '',
+    baseUrl: CONFIG.site.loyaltyServiceHost,
+    organization: orgId,
+  });
+
+  try {
+    return await loyaltyApi.enrollMember(memberId, false);
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+}

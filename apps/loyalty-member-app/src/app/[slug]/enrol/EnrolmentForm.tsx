@@ -42,7 +42,6 @@ export function EnrolmentForm() {
   const {
     handleSubmit,
     formState: { errors },
-    setValue,
   } = methods;
 
   const onSubmit = handleSubmit(async data => {
