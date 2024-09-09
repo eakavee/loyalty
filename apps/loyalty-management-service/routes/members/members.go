@@ -361,9 +361,11 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	member.Balance = balance
-	// send notification in non-blocking fashion
-	go sendWelcomeNotifications(context.Background(), orgId, *member)
+	if input.Enrolled {
+		member.Balance = balance
+		// send notification in non-blocking fashion
+		go sendWelcomeNotifications(context.Background(), orgId, *member)
+	}
 
 	render.JSON(w, r, member)
 }
