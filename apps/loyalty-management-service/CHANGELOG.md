@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.53
+
+### Patch Changes
+
+- [#195](https://github.com/oolio-group/loyalty/pull/195) [`2225544`](https://github.com/oolio-group/loyalty/commit/22255449759fc8f6ca8ee525a7e4ca92178d9b0e) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): get location names from OOM
+
+- [#196](https://github.com/oolio-group/loyalty/pull/196) [`401e039`](https://github.com/oolio-group/loyalty/commit/401e03962a76afc9f7e4af1aadb2ae35510726ec) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: should not send welcome email after delisted
+
 ## 0.1.52
 
 ### Patch Changes

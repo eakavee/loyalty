@@ -1,5 +1,13 @@
 # @oolio/loyalty-member-app
 
+## 0.0.27
+
+### Patch Changes
+
+- [#195](https://github.com/oolio-group/loyalty/pull/195) [`2225544`](https://github.com/oolio-group/loyalty/commit/22255449759fc8f6ca8ee525a7e4ca92178d9b0e) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-member-app): workflow changes for reward summary
+
+- [#194](https://github.com/oolio-group/loyalty/pull/194) [`ec3d8d2`](https://github.com/oolio-group/loyalty/commit/ec3d8d24dad82836ce3e68709303395b77235f1d) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: delete membership
+
 ## 0.0.26
 
 ### Patch Changes
