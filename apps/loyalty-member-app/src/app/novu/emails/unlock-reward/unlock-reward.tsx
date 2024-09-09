@@ -40,10 +40,10 @@ export const UnlockReward = ({
             }!`}
           </Heading>
           <Text>
-            {`You've just earned ${rewardNames} ${
+            {`You've just earned "${rewardNames}" ${
               program.rewards.length > 1 ? 'rewards' : 'reward'
             } as part of being a member
-            of our loyalty program`}
+            of our loyalty program!`}
           </Text>
           <Text>{thankYouMsg}</Text>
           <Text>{redeemInstructionsMsg}</Text>

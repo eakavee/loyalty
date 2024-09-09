@@ -13,6 +13,7 @@ import (
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/notifications"
 	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
 	"os"
 	"strconv"
@@ -1205,12 +1206,37 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var availableRewards []models.RewardForSummary
+	locationsFromOOM, err := services.GetLocations(w, orgId)
+
+	if err != nil {
+		return
+	}
+
+	if locationsFromOOM == nil || len(*locationsFromOOM) == 0 {
+		slog.Error("No location available in OOM")
+		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+		return
+	}
+
+	locationMap := make(map[string]string)
+	for _, location := range *locationsFromOOM {
+		locationMap[location.PosLocationId] = location.Name
+	}
+
+	availableRewards := make([]models.RewardForSummary, 0, len(rewards.AvailableRewards))
+
 	for _, reward := range rewards.AvailableRewards {
+		locationNames := make([]string, 0, len(reward.Locations))
+		for _, locID := range reward.Locations {
+			if name, exists := locationMap[locID]; exists {
+				locationNames = append(locationNames, name)
+			}
+		}
+
 		availableRewards = append(availableRewards, models.RewardForSummary{
 			Name:     reward.Name,
 			Points:   reward.PointsRequired,
-			Location: reward.Locations,
+			Location: locationNames,
 		})
 	}
 
