@@ -34,7 +34,7 @@ import {
 import { convertFileToBase64, transformData } from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
 import { generateDefaultProgram } from '~/utils/program';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiResponse, Status, type Location, type Program } from '~/models';
 import type { loader as adminLoader } from './admin';
 import { LOYALTY_MEMBER_APP_URL } from '~/config/config.server';
@@ -111,6 +111,7 @@ export default function ProgramSettings() {
     resolver: yupResolver(schema),
     mode: 'all',
   });
+  const formRef = useRef<HTMLFormElement>(null);
   const [message, setMessage] = useState<string>('');
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.locations as Location[];
@@ -173,7 +174,25 @@ export default function ProgramSettings() {
   };
 
   return (
-    <Layout data-test-id="layout-program-settings" title="Program Settings">
+    <Layout
+      data-test-id="layout-program-settings"
+      title="Program Settings"
+      footer={
+        <ScreenFooter
+          rhs={
+            <ButtonText
+              label="Save"
+              buttonStyle="positive"
+              type="button"
+              loading={fetcher.state !== 'idle'}
+              disabled={!formState.isValid}
+              data-test-id="btn-program-save"
+              onClick={() => formRef.current?.requestSubmit()}
+            />
+          }
+        />
+      }
+    >
       {program == null ? (
         <Section
           data-test-id="empty-section-program-settings"
@@ -196,7 +215,7 @@ export default function ProgramSettings() {
       ) : (
         <>
           <Section data-test-id="main-section-program" id="main-section">
-            <form onSubmit={handleSubmit(onUpdateProgram)}>
+            <form onSubmit={handleSubmit(onUpdateProgram)} ref={formRef}>
               <div className={`${styles.logoContainer} formRow`}>
                 <Controller
                   name="logo"
@@ -319,20 +338,6 @@ export default function ProgramSettings() {
                       data-test-id="input-description"
                     />
                   )}
-                />
-              </div>
-              <div data-test-id="dock" className={styles.dock}>
-                <ScreenFooter
-                  rhs={
-                    <ButtonText
-                      label="Save"
-                      buttonStyle="positive"
-                      type="submit"
-                      loading={fetcher.state !== 'idle'}
-                      disabled={!formState.isValid}
-                      data-test-id="btn-program-save"
-                    />
-                  }
                 />
               </div>
             </form>

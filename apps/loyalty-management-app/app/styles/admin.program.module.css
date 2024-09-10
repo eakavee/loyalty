@@ -10,14 +10,6 @@
   text-align: center;
 }
 
-.dock {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  z-index: 1;
-}
-
 .logoContainer {
   display: flex;
   justify-items: center;

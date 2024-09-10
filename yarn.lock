@@ -1558,17 +1558,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@iconify/react@npm:5.0.1":
-  version: 5.0.1
-  resolution: "@iconify/react@npm:5.0.1"
-  dependencies:
-    "@iconify/types": ^2.0.0
-  peerDependencies:
-    react: ">=16"
-  checksum: 98e3e21f8424ee9179b2e626889cde717ea14897469e38aed79b070dfd986700ff43b8d0239920759bd27490443cf987ffb8a39cce3db605b10311edbcaa0846
-  languageName: node
-  linkType: hard
-
 "@iconify/react@npm:5.0.2":
   version: 5.0.2
   resolution: "@iconify/react@npm:5.0.2"
@@ -2468,47 +2457,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/design-common@npm:0.1.10, @oolio-group/design-common@npm:^0.1.10":
+"@oolio-group/design-common@npm:0.1.10":
   version: 0.1.10
   resolution: "@oolio-group/design-common@npm:0.1.10::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.10%2F71f721b8ac06ff1a7b5c9617ba612646e4813110"
   checksum: fdc1de8918d48d63a788d882a9ed96723bf4d3c3e632ea3e30b8657bb1a1023489912f627841b696b91af6390a97df8c5f493cc9ac2e81e1a67e23763d619560
   languageName: node
   linkType: hard
 
-"@oolio-group/design-common@npm:^0.1.8":
-  version: 0.1.8
-  resolution: "@oolio-group/design-common@npm:0.1.8::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.8%2F6a4fa77dbc52087ea849d8b71d3cc1382c4335c9"
-  checksum: cca0aaa02e3535b5d725b70d5f36ac4fc73db592b9b467204510dfebd9ec70ae1653a5eb6d0683074f6701a69e93baeca8beb26a9031bfece982197f04b675f1
+"@oolio-group/design-common@npm:^0.1.11":
+  version: 0.1.12
+  resolution: "@oolio-group/design-common@npm:0.1.12::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.12%2F43a1eda8d2f5e466b7e4c9e7bd1b24d3d48281b5"
+  checksum: 2a20707230d0c1b2132896e3055ff43565beb2fea01c830cd6dfb8d0373486baf827606b0b74a215d5db86e05d37da9354ca1b0f7da34adba5cb84c4c20fb330
   languageName: node
   linkType: hard
 
-"@oolio-group/design-ui-react@npm:0.14.5":
-  version: 0.14.5
-  resolution: "@oolio-group/design-ui-react@npm:0.14.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.14.5%2F8ff292bcf3c63bffe169c0118fc89efb8748e0b1"
-  dependencies:
-    "@iconify/react": 5.0.1
-    "@oolio-group/design-common": ^0.1.8
-    "@radix-ui/react-popover": 1.1.1
-    "@radix-ui/react-tooltip": 1.1.1
-  peerDependencies:
-    react: ^18.1.0
-    react-dom: ^18.1.0
-  checksum: 29abfc98572474aaae4acc170d20104825ecd6ef1d8ba855dc5e4cfd341b16380b3dcbdc86724bb919fab87d2d0e35df82fccfb412a98f8eebcb0f61add04bf4
-  languageName: node
-  linkType: hard
-
-"@oolio-group/design-ui-react@npm:0.15.12":
-  version: 0.15.12
-  resolution: "@oolio-group/design-ui-react@npm:0.15.12::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.12%2F1035c2ca009b195b4df7c084f07cff6ff4fa7dd1"
+"@oolio-group/design-ui-react@npm:0.15.15":
+  version: 0.15.15
+  resolution: "@oolio-group/design-ui-react@npm:0.15.15::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.15%2F84bc0d5f3c89e52cedbb1c0b4894a15fd1f7e4d3"
   dependencies:
     "@iconify/react": 5.0.2
-    "@oolio-group/design-common": ^0.1.10
+    "@oolio-group/design-common": ^0.1.11
     "@radix-ui/react-popover": 1.1.1
     "@radix-ui/react-tooltip": 1.1.1
   peerDependencies:
     react: ^18.1.0
     react-dom: ^18.1.0
-  checksum: 25871d578c63ee37e2a157006611fc3f21a2acce504a4a3be37e74792da21acc8856cb51eccaff3f2e265585e1e5c67b0f60ca976189a3119e6d620121ec5139
+  checksum: 6fcc469d33dbb5fd8b5b513589fb87705aa1661a8c7c7db35082d6c0a6af0d11fd0b7c1683175f2b2eb5423d47301cea84ad669e6ce0eca84659f3e9dad1aad6
   languageName: node
   linkType: hard
 
@@ -2594,7 +2568,7 @@ __metadata:
   resolution: "@oolio/loyalty-management-app@workspace:apps/loyalty-management-app"
   dependencies:
     "@hookform/resolvers": 3.1.0
-    "@oolio-group/design-ui-react": 0.14.5
+    "@oolio-group/design-ui-react": 0.15.15
     "@oolio-group/sso-sdk": ^0.2.3
     "@remix-run/dev": 2.8.1
     "@remix-run/node": 2.8.1
@@ -2637,7 +2611,7 @@ __metadata:
     "@hookform/resolvers": 3.9.0
     "@novu/framework": 2.0.0-canary.5
     "@oolio-group/design-common": 0.1.10
-    "@oolio-group/design-ui-react": 0.15.12
+    "@oolio-group/design-ui-react": 0.15.15
     "@oolio-group/localization": 8.0.30
     "@oolio-group/loyalty-sdk": 0.0.28
     "@react-email/components": 0.0.22

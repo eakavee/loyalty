@@ -12,11 +12,14 @@ export const processAuth = async (req: Request) => {
     throw redirect(SSO_LOGOUT_URL || redirectUrl);
   }
 
-  //FIXME: defaulting the org to the first one in the list, this has to be fixed when there is an reliable way to get the POS org
-  const org = user?.organizations[0];
+  const orgParam = new URL(req.url).searchParams.get('orgId');
+  // take the org that matches param or fallback to first one
+  const org =
+    user?.organizations.find(org => org.id === orgParam) ||
+    user?.organizations[0];
   if (!org) {
     throw new Error('Organization not found');
   }
 
-  return { user, org };
+  return { user: user!, org };
 };
