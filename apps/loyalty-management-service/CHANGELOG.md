@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.54
+
+### Patch Changes
+
+- [#198](https://github.com/oolio-group/loyalty/pull/198) [`3ef6d78`](https://github.com/oolio-group/loyalty/commit/3ef6d78d83474f687b3f0760e4c6c9a218d566ce) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: update logic for reward-summary endpoint
+
 ## 0.1.53
 
 ### Patch Changes

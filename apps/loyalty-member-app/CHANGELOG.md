@@ -1,5 +1,14 @@
 # @oolio/loyalty-member-app
 
+## 0.0.29
+
+### Patch Changes
+
+- [#198](https://github.com/oolio-group/loyalty/pull/198) [`3ef6d78`](https://github.com/oolio-group/loyalty/commit/3ef6d78d83474f687b3f0760e4c6c9a218d566ce) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-member-app): ui for view reward summary
+
+- Updated dependencies [[`3ef6d78`](https://github.com/oolio-group/loyalty/commit/3ef6d78d83474f687b3f0760e4c6c9a218d566ce)]:
+  - @oolio-group/loyalty-sdk@0.0.29
+
 ## 0.0.28
 
 ### Patch Changes
