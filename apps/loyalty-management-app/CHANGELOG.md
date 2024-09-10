@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.22
+
+### Patch Changes
+
+- [#199](https://github.com/oolio-group/loyalty/pull/199) [`b922b54`](https://github.com/oolio-group/loyalty/commit/b922b54f5b4e2d0f64f4a5406c3dfd3120997816) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add support for organization switch
+
 ## 0.0.21
 
 ### Patch Changes

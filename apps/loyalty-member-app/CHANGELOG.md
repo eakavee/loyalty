@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.28
+
+### Patch Changes
+
+- [#188](https://github.com/oolio-group/loyalty/pull/188) [`62a6f5d`](https://github.com/oolio-group/loyalty/commit/62a6f5d6d45ccdb43d696b7f74ab1b38b4d7aaa3) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: handle existing member enrol membership
+
 ## 0.0.27
 
 ### Patch Changes
