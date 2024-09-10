@@ -1,6 +1,7 @@
 'use server';
 
-import { LoyaltyApi } from '@oolio-group/loyalty-sdk';
+import { ApiError, LoyaltyApi } from '@oolio-group/loyalty-sdk';
+import { ErrorResponse } from '@/lib/errors';
 
 import { CONFIG } from '@/config-global';
 
@@ -21,7 +22,10 @@ export async function getMemberRewards(orgId: string, memberId: string) {
   }
 }
 
-export async function sendRewardSummary(orgId: string, memberId: string) {
+export async function sendRewardSummary(
+  orgId: string,
+  email: string,
+): Promise<unknown | ErrorResponse> {
   const loyaltyApi = new LoyaltyApi({
     token: '',
     baseUrl: CONFIG.site.loyaltyServiceHost,
@@ -29,9 +33,22 @@ export async function sendRewardSummary(orgId: string, memberId: string) {
   });
 
   try {
-    return await loyaltyApi.sendRewardSummary(memberId);
+    const result = await loyaltyApi.sendRewardSummary(email);
+    return result;
   } catch (error) {
+    if (error instanceof ApiError) {
+      return {
+        error: true,
+        code: error.body.code,
+        message: error.body.message,
+      } as ErrorResponse;
+    }
+
     console.error(error);
-    throw error;
+    return {
+      error: true,
+      message: 'Error',
+      code: 500,
+    } as ErrorResponse;
   }
 }

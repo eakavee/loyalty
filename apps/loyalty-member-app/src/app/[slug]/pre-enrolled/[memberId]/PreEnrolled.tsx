@@ -14,17 +14,17 @@ import styles from './pre-enrolled.module.css';
 
 interface Props {
   orgId: string;
-  memberId: string;
+  memberEmail: string;
 }
 
-export default function PreEnrolled({ orgId, memberId }: Props) {
+export default function PreEnrolled({ orgId, memberEmail }: Props) {
   const [sending, setSending] = useState(false);
 
   const sendSummary = useCallback(async () => {
     setSending(true);
     try {
       // Send summary email
-      await sendRewardSummary(orgId, memberId);
+      await sendRewardSummary(orgId, memberEmail);
       showNotification({
         message:
           'Your rewards summary has been sent and will be delivered shortly!',

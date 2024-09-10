@@ -296,6 +296,30 @@ func (r MemberRepository) SearchMember(ctx context.Context, orgId string, query 
 	return result, nil
 }
 
+func (r MemberRepository) GetMemberByEmail(ctx context.Context, orgId string, email string) (*models.Member, error) {
+	condition := "pk = :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("loyaltymember#"),
+		":gs1pk":     dynago.StringValue(fmt.Sprintf("email#%s", strings.ToLower(email))),
+		":isDeleted": dynago.BoolValue(false),
+	}
+	filter := "gs1pk = :gs1pk AND isDeleted <> :isDeleted"
+
+	var out []models.Member
+	if _, err := db.Query(ctx, condition, values, &out,
+		dynago.WithFilter(filter),
+	); err != nil {
+		return nil, fmt.Errorf("error querying member by email: %w", err)
+	}
+
+	if len(out) > 0 {
+		return &out[0], nil
+	}
+
+	return nil, nil
+}
+
 func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Member, input inputs.UpdateCustomerInput) (*models.Member, error) {
 	if input.FirstName != nil {
 		member.FirstName = *input.FirstName

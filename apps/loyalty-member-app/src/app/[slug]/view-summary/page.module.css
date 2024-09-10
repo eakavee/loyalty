@@ -1,0 +1,28 @@
+.actions {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+  width: calc(100vw - 32px);
+  max-width: 300px;
+}
+
+.desc h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  color: var(--text);
+}
+
+.desc p {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  color: var(--text-body);
+  margin-top: 8px;
+}
+
+.formField {
+  margin: 32px 0;
+}

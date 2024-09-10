@@ -19,6 +19,13 @@ export const ClientActions = () => {
         label="Enrol Now"
         onClick={() => router.push(`${slug}/enrol`)}
       />
+      <ButtonText
+        id="btn-summary"
+        height={50}
+        label="View Rewards Summary"
+        buttonStyle="interface"
+        onClick={() => router.push(`${slug}/view-summary`)}
+      />
     </div>
   );
 };

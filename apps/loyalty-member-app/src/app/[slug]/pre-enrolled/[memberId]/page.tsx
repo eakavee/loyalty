@@ -25,5 +25,5 @@ export default async function Page({ params }: Props) {
     return notFound();
   }
 
-  return <PreEnrolled orgId={program.orgId} memberId={member.id} />;
+  return <PreEnrolled orgId={program.orgId} memberEmail={member.email} />;
 }

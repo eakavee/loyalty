@@ -2,7 +2,6 @@ import {
   Column,
   Container,
   Heading,
-  Hr,
   Img,
   Link,
   Row,
@@ -140,7 +139,6 @@ export const Summary = ({
                   </Row>
                 ))}
               </Section>
-              <Hr />
             </>
           )}
           <Text>

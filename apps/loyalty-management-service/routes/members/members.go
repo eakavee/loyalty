@@ -43,7 +43,7 @@ func Routes(router chi.Router) {
 		r.Post("/{memberId}/estimate-points", estimatePointEarned)
 		r.Post("/{memberId}/estimate-redemption", getEstimatedRedeemedPoints)
 		r.Post("/{memberId}/estimate", estimateSnapshot)
-		r.Post("/{memberId}/reward-summary", sendMemberRewardSummary)
+		r.Post("/reward-summary", sendMemberRewardSummary)
 	})
 
 	router.Group(func(r chi.Router) {
@@ -1140,7 +1140,18 @@ func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
-	memberId := chi.URLParam(r, "memberId")
+	email := r.URL.Query().Get("email")
+
+	if email == "" {
+		slog.Error("Missing required parameters")
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Missing required parameter: email",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
+
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 
@@ -1148,12 +1159,12 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error getting program:", err)
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
+			Message: "An error occurred while trying to get loyalty program. Try again later!",
 			Status:  http.StatusText(http.StatusInternalServerError),
 		})
 		return
 	}
-	if program == nil || !program.Enabled {
+	if program == nil || !program.Enabled || program.PageSlug == nil {
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Message: "Loyalty program is not enabled",
@@ -1161,36 +1172,38 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
-	if program.PageSlug == nil {
-		return
-	}
-
 	memberRepo := repositories.GetMemberRepository()
-	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	foundMember, err := memberRepo.GetMemberByEmail(ctx, orgId, email)
+
 	if err != nil {
-		slog.Error("Error getting member: %s", err)
-		render.Status(r, http.StatusInternalServerError)
+		slog.Error("Error searching member", "error", err)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
+			Message: "An error occurred while trying to get member. Try again later!",
 			Status:  http.StatusText(http.StatusInternalServerError),
 		})
 		return
 	}
-	if member == nil || member.Status == constants.INACTIVE {
+
+	if foundMember == nil || !foundMember.Enrolled {
+		slog.Error("We could not find a member with the email address provided. %s", err)
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Invalid member",
+			Message: "We could not find a member with the email address provided.",
 			Status:  http.StatusText(http.StatusBadRequest),
 		})
 		return
 	}
 
-	if len(member.Email) == 0 && len(member.Phone) == 0 {
-		// skip if no email or phone provided
+	if foundMember.Status == constants.INACTIVE {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Member is not active.",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
 		return
 	}
 
-	balance, err := memberRepo.GetMemberBalance(ctx, memberId)
+	balance, err := memberRepo.GetMemberBalance(ctx, foundMember.ID)
 
 	if err != nil {
 		slog.Error("Error getting member balance: %s", err)
@@ -1198,10 +1211,10 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")
+	rewards, err := core.GetAvailableRewards(ctx, orgId, foundMember.ID, "")
 
 	if err != nil {
-		slog.Error("Error fetching available rewards: %s", err)
+		slog.Error("An error occurred while trying to fetch available rewards: %s", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -1243,7 +1256,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	var rewardUrl string
 	memberAppUrl := os.Getenv("LOYALTY_MEMBER_APP_URL")
 	if len(memberAppUrl) > 0 {
-		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, member.ID)
+		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, foundMember.ID)
 	}
 
 	payload := models.RewardSummaryPayload{
@@ -1253,7 +1266,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 			Rewards: availableRewards,
 		},
 		Member: models.MemberForSummary{
-			MemberId: member.Code,
+			MemberId: foundMember.Code,
 			Balance:  balance.AvailableBalance,
 		},
 		RewardUrl: rewardUrl,
@@ -1264,14 +1277,18 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("Sending reward summary email with ", "payload", payload)
-	if err := notifications.TriggerNovuWorkflow(ctx, notifications.REWARD_SUMMARY, member.ID, member.Email, member.Phone, payload); err != nil {
+	if err := notifications.TriggerNovuWorkflow(ctx, notifications.REWARD_SUMMARY, foundMember.ID, foundMember.Email, foundMember.Phone, payload); err != nil {
 		slog.Error("Error triggering Novu", "error", err)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
-			Message: "Error sending reward summary",
+			Message: "An error occurred while trying to end reward summary. Try again later!",
 		})
 		return
 	}
 
-	w.WriteHeader(http.StatusOK)
+	render.Status(r, http.StatusOK)
+	render.JSON(w, r, map[string]string{
+		"Status":  http.StatusText(http.StatusOK),
+		"Message": "Summary successfully sent!",
+	})
 }
