@@ -24,7 +24,7 @@ export default async function Profile({ params }: Props) {
     return notFound();
   }
   const member = await getMember(program.orgId, memberId);
-  if (!member) {
+  if (!member || !member.enrolled || !member.email) {
     return notFound();
   }
 

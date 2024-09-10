@@ -38,7 +38,7 @@ export async function createMember(orgId: string, data: EnrolmentSchemaType) {
   });
 
   try {
-    return await loyaltyApi.createMember({
+    const member = await loyaltyApi.createMember({
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email || undefined,
@@ -58,8 +58,37 @@ export async function createMember(orgId: string, data: EnrolmentSchemaType) {
       enrolled: true,
       enrolledThrough: EnrollmentSource.LOYALTY_APP,
     });
+    return {
+      status: 'CREATED',
+      data: member,
+    };
   } catch (error) {
     if (error instanceof ApiError) {
+      const data = error.body.data as {
+        id: string;
+        email: string;
+        enrolled: boolean;
+      };
+      if (error.body.code === 'DUPLICATED_MEMBER' && data.email) {
+        if (data.enrolled) {
+          // Check member has email address and enrolled
+          return {
+            status: 'PRE_ENROLLED',
+            data: error.body.data,
+          };
+        } else {
+          // Check member has email address and not yet enroled
+          const member = await loyaltyApi.enrollMember(
+            data.id,
+            true,
+            EnrollmentSource.LOYALTY_APP,
+          );
+          return {
+            status: 'ENROLLED',
+            data: member,
+          };
+        }
+      }
       return {
         error: true,
         code: error.body.code,

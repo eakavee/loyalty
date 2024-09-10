@@ -57,10 +57,14 @@ export function EnrolmentForm() {
           style: 'negative',
         });
       } else {
-        const member = response as Member;
-        router.push(
-          `/${slug}/enrolled?id=${member.id}&memberCode=${member.code}`,
-        );
+        const { status, data } = response as { status: string; data: Member };
+        if (status === 'PRE_ENROLLED') {
+          router.push(`/${slug}/pre-enrolled/${data.id}`);
+        } else {
+          router.push(
+            `/${slug}/enrolled?id=${data.id}&memberCode=${data.code}`,
+          );
+        }
       }
     } catch (err) {
       showNotification({

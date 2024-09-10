@@ -1,0 +1,72 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import {
+  ButtonText,
+  IconStatus,
+  showNotification,
+} from '@oolio-group/design-ui-react';
+
+import { sendRewardSummary } from '@/actions/reward';
+import styles from './pre-enrolled.module.css';
+
+// ----------------------------------------------------------------------
+
+interface Props {
+  orgId: string;
+  memberId: string;
+}
+
+export default function PreEnrolled({ orgId, memberId }: Props) {
+  const [sending, setSending] = useState(false);
+
+  const sendSummary = useCallback(async () => {
+    setSending(true);
+    try {
+      // Send summary email
+      await sendRewardSummary(orgId, memberId);
+      showNotification({
+        message:
+          'Your rewards summary has been sent and will be delivered shortly!',
+        type: 'toast',
+        style: 'positive',
+      });
+    } catch (err) {
+      showNotification({
+        message: 'Error',
+        type: 'toast',
+        style: 'negative',
+      });
+    } finally {
+      setSending(false);
+    }
+  }, []);
+
+  return (
+    <main className={styles.screen}>
+      <div className={styles.content}>
+        <div className={styles.header}>
+          <IconStatus name="success" />
+          <h2>You're already a member!</h2>
+        </div>
+        <div className={styles.body}>
+          <p>
+            You have already started to earn points! Press the button below to
+            receive a summary of your points balance, available rewards and get
+            access to the member app.
+          </p>
+        </div>
+        <div className={styles.action}>
+          <ButtonText
+            id="btn-viewPoints"
+            height={50}
+            label="Send Summary"
+            loading={sending}
+            onClick={sendSummary}
+            containerStyles={styles.btnSend}
+          />
+        </div>
+      </div>
+    </main>
+  );
+}
