@@ -17,6 +17,7 @@ import (
 	"oolio/loyalty-management-service/utils"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -1141,6 +1142,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	email := r.URL.Query().Get("email")
+	email = strings.ReplaceAll(email, " ", "+")
 
 	if email == "" {
 		slog.Error("Missing required parameters")
@@ -1185,7 +1187,6 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if foundMember == nil || !foundMember.Enrolled {
-		slog.Error("We could not find a member with the email address provided. %s", err)
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Message: "We could not find a member with the email address provided.",

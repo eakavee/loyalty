@@ -6,14 +6,6 @@ type Response struct {
 }
 
 type Data struct {
-	ID            string   `json:"id"`
-	PosLocationId string   `json:"posLocationId"`
-	Name          string   `json:"name"`
-	WebhookUrl    string   `json:"webhookUrl"`
-	CreatedAt     string   `json:"createdAt"`
-	PartnerLinks  []string `json:"partnerLinks"`
-	PosBrand      string   `json:"posBrand"`
-	Organization  string   `json:"organization"`
-	MerchantCode  string   `json:"merchantCode"`
-	EndpointId    string   `json:"endpointId"`
+	PosLocationId string `json:"posLocationId"`
+	Name          string `json:"name"`
 }

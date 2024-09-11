@@ -24,13 +24,26 @@ export default function PreEnrolled({ orgId, memberEmail }: Props) {
     setSending(true);
     try {
       // Send summary email
-      await sendRewardSummary(orgId, memberEmail);
-      showNotification({
-        message:
-          'Your rewards summary has been sent and will be delivered shortly!',
-        type: 'toast',
-        style: 'positive',
-      });
+      const res = await sendRewardSummary(orgId, memberEmail);
+      if (
+        res &&
+        typeof res === 'object' &&
+        'message' in res &&
+        'error' in res
+      ) {
+        showNotification({
+          message: res.message as string,
+          type: 'toast',
+          style: 'negative',
+        });
+      } else {
+        showNotification({
+          message:
+            'Your rewards summary has been sent and will be delivered shortly!',
+          type: 'toast',
+          style: 'positive',
+        });
+      }
     } catch (err) {
       showNotification({
         message: 'Error',

@@ -36,9 +36,7 @@ export const ViewSummary = () => {
   const onSubmit = handleSubmit(async data => {
     try {
       setLoading(true);
-
       const res = await sendRewardSummary(program.orgId, data.email);
-
       if (
         res &&
         typeof res === 'object' &&
