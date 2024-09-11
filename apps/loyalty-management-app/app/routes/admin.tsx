@@ -7,7 +7,6 @@ import {
   useLocation,
   useNavigate,
 } from '@remix-run/react';
-import { useState } from 'react';
 import { NavLink } from '~/components/NavLink/NavLink';
 import { SSO_LOGOUT_URL } from '~/config/config.server';
 import { processAuth } from '~/services/authentication.server';
@@ -22,10 +21,14 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
   nextUrl,
 }) => {
+  const currentOrgId = currentUrl.searchParams.get('orgId');
+  const nextOrgId = nextUrl.searchParams.get('orgId');
   // reload when navigating away from the program settings route
+  // or when active org is changed
   return (
-    currentUrl.pathname.startsWith('/admin/program') &&
-    !nextUrl.pathname.startsWith('/admin/program')
+    (currentUrl.pathname.startsWith('/admin/program') &&
+      !nextUrl.pathname.startsWith('/admin/program')) ||
+    currentOrgId != nextOrgId
   );
 };
 
@@ -57,17 +60,12 @@ export default function Admin() {
     typeof window !== 'undefined' ? window.location.pathname : pathname;
   const location = useLocation();
   const navigate = useNavigate();
-  const [activeOrg, setActiveOrg] = useState(org);
 
   const onOrgSwitch = (id: string | number) => {
     navigate({
       pathname: location.pathname,
       search: `?orgId=${id}`,
     });
-    const activeOrg = user.organizations.find(org => org.id === id);
-    if (activeOrg) {
-      setActiveOrg(activeOrg);
-    }
   };
 
   const onPressLogout = () => {
@@ -78,7 +76,7 @@ export default function Admin() {
     <main data-test-id="main" className={styles.main}>
       <Navigation
         user={{
-          org: activeOrg.name,
+          org: org.name,
           email: user.email,
         }}
         currentPath={activePath}
@@ -127,7 +125,7 @@ export default function Admin() {
             value: org.id,
           })),
           onSelectOption: onOrgSwitch,
-          selectedOption: activeOrg.id,
+          selectedOption: org.id,
         }}
         onPressLogout={onPressLogout}
       />
