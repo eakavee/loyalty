@@ -1,5 +1,13 @@
 # @oolio/loyalty-member-app
 
+## 0.0.30
+
+### Patch Changes
+
+- [#202](https://github.com/oolio-group/loyalty/pull/202) [`2b28a51`](https://github.com/oolio-group/loyalty/commit/2b28a51e37198d21cf1c96c86ed6512591c711d8) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-member-app): missing UI validation to display error in Pre Enrolled screen
+
+- [#203](https://github.com/oolio-group/loyalty/pull/203) [`19fc7c4`](https://github.com/oolio-group/loyalty/commit/19fc7c4ae0241d565a339385eb424bc743cafffd) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: clear member cache right after delete membership
+
 ## 0.0.29
 
 ### Patch Changes

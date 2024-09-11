@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.55
+
+### Patch Changes
+
+- [#202](https://github.com/oolio-group/loyalty/pull/202) [`2b28a51`](https://github.com/oolio-group/loyalty/commit/2b28a51e37198d21cf1c96c86ed6512591c711d8) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): email with special characters not interpreted properly
+
 ## 0.1.54
 
 ### Patch Changes
