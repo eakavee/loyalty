@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.24
+
+### Patch Changes
+
+- [#208](https://github.com/oolio-group/loyalty/pull/208) [`a183ceb`](https://github.com/oolio-group/loyalty/commit/a183ceb54fd6a3b423e8179fec20b7cc779604e0) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: reload admin route data when switching org
+
 ## 0.0.23
 
 ### Patch Changes
