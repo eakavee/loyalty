@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.23
+
+### Patch Changes
+
+- [#206](https://github.com/oolio-group/loyalty/pull/206) [`7414f9d`](https://github.com/oolio-group/loyalty/commit/7414f9d219a9f9b408e92923ea25bd41a655cb86) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: change organization name accordingly on switch
+
 ## 0.0.22
 
 ### Patch Changes
