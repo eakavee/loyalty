@@ -182,7 +182,11 @@ export async function getMember(orgId: string, memberId: string) {
   }
 }
 
-export async function deleteMembership(orgId: string, memberId: string) {
+export async function deleteMembership(
+  orgId: string,
+  memberId: string,
+  slug: string,
+) {
   const loyaltyApi = new LoyaltyApi({
     token: '',
     baseUrl: CONFIG.site.loyaltyServiceHost,
@@ -190,6 +194,7 @@ export async function deleteMembership(orgId: string, memberId: string) {
   });
 
   try {
+    revalidatePath(`/${slug}/member/${memberId}`);
     return await loyaltyApi.enrollMember(memberId, false);
   } catch (error) {
     console.error(error);

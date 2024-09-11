@@ -106,7 +106,7 @@ export default function ProfileForm({ member }: Props) {
     setLoading(true);
     try {
       // Confirm deletion and redirect to home page
-      await deleteMembership(program.orgId, member.id);
+      await deleteMembership(program.orgId, member.id, slug);
       router.push(`/${slug}`);
       showNotification({
         message: 'Membership deleted successfully!',
