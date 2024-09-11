@@ -7,6 +7,7 @@ import {
   useLocation,
   useNavigate,
 } from '@remix-run/react';
+import { useState } from 'react';
 import { NavLink } from '~/components/NavLink/NavLink';
 import { SSO_LOGOUT_URL } from '~/config/config.server';
 import { processAuth } from '~/services/authentication.server';
@@ -56,12 +57,17 @@ export default function Admin() {
     typeof window !== 'undefined' ? window.location.pathname : pathname;
   const location = useLocation();
   const navigate = useNavigate();
+  const [activeOrg, setActiveOrg] = useState(org);
 
   const onOrgSwitch = (id: string | number) => {
     navigate({
       pathname: location.pathname,
       search: `?orgId=${id}`,
     });
+    const activeOrg = user.organizations.find(org => org.id === id);
+    if (activeOrg) {
+      setActiveOrg(activeOrg);
+    }
   };
 
   const onPressLogout = () => {
@@ -72,7 +78,7 @@ export default function Admin() {
     <main data-test-id="main" className={styles.main}>
       <Navigation
         user={{
-          org: org.name,
+          org: activeOrg.name,
           email: user.email,
         }}
         currentPath={activePath}
@@ -121,7 +127,7 @@ export default function Admin() {
             value: org.id,
           })),
           onSelectOption: onOrgSwitch,
-          selectedOption: org.id,
+          selectedOption: activeOrg.id,
         }}
         onPressLogout={onPressLogout}
       />
