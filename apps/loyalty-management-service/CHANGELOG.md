@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.56
+
+### Patch Changes
+
+- [#211](https://github.com/oolio-group/loyalty/pull/211) [`a1aeb8e`](https://github.com/oolio-group/loyalty/commit/a1aeb8e1258c0d530e28f9cd34c1a4e4c7fabb63) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: update filter to get only non-deleted customers
+
 ## 0.1.55
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-app
 
+## 0.0.25
+
+### Patch Changes
+
+- [#210](https://github.com/oolio-group/loyalty/pull/210) [`f9f1934`](https://github.com/oolio-group/loyalty/commit/f9f19343f528f235c29c9aac384dd9d613ebfa53) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: proper form submission after org switch
+
+  - performance issues cause by unnecessary product load
+
 ## 0.0.24
 
 ### Patch Changes
