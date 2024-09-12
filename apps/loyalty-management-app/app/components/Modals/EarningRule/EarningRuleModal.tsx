@@ -5,16 +5,13 @@ import { FormProvider, useForm } from 'react-hook-form';
 import schema from '~/schemas/earningRule';
 import CreateAndUpdateEarningRule from './CreateAndUpdateEarningRule';
 import SelectProducts from './SelectProducts';
-import { capitalCase } from 'change-case';
 import { Program } from '~/models/program';
 import { transformData } from '~/utils/common';
-import { Product, Location, EarnBy, EarningRule, PurchaseType } from '~/models';
-import { useProducts } from '~/hooks/useProducts';
+import { Location, EarnBy, EarningRule } from '~/models';
 
 interface Props {
   onCreateAndUpdate: (data: EarningRule) => void;
   allLocations: Location[];
-  allProducts: Product[];
   program: Program;
   selectedRule?: EarningRule;
   showModal: boolean;
@@ -29,12 +26,10 @@ export default function EarningRuleModal(props: Props) {
     selectedRule,
     showModal,
     onHide,
-    allProducts,
     program,
     orgId,
   } = props;
 
-  const transformedProductData = transformData(allProducts, 'name', 'posId');
   const transformedLocationData = transformData(
     allLocations,
     'name',
@@ -48,7 +43,6 @@ export default function EarningRuleModal(props: Props) {
   });
 
   const locations = methods.watch('locations');
-
   const locationOOMIds = useMemo(() => {
     return locations?.map(posLocationId => {
       const location = allLocations.find(
@@ -57,11 +51,6 @@ export default function EarningRuleModal(props: Props) {
       return location?.id as string;
     });
   }, [allLocations, locations]);
-
-  const { data: productsFromLocation, loading } = useProducts(
-    locationOOMIds,
-    orgId,
-  );
 
   useEffect(() => {
     if (selectedRule) {
@@ -87,9 +76,7 @@ export default function EarningRuleModal(props: Props) {
 
   const onHandleConfirm = () => {
     if (!earnBy || earnBy === EarnBy.AMOUNT_SPENT) {
-      formRef.current?.dispatchEvent(
-        new Event('submit', { cancelable: true, bubbles: true }),
-      );
+      formRef.current?.requestSubmit();
     } else {
       methods.trigger().then(() => {
         const errorKeys = Object.keys(methods.formState.errors);
@@ -154,10 +141,7 @@ export default function EarningRuleModal(props: Props) {
             ruleType={earnBy}
           />
         ) : (
-          <SelectProducts
-            allProducts={productsFromLocation || transformedProductData}
-            loading={loading}
-          />
+          <SelectProducts locations={locationOOMIds} orgId={orgId} />
         )}
       </FormProvider>
     </Modal>

@@ -8,9 +8,8 @@ export const action: ActionFunction = async ({ request, params }) => {
     return;
   }
   const { org } = await processAuth(request);
-  const body = await request.formData();
+  const rule = await request.json();
   let result = null;
-  const rule = JSON.parse(body.get('json') as string);
   if (rule.id) {
     result = await updateRewardRule(org.id, rule.id, rule);
   }

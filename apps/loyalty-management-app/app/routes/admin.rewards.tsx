@@ -89,12 +89,11 @@ export default function RewardRulesSettings() {
 
   const isDeleteDisabled: boolean = rewardRule?.length === 1;
   const onDeleteEarningRule = (data: RewardRule) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
     try {
-      fetcher.submit(formData, {
+      fetcher.submit(data, {
         method: 'DELETE',
-        action: `/admin/reward-rules/${data.id}/action/delete`,
+        action: `/admin/reward-rules/${data.id}/action/delete?orgId=${orgId}`,
+        encType: 'application/json',
       });
       setMessage('Reward deleted successfully!');
     } catch (error) {
@@ -107,12 +106,11 @@ export default function RewardRulesSettings() {
   };
 
   const onCreateRewardRule = (data: RewardRule) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
     try {
-      fetcher.submit(formData, {
+      fetcher.submit(data, {
         method: 'POST',
-        action: '/admin/reward-rules/action/create',
+        action: `/admin/reward-rules/action/create?orgId=${orgId}`,
+        encType: 'application/json',
       });
       if (fetcher.state === 'idle') {
         setMessage('Reward created successfully!');
@@ -129,12 +127,11 @@ export default function RewardRulesSettings() {
   };
 
   const onUpdateRewardRule = (data: RewardRule) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
     try {
-      fetcher.submit(formData, {
+      fetcher.submit(data, {
         method: 'PUT',
-        action: `/admin/reward-rules/${data.id}/action/update`,
+        action: `/admin/reward-rules/${data.id}/action/update?orgId=${orgId}`,
+        encType: 'application/json',
       });
       if (fetcher.state === 'idle') {
         setMessage('Reward updated successfully!');
@@ -258,7 +255,6 @@ export default function RewardRulesSettings() {
             !selectedRule ? onCreateRewardRule : onUpdateRewardRule
           }
           allLocations={locations}
-          allProducts={products}
           showModal={showRuleModal}
           program={program}
           onHide={showRewardRuleModal}

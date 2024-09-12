@@ -9,26 +9,24 @@ import styles from './SelectProducts.module.css';
 import { EarnBy, EarningRule, PurchaseType } from '~/models';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { capitalCase } from 'change-case';
+import { useProducts } from '~/hooks/useProducts';
 
 const COLUMN_WIDTH = '1fr 80px 34px';
 
 interface Props {
-  allProducts: { value: string; label: string }[];
-  loading: boolean;
+  locations: Array<string>;
+  orgId: string;
 }
 
-export default function SelectProducts({ allProducts, loading }: Props) {
-  const {
-    control,
-    setValue,
-    getValues,
-    formState: { errors },
-  } = useFormContext<EarningRule>();
+export default function SelectProducts({ orgId, locations }: Props) {
+  const { control, setValue, getValues } = useFormContext<EarningRule>();
   const { fields, remove } = useFieldArray({
     control,
     name: 'payload.applicableItems',
   });
   const formData = getValues();
+
+  const { data: allProducts, loading } = useProducts(locations, orgId);
 
   const purchaseType =
     formData.earnBy === EarnBy.PRODUCT_PURCHASE

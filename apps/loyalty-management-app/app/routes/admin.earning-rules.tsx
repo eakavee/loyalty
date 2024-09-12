@@ -85,12 +85,11 @@ export default function EarningRulesSettings() {
   }, [data, message]);
 
   const onDeleteEarningRule = (data: EarningRule) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
     try {
-      fetcher.submit(formData, {
+      fetcher.submit(data, {
         method: 'DELETE',
-        action: `/admin/earning-rules/${data.id}/action/delete`,
+        action: `/admin/earning-rules/${data.id}/action/delete?orgId=${orgId}`,
+        encType: 'application/json',
       });
       if (fetcher.state === 'idle') {
         setMessage('Earning rule deleted successfully!');
@@ -105,12 +104,11 @@ export default function EarningRulesSettings() {
   };
 
   const onCreateEarningRule = (data: EarningRule) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
     try {
-      fetcher.submit(formData, {
+      fetcher.submit(data, {
         method: 'POST',
-        action: '/admin/earning-rules/action/create',
+        action: `/admin/earning-rules/action/create?orgId=${orgId}`,
+        encType: 'application/json',
       });
       if (fetcher.state === 'idle') {
         setMessage('Earning rule created successfully!');
@@ -127,12 +125,11 @@ export default function EarningRulesSettings() {
   };
 
   const onUpdateEarningRule = (data: EarningRule) => {
-    const formData = new FormData();
-    formData.append('json', JSON.stringify(data));
     try {
-      fetcher.submit(formData, {
+      fetcher.submit(data, {
         method: 'PUT',
-        action: `/admin/earning-rules/${data.id}/action/update`,
+        action: `/admin/earning-rules/${data.id}/action/update?orgId=${orgId}`,
+        encType: 'application/json',
       });
       if (fetcher.state === 'idle') {
         setMessage('Earning rule updated successfully!');
@@ -267,7 +264,6 @@ export default function EarningRulesSettings() {
             !selectedRule ? onCreateEarningRule : onUpdateEarningRule
           }
           allLocations={locations}
-          allProducts={products}
           program={program}
           showModal={showRuleModal}
           onHide={showEarningRuleModal}

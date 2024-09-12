@@ -36,16 +36,7 @@ export const getSelectionValue = (
 };
 
 export default function SelectMultiple(props: Props) {
-  const {
-    id,
-    title,
-    options,
-    placeholder,
-    containerStyles,
-    errorMessage,
-    selectedOptions,
-    selectAllLabel,
-  } = props;
+  const { options, selectedOptions, selectAllLabel } = props;
 
   const flattenedOptions = useMemo(() => {
     return options
@@ -83,16 +74,9 @@ export default function SelectMultiple(props: Props) {
   return (
     <SelectMultipleDropdown
       {...props}
-      id={id}
-      title={title}
       options={optionWithDefault}
-      placeholder={placeholder}
-      containerStyles={containerStyles}
-      errorMessage={errorMessage}
       selectedOptions={getSelectionValue(selectedOptions, flattenedOptions)}
-      onChange={selected => {
-        handleOnChange(selected);
-      }}
+      onChange={handleOnChange}
     />
   );
 }

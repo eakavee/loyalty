@@ -1,6 +1,5 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Modal } from '@oolio-group/design-ui-react';
-import { capitalCase } from 'change-case';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import schema from '~/schemas/rewardRule';
@@ -10,19 +9,16 @@ import { redemptionTypeMap } from '~/constants/rewardRule';
 import {
   AmountType,
   Location,
-  Product,
   Program,
   RedemptionType,
   RewardRule,
   RewardType,
 } from '~/models';
 import { transformData } from '~/utils/common';
-import { useProducts } from '~/hooks/useProducts';
 
 interface Props {
   onCreateAndUpdate: (data: RewardRule) => void;
   allLocations: Location[];
-  allProducts: Product[];
   program: Program;
   selectedRule?: RewardRule;
   showModal: boolean;
@@ -37,12 +33,10 @@ export default function RewardRuleModal(props: Props) {
     selectedRule,
     showModal,
     onHide,
-    allProducts,
     program,
     orgId,
   } = props;
   const [showSelectionModal, setShowSelectionModal] = useState(false);
-  const transformedProductData = transformData(allProducts, 'name', 'posId');
   const formRef = useRef<HTMLFormElement>(null);
 
   const transformedLocationData = transformData(
@@ -66,11 +60,6 @@ export default function RewardRuleModal(props: Props) {
       return location?.id as string;
     });
   }, [allLocations, locations]);
-
-  const { data: productsFromLocation, loading } = useProducts(
-    locationOOMIds,
-    orgId,
-  );
 
   useEffect(() => {
     if (selectedRule) {
@@ -110,9 +99,7 @@ export default function RewardRuleModal(props: Props) {
   //TODO: refactor into a consolidated way to submit the form
   const onHandleConfirm = () => {
     if (!rewardType || rewardType === RewardType.DISCOUNT_ENTIRE_SALE) {
-      formRef.current?.dispatchEvent(
-        new Event('submit', { cancelable: true, bubbles: true }),
-      );
+      formRef.current?.requestSubmit();
     } else {
       methods.trigger().then(() => {
         const errorKeys = Object.keys(methods.formState.errors);
@@ -185,10 +172,7 @@ export default function RewardRuleModal(props: Props) {
             program={program}
           />
         ) : (
-          <SelectProducts
-            allProducts={productsFromLocation || transformedProductData}
-            loading={loading}
-          />
+          <SelectProducts locations={locationOOMIds} orgId={orgId} />
         )}
       </FormProvider>
     </Modal>
