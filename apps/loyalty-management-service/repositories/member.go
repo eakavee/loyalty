@@ -302,7 +302,7 @@ func (r MemberRepository) GetMemberByEmail(ctx context.Context, orgId string, em
 		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
 		":sk":        dynago.StringValue("loyaltymember#"),
 		":gs1pk":     dynago.StringValue(fmt.Sprintf("email#%s", strings.ToLower(email))),
-		":isDeleted": dynago.BoolValue(false),
+		":isDeleted": dynago.BoolValue(true),
 	}
 	filter := "gs1pk = :gs1pk AND isDeleted <> :isDeleted"
 
