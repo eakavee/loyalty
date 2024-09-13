@@ -6,7 +6,7 @@ export const metadata = { title: `View Summary - ${CONFIG.site.name}` };
 
 export default function Enrol() {
   return (
-    <MainLayout>
+    <MainLayout showProgramName={false}>
       <ViewSummary />
     </MainLayout>
   );

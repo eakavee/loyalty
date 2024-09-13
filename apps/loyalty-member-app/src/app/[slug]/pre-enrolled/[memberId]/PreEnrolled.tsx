@@ -9,6 +9,7 @@ import {
 
 import { sendRewardSummary } from '@/actions/reward';
 import styles from './pre-enrolled.module.css';
+import ButtonHome from '@/components/Button/ButtonHome';
 
 // ----------------------------------------------------------------------
 
@@ -57,6 +58,7 @@ export default function PreEnrolled({ orgId, memberEmail }: Props) {
 
   return (
     <main className={styles.screen}>
+      <ButtonHome />
       <div className={styles.content}>
         <div className={styles.header}>
           <IconStatus name="success" />

@@ -25,6 +25,7 @@ export const ClientActions = () => {
         label="View Rewards Summary"
         buttonStyle="interface"
         onClick={() => router.push(`${slug}/view-summary`)}
+        containerStyles={styles.btnHome}
       />
     </div>
   );

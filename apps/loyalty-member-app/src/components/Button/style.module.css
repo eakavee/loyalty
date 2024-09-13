@@ -1,0 +1,10 @@
+.btnHome {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: var(--depth-error);
+}
+
+.btnHome > button {
+  background-color: var(--elevation0) !important;
+}

@@ -10,9 +10,9 @@
   width: 100vw;
   min-height: 100vh;
   align-items: center;
-  justify-content: center;
   background-color: var(--elevation1);
   row-gap: 32px;
+  padding: 60px 0;
 }
 
 .header {

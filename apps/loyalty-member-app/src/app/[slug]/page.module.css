@@ -14,3 +14,7 @@
   color: var(--text-body);
   margin-top: -24px;
 }
+
+.btnHome > button {
+  background-color: var(--elevation0) !important;
+}
