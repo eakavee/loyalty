@@ -1,5 +1,17 @@
 # @oolio/loyalty-member-app
 
+## 0.0.31
+
+### Patch Changes
+
+- [#213](https://github.com/oolio-group/loyalty/pull/213) [`15d7dbf`](https://github.com/oolio-group/loyalty/commit/15d7dbf261b673f5941af2ac6c6c8dedfd10585c) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-member-app): UI updates across multiple pages
+
+  - Added a close (`x`) icon to all pages.
+  - Updated the CSS for the "View Summary" page, including adding a `>` symbol.
+  - Applied `elevation-0` to the "View Summary" button for consistent styling.
+  - Added padding for better spacing and layout.
+  - Removed the program name from the "View Summary" page.
+
 ## 0.0.30
 
 ### Patch Changes
