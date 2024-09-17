@@ -1,5 +1,3 @@
-import { Callout, Card, } from 'nextra/components';
-
 # Introduction
 
 Welcome to Oolio.
@@ -10,13 +8,7 @@ Welcome to Oolio.
 
 You can start by clicking the link:
 
-<a
-  className="mt-3 inline-flex"
-  target="_blank"
-  href="https://oolio.dev/sso/signup"
->
-Signup
-</a>
+[Signup](https://oolio.dev/sso/signup)
 
 Once signed up, navigate to locations section to add the locations in the organisation
 

@@ -12,5 +12,7 @@
         "newWindow": true
       }
     }
-  }
+  },
+  "problem-statements": "Problem Statements And Proposals",
+  "specs": "Technical Specifications and Designs"
 }
