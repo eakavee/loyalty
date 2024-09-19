@@ -2,6 +2,7 @@ package models
 
 import (
 	"oolio/loyalty-management-service/constants"
+	"regexp"
 	"strings"
 )
 
@@ -63,13 +64,15 @@ type PhoneNumber string
 
 func (p PhoneNumber) Format() PhoneNumber {
 	// Remove leading 0
-	cleaned := strings.ReplaceAll(string(p), " 0", " ")
+	leadingZero := regexp.MustCompile(`^(\+\d{1,3}) 0`)
+	cleaned := leadingZero.ReplaceAllString(string(p), "$1 ")
 	return PhoneNumber(cleaned)
 }
 
 func (p PhoneNumber) Normalize() PhoneNumber {
 	// Remove all spaces and leading 0
-	cleaned := strings.ReplaceAll(string(p), " 0", "")
+	leadingZero := regexp.MustCompile(`^(\+\d{1,3}) 0`)
+	cleaned := leadingZero.ReplaceAllString(string(p), "$1")
 	cleaned = strings.ReplaceAll(cleaned, " ", "")
 	return PhoneNumber(cleaned)
 }
