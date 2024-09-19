@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.58
+
+### Patch Changes
+
+- [#221](https://github.com/oolio-group/loyalty/pull/221) [`32a9d84`](https://github.com/oolio-group/loyalty/commit/32a9d84a4af8a07e6b68516dffc50f38046ab8da) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: phone normalization pattern matching
+
 ## 0.1.57
 
 ### Patch Changes
