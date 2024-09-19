@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.30
+
+### Patch Changes
+
+- [#219](https://github.com/oolio-group/loyalty/pull/219) [`c5985d1`](https://github.com/oolio-group/loyalty/commit/c5985d15398534c28d3be36e9b40cb7991f91002) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add sms trigger for view summary if email is missing
+
 ## 0.0.29
 
 ### Patch Changes
