@@ -3,6 +3,7 @@ import {
   unlockRewardWorkflow,
   welcomeMemberWorkflow,
 } from '@/app/novu/workflows';
+import { rewardSummarySmsWorkflow } from '@/app/novu/workflows/summary-sms';
 import { serve } from '@novu/framework/next';
 
 export const { GET, POST, OPTIONS } = serve({
@@ -10,5 +11,6 @@ export const { GET, POST, OPTIONS } = serve({
     welcomeMemberWorkflow,
     unlockRewardWorkflow,
     rewardSummaryWorkflow,
+    rewardSummarySmsWorkflow,
   ],
 });

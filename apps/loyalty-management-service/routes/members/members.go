@@ -1141,10 +1141,10 @@ func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
-	email := r.URL.Query().Get("email")
-	email = strings.ReplaceAll(email, " ", "+")
+	identifier := r.URL.Query().Get("identifier")
+	identifier = strings.ReplaceAll(identifier, " ", "+")
 
-	if email == "" {
+	if identifier == "" {
 		slog.Error("Missing required parameters")
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
@@ -1174,16 +1174,29 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 
+	var foundMember *models.Member
 	memberRepo := repositories.GetMemberRepository()
-	foundMember, err := memberRepo.GetMemberByEmail(ctx, orgId, email)
-
-	if err != nil {
-		slog.Error("Error searching member", "error", err)
-		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "An error occurred while trying to get member. Try again later!",
-			Status:  http.StatusText(http.StatusInternalServerError),
-		})
-		return
+	if utils.IsEmail(identifier) {
+		foundMember, err = memberRepo.GetMemberByEmail(ctx, orgId, identifier)
+		if err != nil {
+			slog.Error("Error searching member", "error", err)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "An error occurred while trying to get member. Try again later!",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+			return
+		}
+	} else {
+		// Search by ID
+		foundMember, err = memberRepo.GetMemberById(ctx, orgId, identifier)
+		if err != nil {
+			slog.Error("Error searching member", "error", err)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "An error occurred while trying to get member. Try again later!",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+			return
+		}
 	}
 
 	if foundMember == nil || !foundMember.Enrolled {
@@ -1260,29 +1273,51 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, foundMember.ID)
 	}
 
-	payload := models.RewardSummaryPayload{
-		Program: models.ProgramRewardSummary{
-			Name:    program.Name,
-			Term:    program.PluralTerm,
-			Rewards: availableRewards,
-		},
-		Member: models.MemberForSummary{
-			MemberId: foundMember.Code,
-			Balance:  balance.AvailableBalance,
-		},
-		RewardUrl: rewardUrl,
-	}
+	if len(foundMember.Email) > 0 {
+		payload := models.RewardSummaryPayload{
+			Program: models.ProgramRewardSummary{
+				Name:    program.Name,
+				Term:    program.PluralTerm,
+				Rewards: availableRewards,
+			},
+			Member: models.MemberForSummary{
+				MemberId: foundMember.Code,
+				Balance:  balance.AvailableBalance,
+			},
+			RewardUrl: rewardUrl,
+		}
 
-	if program.Logo != nil && *program.Logo != "" {
-		payload.Program.Logo = program.Logo
-	}
-
-	slog.Info("Sending reward summary email with ", "payload", payload)
-	if err := notifications.TriggerNovuWorkflow(ctx, notifications.REWARD_SUMMARY, foundMember.ID, foundMember.Email, foundMember.Phone, payload); err != nil {
-		slog.Error("Error triggering Novu", "error", err)
+		if program.Logo != nil && *program.Logo != "" {
+			payload.Program.Logo = program.Logo
+		}
+		slog.Info("Sending reward summary email with ", "payload", payload)
+		if err := notifications.TriggerNovuWorkflow(ctx, notifications.REWARD_SUMMARY, foundMember.ID, foundMember.Email, foundMember.Phone, payload); err != nil {
+			slog.Error("Error triggering Novu", "error", err)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "An error occurred while trying to end reward summary. Try again later!",
+			})
+			return
+		}
+	} else if len(foundMember.Phone) > 0 {
+		payload := models.RewardSummarySmsPayload{
+			RewardUrl:   rewardUrl,
+			ProgramName: program.Name,
+			Name:        &foundMember.FirstName,
+		}
+		slog.Info("Sending reward summary sms with ", "payload", payload)
+		if err := notifications.TriggerNovuWorkflow(ctx, notifications.REWARD_SUMMARY_SMS, foundMember.ID, foundMember.Email, foundMember.Phone, payload); err != nil {
+			slog.Error("Error triggering Novu", "error", err)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "An error occurred while trying to end reward summary. Try again later!",
+			})
+			return
+		}
+	} else {
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Status:  http.StatusText(http.StatusInternalServerError),
-			Message: "An error occurred while trying to end reward summary. Try again later!",
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Missing email and phone number!",
 		})
 		return
 	}

@@ -48,3 +48,9 @@ type RewardSummaryPayload struct {
 	RewardUrl string               `json:"rewardUrl"`
 	Member    MemberForSummary     `json:"member"`
 }
+
+type RewardSummarySmsPayload struct {
+	RewardUrl   string  `json:"rewardUrl"`
+	ProgramName string  `json:"programName"`
+	Name        *string `json:"name"`
+}

@@ -71,3 +71,9 @@ func ValidatePageSlug(fl validator.FieldLevel) bool {
 
 	return pageSlugRegex.MatchString(pageSlug)
 }
+
+// Helper function to validate email
+func IsEmail(input string) bool {
+	emailRegex := regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+	return emailRegex.MatchString(input)
+}

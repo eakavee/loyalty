@@ -798,6 +798,56 @@
         }
       }
     },
+    "/organization/{orgId}/members/reward-summary": {
+      "post": {
+        "tags": ["Members"],
+        "summary": "send reward summary for member",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "Status": {
+                      "type": "string",
+                      "example": "OK"
+                    },
+                    "Message": {
+                      "type": "string",
+                      "example": "Summary successfully sent!"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/organization/{orgId}/program": {
       "get": {
         "tags": ["Loyalty Program"],

@@ -17,9 +17,15 @@ func init() {
 func TriggerNovuWorkflow(ctx context.Context, workflow workflow, recipientId string, recipientEmail string, recipientPhone string, payload interface{}) error {
 	to := map[string]interface{}{
 		"subscriberId": recipientId,
-		"email":        recipientEmail,
-		"phone":        recipientPhone,
 	}
+
+	if len(recipientEmail) > 0 {
+		to["email"] = recipientEmail
+	}
+	if len(recipientPhone) > 0 {
+		to["phone"] = recipientPhone
+	}
+
 	data := novu.ITriggerPayloadOptions{
 		To:      to,
 		Payload: payload,

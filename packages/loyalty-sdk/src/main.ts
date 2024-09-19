@@ -300,13 +300,13 @@ export class LoyaltyApi {
     });
   }
 
-  public sendRewardSummary(email: string) {
-    if (!email) {
-      throw new Error('Email is required');
+  public sendRewardSummary(identifier: string) {
+    if (!identifier) {
+      throw new Error('Identifier is required');
     }
 
     return this.request(`/members/reward-summary`, 'POST', {
-      email,
+      identifier,
     });
   }
 }
