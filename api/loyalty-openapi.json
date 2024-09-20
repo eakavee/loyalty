@@ -798,6 +798,384 @@
         }
       }
     },
+    "/apple-wallet/organization/{orgId}/members/{id}/v1/pass": {
+      "post": {
+        "tags": ["Digital Wallets"],
+        "summary": "Generate Loyalty Pass - Apple Wallet",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.apple.pkpass": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/apple-wallet/organization/{orgId}/members/{id}/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}": {
+      "post": {
+        "tags": ["Digital Wallets"],
+        "summary": "Register a Pass - Apple Wallet",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization header with the format 'ApplePass <authenticationToken>'",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ApplePass exampleAuthToken123"
+          },
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceLibraryIdentifier",
+            "in": "path",
+            "description": "Device Library Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "passTypeIdentifier",
+            "in": "path",
+            "description": "Pass Type Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serialNumber",
+            "in": "path",
+            "description": "Pass Serial Number",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pushToken": {
+                    "type": "string",
+                    "description": "The push token for Apple Wallet updates"
+                  }
+                }
+              },
+              "example": {
+                "pushToken": "examplePushToken123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Serial Number Already Registered for Device",
+            "content": {}
+          },
+          "201": {
+            "description": "Registration Successful",
+            "content": {}
+          },
+          "401": {
+            "description": "Request Not Authorized",
+            "content": {}
+          }
+        },
+        "security": []
+      },
+      "delete": {
+        "tags": ["Digital Wallets"],
+        "summary": "UnRegister a Pass - Apple Wallet",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization header with the format 'ApplePass <authenticationToken>'",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ApplePass exampleAuthToken123"
+          },
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceLibraryIdentifier",
+            "in": "path",
+            "description": "Device Library Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "passTypeIdentifier",
+            "in": "path",
+            "description": "Pass Type Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serialNumber",
+            "in": "path",
+            "description": "Pass Serial Number",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Unregistered",
+            "content": {}
+          },
+          "401": {
+            "description": "Request Not Authorized",
+            "content": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/apple-wallet/organization/{orgId}/members/{id}/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}?passesUpdatedSince={previousLastUpdated}": {
+      "get": {
+        "tags": ["Digital Wallets"],
+        "summary": "Get the List of Updatable Passes - Apple Wallet",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization header with the format 'ApplePass <authenticationToken>'",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ApplePass exampleAuthToken123"
+          },
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deviceLibraryIdentifier",
+            "in": "path",
+            "description": "Device Library Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "passTypeIdentifier",
+            "in": "path",
+            "description": "Pass Type Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "previousLastUpdated",
+            "in": "query",
+            "description": "Last Updated Date Time",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return Matching Passes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lastUpdated": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "The latest time a pass was updated"
+                    },
+                    "serialNumbers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "List of serial numbers for the passes that have been updated"
+                    }
+                  }
+                },
+                "example": {
+                  "lastUpdated": "2024-09-19T14:30:00Z",
+                  "serialNumbers": ["123456789", "987654321"]
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Matching Passes",
+            "content": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/apple-wallet/organization/{orgId}/members/{id}/v1/passes/{passTypeIdentifier}/{serialNumber}": {
+      "get": {
+        "tags": ["Digital Wallets"],
+        "summary": "Get an updated Pass - Apple Wallet",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization header with the format 'ApplePass <authenticationToken>'",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "ApplePass exampleAuthToken123"
+          },
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "passTypeIdentifier",
+            "in": "path",
+            "description": "Pass Type Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serialNumber",
+            "in": "path",
+            "description": "Pass Serial Number",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.apple.pkpass": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request Not Authorized",
+            "content": {}
+          }
+        },
+        "security": []
+      }
+    },
     "/organization/{orgId}/members/reward-summary": {
       "post": {
         "tags": ["Members"],

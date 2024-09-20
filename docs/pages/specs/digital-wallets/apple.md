@@ -2,10 +2,9 @@
 
 ## Prerequisites
 
-- Apple Pass Type Identifier
 - Apple Team Identifier
-- Apple Pass Certificate File (p12)
-- Apple Pass Certificate password
+- Apple Pass Type Identifier [(How to create Pass Type Identifier)](https://developer.apple.com/documentation/walletpasses/building-a-pass#Create-a-Pass-Type-Identifier)
+- Apple Certificates and Private Key [(How to Generate a Signing Certificate)](https://developer.apple.com/documentation/walletpasses/building-a-pass#Generate-a-Signing-Certificate)
 
 ## Pass Design
 
@@ -32,7 +31,7 @@
 
 ### Build the pass
 
-- **Endpoint**: `GET /{orgId}/member/{memberId}/wallet-passes/apple/generate`
+- **Endpoint**: `POST /apple-wallet/{orgId}/member/{memberId}/v1/pass`
 - **Purpose**: Create an API that generates the `.pkpass` file.
 - **Includes**:
 
@@ -65,7 +64,7 @@ Make sure to use the correct MIME type `application/vnd.apple.pkpass`
 
 ### Register a Pass
 
-- **Endpoint**: `POST /wallet-passes/passes/{passTypeIdentifier}/{serialNumber}`
+- **Endpoint**: `POST /apple-wallet/organization/{orgId}/members/{id}/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}`
 - **Purpose**: Register the pass with Apple Wallet.
 - **Steps**:
 
@@ -82,10 +81,11 @@ Make sure to use the correct MIME type `application/vnd.apple.pkpass`
   | **pushToken**               | String       | The device's push notification token, which allows the server to send push notifications for pass updates.                                                 |
   | **authenticationToken**     | String       | A token that authenticates the registration request. This token was generated when the pass was created and is included in the `pass.json` file.           |
   | **webServiceURL**           | URL (String) | The URL to which registration, update, and unregistration requests are sent. This is specified in the `pass.json` file.                                    |
+  | **lastUpdated**             | String       | Last pass updated time.                                                                                                                                    |
 
 ### Unregister a Pass
 
-- **Endpoint**: `DELETE /wallet-passes/passes/{passTypeIdentifier}/{serialNumber}`
+- **Endpoint**: `DELETE /apple-wallet/organization/{orgId}/members/{id}/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}`
 - **Purpose**: Remove the pass from the Apple Wallet and stop sending updates.
 - **Steps**:
   1. The user can manually remove the pass from Apple Wallet on their device.
@@ -107,20 +107,31 @@ Make sure to use the correct MIME type `application/vnd.apple.pkpass`
 
 ### Return the Updated Passes
 
-- **Endpoints**: `GET /wallet-passes/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}`
+- **Endpoints**: `GET /apple-wallet/organization/{orgId}/members/{id}/v1/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}?passesUpdatedSince={previousLastUpdated}`
 - **Purpose**: A device that receives the push notification requests a list of serial numbers for updated passes. The server sends the serial numbers for updated passes.
 
 ![Apple Overview](/images/wallets/apple-return-and-update-pass.png)
 
 ### Update a Pass
 
-- **Endpoint**: `GET /wallet-passes/passes/{passTypeIdentifier}/{serialNumber}`
+- **Endpoint**: `GET /apple-wallet/organization/{orgId}/members/{id}/v1/passes/{passTypeIdentifier}/{serialNumber}`
 - **Purpose**: Updating the pass involves several steps for both your server and the client device that contains the pass:
   - The server sends a push notification to the device.
   - The device requests the serial numbers for updated passes.
   - The server sends the serial numbers for the updated passes.
   - The device requests a specific pass.
   - The server sends the updated pass.
+
+### Store information
+
+| **pk**        | **sk**                                         | **Attribute**             | **Value**             |
+| ------------- | ---------------------------------------------- | ------------------------- | --------------------- |
+| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `passTypeIdentifier`      | pass.com.oolio.io     |
+| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `serialNumber`            | 123456                |
+| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `authenticationToken`     | random-auth-token     |
+| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `deviceLibraryIdentifier` | abcd1234              |
+| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `pushToken`               | apns-push-token       |
+| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `passData`                | { JSON Data of Pass } |
 
 ## Reference
 
