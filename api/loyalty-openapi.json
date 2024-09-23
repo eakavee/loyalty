@@ -1548,7 +1548,7 @@
         }
       }
     },
-    "/organization/{orgId}/reward-rules/": {
+    "/organization/{orgId}/reward-rule/": {
       "get": {
         "tags": ["Loyalty Program"],
         "summary": "get reward rules details",
@@ -1657,7 +1657,7 @@
         }
       }
     },
-    "/organization/{orgId}/reward-rules/{ruleId}": {
+    "/organization/{orgId}/reward-rule/{ruleId}": {
       "patch": {
         "tags": ["Loyalty Program"],
         "summary": "update a reward rule",
