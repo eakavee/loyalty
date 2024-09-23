@@ -124,14 +124,28 @@ Make sure to use the correct MIME type `application/vnd.apple.pkpass`
 
 ### Store information
 
-| **pk**        | **sk**                                         | **Attribute**             | **Value**             |
-| ------------- | ---------------------------------------------- | ------------------------- | --------------------- |
-| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `passTypeIdentifier`      | pass.com.oolio.io     |
-| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `serialNumber`            | 123456                |
-| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `authenticationToken`     | random-auth-token     |
-| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `deviceLibraryIdentifier` | abcd1234              |
-| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `pushToken`               | apns-push-token       |
-| `org#{orgId}` | `loyaltymember#{memberId}#pass#{serialNumber}` | `passData`                | { JSON Data of Pass } |
+#### Member's Pass
+
+| **Attribute**        | **Value**                                             | **Usage**                                              |
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| `pk`                 | `org#{orgId}`                                         | Query all passes by organization                       |
+| `sk`                 | `member#{memberId}#applepass#serial#{serialNumber}`   | Query pass by member ID and serial number              |
+| `gs1pk`              | `applepasstype#{passTypeIdentifier}`                  | Get all passes by type (cross orgs)                    |
+| `gs1sk`              | `org#{orgId}#member#{memberId}#serial#{serialNumber}` | Get pass by serial number                              |
+| `passTypeIdentifier` | `pass.com.oolio.loyalty`                              | Pass type identified, registered through Apple console |
+| `serialNumber`       | `{generated unique string}`                           | Unique serial number of the member pass                |
+| `updatedAt`          | `{updated timestamp}`                                 | Last updated timestamp of the pass                     |
+
+#### Member's Devices
+
+| **Attribute**             | **Value**                                                      | **Usage**                                   |
+| ------------------------- | -------------------------------------------------------------- | ------------------------------------------- |
+| `pk`                      | `org#{orgId}`                                                  | Query all devices by organization           |
+| `sk`                      | `member#{memberId}#applepass#device#{deviceLibraryIdentifier}` | Query devices by member ID and/or device ID |
+| `authenticationToken`     | `{secret string}`                                              | Auth token for apple request verification   |
+| `deviceLibraryIdentifier` | `{device ID provided by Apple}`                                | Unique identifier for device                |
+| `pushToken`               | `{apns-push-token}`                                            | Token used for pushing updates to device    |
+| `linkedPass`              | `[{serialNumber}]`                                             | An Array of linked pass's serial numbers    |
 
 ## Reference
 
