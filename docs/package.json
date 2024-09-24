@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "module": "index.ts",
+  "private": true,
   "scripts": {
     "dev": "next -p 5600",
     "build": "NODE_ENV=production next build",
