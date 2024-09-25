@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.33
+
+### Patch Changes
+
+- [#228](https://github.com/oolio-group/loyalty/pull/228) [`11dd07f`](https://github.com/oolio-group/loyalty/commit/11dd07f3b53cb1d606bb737c1913de10fe4bffc5) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: update payload and logic for showing member
+
 ## 0.0.32
 
 ### Patch Changes
