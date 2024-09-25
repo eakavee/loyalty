@@ -36,7 +36,7 @@ export default async function Member({
     return notFound();
   }
   const member = await getMember(program?.orgId!, memberId);
-  if (!member || !member.enrolled || !member.email) {
+  if (!member || !member.enrolled) {
     return notFound();
   }
 

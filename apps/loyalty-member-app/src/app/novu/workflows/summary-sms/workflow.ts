@@ -10,7 +10,7 @@ export const rewardSummarySmsWorkflow = workflow(
           payload.name ? payload.name : ''
         }👋 You can view your rewards summary for ${
           payload.programName
-        } here: ${payload.memberUrl}!`,
+        } here: ${payload.rewardUrl}!`,
       };
     });
   },
