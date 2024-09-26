@@ -1,0 +1,226 @@
+package applewallets
+
+import (
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/models/inputs"
+	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/utils"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/render"
+)
+
+func Routes(router chi.Router) {
+	// TODO: authorization
+	router.Post("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", registerPass)
+	router.Delete("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", unregisterPass)
+	router.Get("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}", getUpdatedPasses)
+}
+
+func registerPass(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	memberRepo := repositories.GetMemberRepository()
+
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		slog.Error("Error looking up member", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error looking up member",
+		})
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Member not found",
+		})
+		return
+	}
+
+	passType := chi.URLParam(r, "passTypeIdentifier")
+	serial := chi.URLParam(r, "serialNumber")
+
+	passRepo := repositories.GetApplePassRepository()
+	pass, err := passRepo.GetPassByTypeAndSerial(ctx, orgId, memberId, passType, serial)
+	if err != nil {
+		slog.Error("Error looking up pass", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error looking up pass",
+		})
+		return
+	}
+	if pass == nil {
+		// create pass if not exists
+		pass, err = passRepo.CreatePass(ctx, orgId, memberId, models.ApplePass{
+			PassTypeIdentifier: passType,
+			SerialNumber:       serial,
+			UpdatedAt:          time.Now().UnixMilli(),
+		})
+		if err != nil {
+			slog.Error("Error creating pass", "error", err)
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "Error creating pass",
+			})
+			return
+		}
+	}
+
+	deviceId := chi.URLParam(r, "deviceLibraryIdentifier")
+	authHeader := r.Header.Get("Authorization")
+	authToken := strings.ReplaceAll(authHeader, "ApplePass ", "")
+	var pushTokenInput inputs.PushTokenInput
+	json.NewDecoder(r.Body).Decode(&pushTokenInput)
+	_, err = passRepo.CreateDevice(ctx, orgId, memberId, models.ApplePassDevice{
+		DeviceLibraryIdentifier: deviceId,
+		PushToken:               pushTokenInput.PushToken,
+		AuthenticationToken:     authToken,
+		LinkedPass:              []string{pass.SerialNumber},
+	})
+	if err != nil {
+		slog.Error("Error creating device", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error creating device",
+		})
+		return
+	}
+	w.WriteHeader(http.StatusCreated)
+}
+
+func unregisterPass(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	memberRepo := repositories.GetMemberRepository()
+
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		slog.Error("Error looking up member", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error looking up member",
+		})
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Member not found",
+		})
+		return
+	}
+
+	// TODO: consider to remove the pass afterward or not (not neccessary atm)
+
+	passRepo := repositories.GetApplePassRepository()
+
+	deviceId := chi.URLParam(r, "deviceLibraryIdentifier")
+	device, err := passRepo.GetDeviceById(ctx, orgId, memberId, deviceId)
+	if err != nil {
+		slog.Error("Error looking up device", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error looking up device",
+		})
+		return
+	}
+	if device == nil {
+		// if device is nil somehow, gracefully return without doing anything further
+		return
+	}
+
+	err = passRepo.RemoveDevice(ctx, orgId, memberId, deviceId)
+	if err != nil {
+		slog.Error("Error removing device", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error removing device",
+		})
+		return
+	}
+}
+
+func getUpdatedPasses(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	memberRepo := repositories.GetMemberRepository()
+
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		slog.Error("Error looking up member", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error looking up member",
+		})
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Member not found",
+		})
+		return
+	}
+
+	passesUpdatedSince := r.URL.Query().Get("passesUpdatedSince")
+	passType := chi.URLParam(r, "passTypeIdentifier")
+	slog.Info("Getting updated passes", "since", passesUpdatedSince, "type", passType, "orgId", orgId, "memberId", memberId)
+
+	var updatedSince int64 = 0
+	if len(passesUpdatedSince) > 0 {
+		if unixMilli, err := strconv.ParseInt(passesUpdatedSince, 10, 64); err == nil && unixMilli > 0 {
+			updatedSince = unixMilli
+		}
+	}
+
+	passRepo := repositories.GetApplePassRepository()
+	passes, err := passRepo.GetPassByLastUpdate(ctx, orgId, memberId, passType, updatedSince)
+	if err != nil {
+		slog.Error("Error looking up passes", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "Error looking up passes",
+		})
+		return
+	}
+
+	if len(passes) == 0 {
+		// return 204 if no passes got updated
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
+	lastUpdated := utils.MaxBy(passes, func(element models.ApplePass) float64 { return float64(element.UpdatedAt) })
+	render.JSON(w, r, models.SerialNumbers{
+		SerialNumbers: utils.Map(passes, func(pass models.ApplePass) string { return pass.SerialNumber }),
+		LastUpdated:   fmt.Sprintf("%.0f", *lastUpdated),
+	})
+}

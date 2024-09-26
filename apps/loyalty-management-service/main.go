@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"oolio/loyalty-management-service/handlers"
+	applewallets "oolio/loyalty-management-service/routes/appleWallets"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
 	"oolio/loyalty-management-service/routes/events"
 	"oolio/loyalty-management-service/routes/members"
@@ -36,6 +37,7 @@ func main() {
 	r.Route("/organization/{orgId}/earning-rule", earningrules.Routes)
 	r.Route("/organization/{orgId}/reward-rule", rewardrules.Routes)
 	r.Route("/events/members", events.Routes)
+	r.Route("/apple-wallet/organization/{orgId}/members/{memberId}/v1", applewallets.Routes)
 
 	httpServer := &http.Server{
 		Addr:    fmt.Sprintf(":%s", port),

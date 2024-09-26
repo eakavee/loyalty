@@ -22,3 +22,30 @@ func TestMapArrayToString(t *testing.T) {
 		t.Error("Failed to convert array of objects to array of string")
 	}
 }
+
+func TestMaxBy(t *testing.T) {
+	type TestObj struct {
+		Value int
+	}
+	input := []TestObj{
+		{
+			Value: 2,
+		}, {
+			Value: 1,
+		}, {
+			Value: 4,
+		},
+	}
+	out := utils.MaxBy(input, func(element TestObj) float64 { return float64(element.Value) })
+	if *out != 4 {
+		t.Errorf("Max = %f, want 4", *out)
+	}
+	nilOut := utils.MaxBy(nil, func(element TestObj) float64 { return float64(element.Value) })
+	if nilOut != nil {
+		t.Errorf("Max = %f, want nil", *out)
+	}
+	nilOut = utils.MaxBy([]TestObj{}, func(element TestObj) float64 { return float64(element.Value) })
+	if nilOut != nil {
+		t.Errorf("Max = %f, want nil", *out)
+	}
+}
