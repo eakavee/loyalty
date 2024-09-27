@@ -47,6 +47,6 @@ export async function getCustomers(orgId: string) {
   });
 }
 
-export async function createData(data) {
+export async function createData(data: any) {
   return await dynamoLoyalty.batchPutItems(data);
 }

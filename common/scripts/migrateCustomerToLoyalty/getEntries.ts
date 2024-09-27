@@ -3,7 +3,8 @@ import { mapCustomerToLoyaltyMember, mapLoyaltyMemberBalance } from './utils';
 import { getCustomers } from './dataConnector';
 import * as path from 'path';
 
-let ORG_IDS = ['763feb8d-b93e-465c-af67-8e2c8aedb5d1'];
+// manually add org ids if you want to run the script for selected orgs only.
+let ORG_IDS = [];
 
 const handlers = async () => {
   const report = {
@@ -18,10 +19,12 @@ const handlers = async () => {
     ],
   };
 
+  // the line below runs the script for all organizations for a given environment.
   // ORG_IDS = await getAllOrganizationIds();
   ORG_IDS.map(async (orgId: string, index: number) => {
     console.log('start', index);
     const allCustomers = await getCustomers(orgId);
+    // below line can be replaced if you want to run the script for a organization you have a CSV file for.
     const mappedMembers = allCustomers.map(customer => {
       return mapCustomerToLoyaltyMember(customer);
     });
