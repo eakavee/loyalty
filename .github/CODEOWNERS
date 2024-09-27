@@ -31,3 +31,6 @@ go.work.sum @theoxtillpos
 # UI & Styling
 *.css @redception
 *.scss @redception
+
+# Apple Wallet implementation
+**/apple* @vantruong1810
