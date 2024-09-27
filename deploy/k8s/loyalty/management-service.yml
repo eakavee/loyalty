@@ -17,6 +17,15 @@ spec:
         app: loyalty-management-api
     spec:
       serviceAccountName: oolio-service-sa
+      volumes:
+        - name: apple-cert-secrets
+          secret:
+            secretName: management-secrets
+            items:
+              - key: apple_cert_pem
+                path: Certificate.pem
+              - key: apple_private_key_pem
+                path: PrivateKey.pem
       containers:
         - image: loyalty-management-service
           name: loyalty-management-service
@@ -48,6 +57,10 @@ spec:
                 configMapKeyRef:
                   name: default-env
                   key: AWS_REGION
+          volumeMounts:
+            - name: apple-cert-secrets
+              mountPath: /app/assets/apple-wallet
+              readOnly: true
 ---
 apiVersion: v1
 kind: Service
