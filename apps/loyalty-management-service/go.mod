@@ -53,6 +53,8 @@ require (
 	github.com/prometheus/client_model v0.5.0 // indirect
 	github.com/prometheus/common v0.48.0 // indirect
 	github.com/prometheus/procfs v0.12.0 // indirect
+	go.mozilla.org/pkcs7 v0.9.0
 	golang.org/x/sys v0.17.0 // indirect
 	google.golang.org/protobuf v1.32.0 // indirect
+	software.sslmate.com/src/go-pkcs12 v0.5.0
 )

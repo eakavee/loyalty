@@ -8,6 +8,7 @@ import (
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
 	"strconv"
 	"strings"
@@ -18,10 +19,74 @@ import (
 )
 
 func Routes(router chi.Router) {
+	router.Get("/pass", generatePass)
 	// TODO: authorization
 	router.Post("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", registerPass)
 	router.Delete("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", unregisterPass)
 	router.Get("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}", getUpdatedPasses)
+	router.Get("/passes/{passTypeIdentifier}/{serialNumber}", generatePass) // TODO: use personalized params
+}
+
+func generatePass(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	memberId := chi.URLParam(r, "memberId")
+
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting program", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting loyalty program",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if program == nil || !program.Enabled || program.PageSlug == nil || *program.PageSlug == "" {
+		render.Status(r, http.StatusNotFound)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Loyalty program not found or not enabled",
+			Status:  http.StatusText(http.StatusNotFound),
+		})
+		return
+	}
+
+	memberRepo := repositories.GetMemberRepository()
+	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	if err != nil {
+		slog.Error("Error getting member", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error getting member",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+	if member == nil {
+		render.Status(r, http.StatusNotFound)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusNotFound),
+			Message: fmt.Sprintf("Member with ID '%s' not found", memberId),
+		})
+		return
+	}
+
+	passZip, err := services.CreateSignedAndZippedPassArchive(ctx, w, r, program, member)
+	if err != nil {
+		slog.Error("Error generating pass", "error", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Error generating pass",
+			Status:  http.StatusText(http.StatusInternalServerError),
+		})
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/vnd.apple.pkpass")
+	w.Header().Set("Content-Disposition", "attachment; filename=pass.pkpass")
+	w.Header().Set("Content-Length", fmt.Sprintf("%d", len(passZip)))
+	w.Write(passZip)
 }
 
 func registerPass(w http.ResponseWriter, r *http.Request) {

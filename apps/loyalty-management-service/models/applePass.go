@@ -19,3 +19,42 @@ type SerialNumbers struct {
 	SerialNumbers []string `json:"serialNumbers"`
 	LastUpdated   string   `json:"lastUpdated"`
 }
+
+type ApplePassFields struct {
+	LogoText            *string `json:"logoText"`
+	Description         *string `json:"description,omitempty"`
+	FormatVersion       int     `json:"formatVersion"`
+	OrganizationName    string  `json:"organizationName"`
+	PassTypeIdentifier  string  `json:"passTypeIdentifier"`
+	SerialNumber        string  `json:"serialNumber"`
+	TeamIdentifier      string  `json:"teamIdentifier"`
+	BackgroundColor     *string `json:"backgroundColor,omitempty"`
+	LabelColor          *string `json:"labelColor,omitempty"`
+	ForegroundColor     *string `json:"foregroundColor,omitempty"`
+	Generic             Generic `json:"generic"`
+	Barcode             Barcode `json:"barcode"`
+	RelevantDate        *string `json:"relevantDate,omitempty"`
+	WebServiceURL       string  `json:"webServiceURL,omitempty"`
+	AuthenticationToken string  `json:"authenticationToken,omitempty"`
+}
+
+type Generic struct {
+	HeaderFields    *[]Field `json:"headerFields,omitempty"`
+	SecondaryFields []Field  `json:"secondaryFields,omitempty"`
+	AuxiliaryFields []Field  `json:"auxiliaryFields,omitempty"`
+	BackFields      []Field  `json:"backFields,omitempty"`
+}
+
+type Field struct {
+	Key           string  `json:"key"`
+	Label         string  `json:"label"`
+	Value         string  `json:"value"`
+	TextAlignment *string `json:"textAlignment,omitempty"`
+}
+
+type Barcode struct {
+	Format          string  `json:"format"`
+	Message         string  `json:"message"`
+	MessageEncoding string  `json:"messageEncoding"`
+	AltText         *string `json:"altText,omitempty"`
+}
