@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.60
+
+### Patch Changes
+
+- [#236](https://github.com/oolio-group/loyalty/pull/236) [`6da0a9e`](https://github.com/oolio-group/loyalty/commit/6da0a9e38f45ec56870d7785adc209202a0a7c91) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: embed assets at compile time instead of reading files
+
 ## 0.1.59
 
 ### Patch Changes

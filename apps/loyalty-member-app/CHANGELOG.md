@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.34
+
+### Patch Changes
+
+- [#233](https://github.com/oolio-group/loyalty/pull/233) [`bb92e2f`](https://github.com/oolio-group/loyalty/commit/bb92e2f574d457eb67846872f55aaeab3b8bd446) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: save pass to Apple Wallet
+
 ## 0.0.33
 
 ### Patch Changes
