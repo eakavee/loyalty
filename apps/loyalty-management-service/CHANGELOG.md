@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.59
+
+### Patch Changes
+
+- [#224](https://github.com/oolio-group/loyalty/pull/224) [`8e76c35`](https://github.com/oolio-group/loyalty/commit/8e76c357a6eaa5e37e0976438a0a42df74c2b685) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: generate apple wallet pass
+
 ## 0.1.58
 
 ### Patch Changes
