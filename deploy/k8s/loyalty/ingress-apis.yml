@@ -10,7 +10,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: loyalty-api-traefik
+  name: loyalty-secured-api-traefik
 spec:
   tls:
     - hosts:
@@ -21,6 +21,27 @@ spec:
       http:
         paths:
           - path: /api/v0
+            pathType: Prefix
+            backend:
+              service:
+                name: loyalty-management-api-svc
+                port:
+                  name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: loyalty-wallets-api-traefik
+spec:
+  tls:
+    - hosts:
+        - loyalty.oolio.dev
+      secretName: oolio-dev-loyalty-cert
+  rules:
+    - host: loyalty.oolio.dev
+      http:
+        paths:
+          - path: /api/v0/apple-wallet
             pathType: Prefix
             backend:
               service:
