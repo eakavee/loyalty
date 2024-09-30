@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { LoadingIndicator, LoyaltyBalance } from '@oolio-group/design-ui-react';
 
@@ -15,7 +16,7 @@ import { Tab, TabControl } from '@/components/TabControl/TabControl';
 import { HomeContent } from '@/lib/enums';
 import { RewardsList } from '@/components/RewardsList/RewardsList';
 import { ActivityLog } from '@/components/ActivityLog/ActivityLog';
-import { Suspense } from 'react';
+import { Wallets } from '@/components/Wallets/Wallets';
 
 // ----------------------------------------------------------------------
 
@@ -66,8 +67,7 @@ export default async function Member({
           containerStyles={styles.points}
         />
 
-        {/* TODO: Wallets will be enabled in next release */}
-        {/* <Wallets /> */}
+        <Wallets orgId={program.orgId} memberId={member.id} />
       </section>
       <section>
         <TabControl id="segments-activty">
