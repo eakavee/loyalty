@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	assets "oolio/loyalty-management-service/assets/apple-wallet"
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/utils"
@@ -105,17 +106,7 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 		files["icon.png"] = logoBytes
 		files["logo.png"] = logoBytes
 	} else {
-		defaultLogo := "assets/logo/oolio-brandmark-primary.png"
-		logo, err := os.Open(defaultLogo)
-		if err != nil {
-			return nil, err
-		}
-		defer logo.Close()
-
-		logoBytes, err := io.ReadAll(logo)
-		if err != nil {
-			return nil, err
-		}
+		logoBytes := assets.OolioLogo
 
 		files["icon.png"] = logoBytes
 		files["logo.png"] = logoBytes
@@ -163,10 +154,7 @@ func getSigningKey() (*utils.SigningInformation, error) {
 		return cachedSigingKey, nil
 	}
 
-	appleWWDRCAFile, err := os.ReadFile("assets/apple-wallet/AppleWWDRMPCA1G1.cer")
-	if err != nil {
-		return nil, err
-	}
+	appleWWDRCAFile := assets.AppleWWDRCAFile
 
 	privateKeyFile, err := os.ReadFile("assets/apple-wallet/PrivateKey.pem")
 	if err != nil {
