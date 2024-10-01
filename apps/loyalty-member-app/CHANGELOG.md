@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.35
+
+### Patch Changes
+
+- [#240](https://github.com/oolio-group/loyalty/pull/240) [`2d55d14`](https://github.com/oolio-group/loyalty/commit/2d55d14137cac7f69a5ae9922729a13656f0ac21) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: invalidate pass cache after 30s
+
 ## 0.0.34
 
 ### Patch Changes

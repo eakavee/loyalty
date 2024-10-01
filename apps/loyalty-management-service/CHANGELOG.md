@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.61
+
+### Patch Changes
+
+- [#242](https://github.com/oolio-group/loyalty/pull/242) [`df23ff4`](https://github.com/oolio-group/loyalty/commit/df23ff447ff85648d83c92552ed49e9cfe5945b5) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add loyalty service API URL
+
 ## 0.1.60
 
 ### Patch Changes
