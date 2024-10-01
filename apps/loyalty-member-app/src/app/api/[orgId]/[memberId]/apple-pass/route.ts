@@ -3,6 +3,9 @@ import type { NextRequest } from 'next/server';
 
 import { CONFIG } from '@/config-global';
 
+// cache passes for 30 seconds
+export const revalidate = 30;
+
 interface Params {
   orgId: string;
   memberId: string;
