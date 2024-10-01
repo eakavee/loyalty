@@ -64,7 +64,7 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 				{Key: "member_since", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
 		},
-		WebServiceURL:       fmt.Sprintf("https://%s/api/v0/apple-wallet/organization/%s/members/%s/", r.Host, program.GetOrgId(), member.ID),
+		WebServiceURL:       fmt.Sprintf("%s/apple-wallet/organization/%s/members/%s", os.Getenv("LOYALTY_SERVICE_API_URL"), program.GetOrgId(), member.ID),
 		AuthenticationToken: os.Getenv("APPLE_AUTH_TOKEN"),
 	}
 

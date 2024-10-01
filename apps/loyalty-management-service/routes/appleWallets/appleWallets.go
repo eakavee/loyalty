@@ -3,6 +3,7 @@ package applewallets
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/models"
@@ -25,6 +26,20 @@ func Routes(router chi.Router) {
 	router.Delete("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}/{serialNumber}", unregisterPass)
 	router.Get("/devices/{deviceLibraryIdentifier}/registrations/{passTypeIdentifier}", getUpdatedPasses)
 	router.Get("/passes/{passTypeIdentifier}/{serialNumber}", generatePass) // TODO: use personalized params
+	router.Post("/log", logRequest)
+}
+
+func logRequest(w http.ResponseWriter, r *http.Request) {
+	// Read the body
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		slog.Error("Apple Pass Request", "Error reading request body", err)
+		return
+	}
+
+	// Log the body
+	slog.Info("Apple Pass Request", "info", string(body))
+
 }
 
 func generatePass(w http.ResponseWriter, r *http.Request) {
