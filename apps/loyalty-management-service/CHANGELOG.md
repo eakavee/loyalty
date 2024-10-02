@@ -1,5 +1,15 @@
 # @oolio/loyalty-management-service
 
+## 0.1.64
+
+### Patch Changes
+
+- [#249](https://github.com/oolio-group/loyalty/pull/249) [`bced0e9`](https://github.com/oolio-group/loyalty/commit/bced0e9876f2d287382b0303979f92a73c761c96) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: update message during push notifcation to update Apple pass
+
+- [#248](https://github.com/oolio-group/loyalty/pull/248) [`8fdea3e`](https://github.com/oolio-group/loyalty/commit/8fdea3ea9d704dd8244478a6166437c51acc7c6c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: add last-modified header for returned pass
+
+  - Fix Pass notification trigger for point adjustment action
+
 ## 0.1.63
 
 ### Patch Changes
