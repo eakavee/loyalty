@@ -299,6 +299,7 @@ func getUpdatedPasses(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lastUpdated := utils.MaxBy(passes, func(element models.ApplePass) float64 { return float64(element.UpdatedAt) })
+	w.Header().Add("last-modified", time.UnixMilli(int64(*lastUpdated)).Format(http.TimeFormat))
 	render.JSON(w, r, models.SerialNumbers{
 		SerialNumbers: utils.Map(passes, func(pass models.ApplePass) string { return pass.SerialNumber }),
 		LastUpdated:   fmt.Sprintf("%.0f", *lastUpdated),
