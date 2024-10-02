@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.63
+
+### Patch Changes
+
+- [#246](https://github.com/oolio-group/loyalty/pull/246) [`40e1e22`](https://github.com/oolio-group/loyalty/commit/40e1e223e6dc5bb8e438b16c1051d700a382826c) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: add last-modified header for updated pass endpoint
+
 ## 0.1.62
 
 ### Patch Changes
