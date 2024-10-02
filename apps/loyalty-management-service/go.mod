@@ -48,6 +48,7 @@ require (
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.2.0 // indirect
 	github.com/go-playground/validator/v10 v10.19.0
+	github.com/golang-jwt/jwt/v4 v4.5.0
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	github.com/novuhq/go-novu v0.1.2
 	github.com/prometheus/client_model v0.5.0 // indirect

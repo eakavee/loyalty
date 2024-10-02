@@ -20,6 +20,17 @@ func GetApplePassRepository() *ApplePassRepository {
 	return passRepo
 }
 
+func (repo ApplePassRepository) GetPassByMemberIdAndSerial(ctx context.Context, orgId string, memberId string, serial string) (*models.ApplePass, error) {
+	pk := fmt.Sprintf("org#%s", orgId)
+	sk := fmt.Sprintf("member#%s#applepass#serial#%s", memberId, serial)
+	var out models.ApplePass
+	err, found := db.GetItem(ctx, dynago.StringValue(pk), dynago.StringValue(sk), &out)
+	if err != nil || !found {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (repo ApplePassRepository) GetPassByTypeAndSerial(ctx context.Context, orgId string, memberId string, passType string, serial string) (*models.ApplePass, error) {
 	conditions := "gs1pk = :gs1pk AND gs1sk = :gs1sk"
 	values := map[string]dynago.Attribute{
@@ -59,6 +70,18 @@ func (repo ApplePassRepository) CreatePass(ctx context.Context, orgId string, me
 	return &model, nil
 }
 
+func (repo ApplePassRepository) UpdateLastUpdatePass(ctx context.Context, orgId string, memberId string, pass models.ApplePass, lastUpdate int64) (*models.ApplePass, error) {
+	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))
+	sk := dynago.StringValue(fmt.Sprintf("member#%s#applepass#serial#%s", memberId, pass.SerialNumber))
+	pass.UpdatedAt = lastUpdate
+
+	if err := db.PutItem(ctx, pk, sk, pass); err != nil {
+		return nil, err
+	}
+
+	return &pass, nil
+}
+
 func (repo ApplePassRepository) GetPassByLastUpdate(ctx context.Context, orgId string, memberId string, passType string, lastUpdate int64) ([]models.ApplePass, error) {
 	conditions := "gs1pk = :gs1pk AND begins_with(gs1sk, :gs1sk)"
 	values := map[string]dynago.Attribute{
@@ -88,6 +111,21 @@ func (repo ApplePassRepository) GetDeviceById(ctx context.Context, orgId string,
 		return nil, err
 	}
 	return &out, nil
+}
+
+func (repo ApplePassRepository) GetDevicesByMemberId(ctx context.Context, orgId string, memberId string) ([]models.ApplePassDevice, error) {
+	conditions := "pk = :pk AND begins_with(sk, :sk)"
+	values := map[string]dynago.Attribute{
+		":pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk": dynago.StringValue(fmt.Sprintf("member#%s#applepass#device#", memberId)),
+	}
+	var out []models.ApplePassDevice
+	_, err := db.Query(ctx, conditions, values, &out)
+	if err != nil {
+		return nil, err
+	}
+
+	return out, nil
 }
 
 func (repo ApplePassRepository) CreateDevice(ctx context.Context, orgId string, memberId string, device models.ApplePassDevice) (*models.ApplePassDevice, error) {

@@ -11,6 +11,7 @@ import (
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/routes/members"
+	"oolio/loyalty-management-service/services"
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -119,6 +120,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+		go services.PushNotifications(context.Background(), *member, "Point updated", "You have earned points!")
 
 		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
@@ -136,6 +138,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 
 			if len(newReward) > 0 {
 				go members.SendUnlockRewardNotifications(context.Background(), member.GetOrgId(), *member, newReward)
+				go services.PushNotifications(context.Background(), *member, "Unlock rewards", "You have unlocked rewards!")
 			}
 		}
 	}

@@ -26,6 +26,8 @@ spec:
                 path: Certificate.pem
               - key: apple_private_key_pem
                 path: PrivateKey.pem
+              - key: apple_auth_key_p8
+                path: AuthKey.p8
       containers:
         - image: loyalty-management-service
           name: loyalty-management-service

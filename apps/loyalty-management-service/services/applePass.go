@@ -1,20 +1,28 @@
 package services
 
 import (
+	"bytes"
 	"context"
+	"crypto/ecdsa"
 	"crypto/rsa"
 	"crypto/sha1"
 	"crypto/x509"
 	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	assets "oolio/loyalty-management-service/assets/apple-wallet"
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/utils"
 	"os"
+	"time"
+
+	"github.com/golang-jwt/jwt/v4"
 )
 
 var cachedSigingKey *utils.SigningInformation
@@ -46,9 +54,15 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 			MessageEncoding: "ISO-8859-1",
 			AltText:         &member.Code,
 		},
+		UserInfo: &map[string]string{
+			"memberName":     fmt.Sprintf("%s %s", member.FirstName, member.LastName),
+			"loyaltyNumber":  member.Code,
+			"loyaltyPoints":  fmt.Sprintf("%d", rewardList.AvailableBalance),
+			"loyaltyRewards": fmt.Sprintf("%d", len(rewardList.AvailableRewards)),
+		},
 		Generic: models.Generic{
 			HeaderFields: &[]models.Field{
-				{Key: "points", Label: "Points", Value: fmt.Sprintf("%d", rewardList.AvailableBalance)},
+				{Key: "points", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance)},
 			},
 			SecondaryFields: []models.Field{
 				{Key: "name", Label: "Name", Value: member.FirstName + " " + member.LastName},
@@ -59,9 +73,9 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 			},
 			BackFields: []models.Field{
 				{Key: "member_code", Label: "Membership number", Value: member.Code},
-				{Key: "points", Label: "Points", Value: fmt.Sprintf("%d", rewardList.AvailableBalance)},
+				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance)},
 				{Key: "rewards_url", Label: "Your rewards", Value: rewardUrl},
-				{Key: "member_since", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
+				{Key: "member_since_back", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
 		},
 		WebServiceURL:       fmt.Sprintf("%s/apple-wallet/organization/%s/members/%s", os.Getenv("LOYALTY_SERVICE_API_URL"), program.GetOrgId(), member.ID),
@@ -196,4 +210,179 @@ func getSigningKey() (*utils.SigningInformation, error) {
 	}
 
 	return cachedSigingKey, nil
+}
+
+// Load private key from .p8 file
+func loadPrivateKey() (*ecdsa.PrivateKey, error) {
+	keyData, err := os.ReadFile("assets/apple-wallet/AuthKey.p8")
+	if err != nil {
+		return nil, err
+	}
+
+	block, _ := pem.Decode(keyData)
+	if block == nil {
+		return nil, errors.New("failed to decode PEM block containing key")
+	}
+
+	// Parse the PKCS8 private key
+	key, err := x509.ParsePKCS8PrivateKey(block.Bytes)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse PKCS8 private key: %w", err)
+	}
+
+	// Type assert to *ecdsa.PrivateKey, as this is what APNs requires
+	ecdsaKey, ok := key.(*ecdsa.PrivateKey)
+	if !ok {
+		return nil, errors.New("not an ECDSA private key")
+	}
+
+	return ecdsaKey, nil
+}
+
+// Generate JWT token
+func generateJWTToken(keyID string, teamID string) (string, error) {
+	privateKey, err := loadPrivateKey()
+	if err != nil {
+		return "", err
+	}
+
+	// Create the JWT claims, which includes the token expiry time
+	claims := jwt.MapClaims{
+		"iss": teamID,
+		"iat": time.Now().Unix(),
+	}
+
+	// Create a new token
+	token := jwt.NewWithClaims(jwt.SigningMethodES256, claims)
+
+	// Add the key ID header
+	token.Header["kid"] = keyID
+
+	// Sign the token with the private key
+	return token.SignedString(privateKey)
+}
+
+// AlertPayload defines the structure of the notification payload
+type AlertPayload struct {
+	Aps ApsPayload `json:"aps"`
+}
+
+// ApsPayload defines the aps structure for an alert notification
+type ApsPayload struct {
+	Alert AlertBody `json:"alert"`
+	Sound string    `json:"sound,omitempty"`
+	Badge int       `json:"badge,omitempty"`
+}
+
+// AlertBody defines the structure of the alert body
+type AlertBody struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+}
+
+func PushNotifications(ctx context.Context, member models.Member, title string, body string) {
+	orgId := member.GetOrgId()
+	memberId := member.ID
+	programRepo := repositories.GetProgramRepository()
+	program, err := programRepo.GetProgram(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting program", "error", err)
+		return
+	}
+
+	if program == nil || !program.Enabled || program.PageSlug == nil || *program.PageSlug == "" {
+		return
+	}
+
+	// Generate JWT Token
+	jwtToken, err := generateJWTToken(os.Getenv("APPLE_KEY_ID"), os.Getenv("APPLE_TEAM_ID"))
+	if err != nil {
+		slog.Error("Error generating JWT token", "error", err)
+		return
+	}
+
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+	}
+
+	// Create the alert payload
+	payload := AlertPayload{
+		Aps: ApsPayload{
+			Alert: AlertBody{
+				Title: title,
+				Body:  body,
+			},
+			// Sound: "default",
+			Badge: 1,
+		},
+	}
+
+	// Marshal the payload into JSON
+	payloadBytes, err := json.Marshal(payload)
+	if err != nil {
+		slog.Error("Error during post request to Apple", "error", err)
+		return
+	}
+
+	// Get Device IDs for this member
+	applePassRepo := repositories.GetApplePassRepository()
+	devices, err := applePassRepo.GetDevicesByMemberId(ctx, orgId, memberId)
+	if err != nil {
+		slog.Error("Error during get devices by member id", "error", err)
+		return
+	}
+
+	// Get pass by serial/code
+	pass, err := applePassRepo.GetPassByMemberIdAndSerial(ctx, orgId, memberId, member.Code)
+	if err != nil || pass == nil {
+		slog.Error("Error during get Pass to Update LastUpdate", "error", err)
+		return
+	}
+
+	// Flag to check pushed notification successfully
+	isPushed := false
+	// Loop and send the push notification to all devices
+	for _, device := range devices {
+		url := "https://api.push.apple.com/3/device/" + device.PushToken
+
+		// Create the HTTP request
+		req, err := http.NewRequest("POST", url, bytes.NewBuffer(payloadBytes))
+		if err != nil {
+			slog.Error("Error during post request to Apple", "error", err)
+			return
+		}
+
+		// Set headers
+		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", jwtToken))
+		req.Header.Set("apns-topic", pass.PassTypeIdentifier)
+		req.Header.Set("apns-push-type", "alert")
+		req.Header.Set("Content-Type", "application/json")
+
+		// Send the request
+		resp, err := client.Do(req)
+		if err != nil {
+			slog.Error("Error during post request to Apple", "error", err)
+			continue
+		}
+		defer resp.Body.Close()
+
+		if resp.StatusCode == http.StatusGone {
+			// Member is un-registered, delete from DB
+			applePassRepo.RemoveDevice(ctx, orgId, memberId, device.DeviceLibraryIdentifier)
+			continue
+		}
+
+		if resp.StatusCode != http.StatusOK {
+			slog.Error("Error during post request to Apple", "error", err)
+			continue
+		}
+
+		isPushed = true
+	}
+
+	if isPushed {
+		// Set ApplePass.UpdatedAt
+		applePassRepo.UpdateLastUpdatePass(ctx, orgId, memberId, *pass, time.Now().UnixMilli())
+	}
+
 }

@@ -11,3 +11,4 @@ data:
   STORAGE_BUCKET: oolio-loyalty-storage-test
   APPLE_PASS_TYPE_ID: pass.io.oolio.loyalty.test
   APPLE_TEAM_ID: 5BRLH95UCS
+  APPLE_KEY_ID: LF54PB9LZT
