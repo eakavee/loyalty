@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.62
+
+### Patch Changes
+
+- [#239](https://github.com/oolio-group/loyalty/pull/239) [`4dbeea7`](https://github.com/oolio-group/loyalty/commit/4dbeea7c8fa6d86954d5ba6179c28fb97888f50a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: push notifcation to update Apple pass
+
 ## 0.1.61
 
 ### Patch Changes

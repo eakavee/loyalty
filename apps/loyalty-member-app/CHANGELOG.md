@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.36
+
+### Patch Changes
+
+- [#244](https://github.com/oolio-group/loyalty/pull/244) [`af429cf`](https://github.com/oolio-group/loyalty/commit/af429cfc003335a873b20900884a71295ef8d6de) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: remove profile page overflowing white bar
+
 ## 0.0.35
 
 ### Patch Changes
