@@ -47,10 +47,12 @@ type Generic struct {
 }
 
 type Field struct {
-	Key           string  `json:"key"`
-	Label         string  `json:"label"`
-	Value         string  `json:"value"`
-	TextAlignment *string `json:"textAlignment,omitempty"`
+	Key             string      `json:"key"`
+	Label           string      `json:"label"`
+	Value           interface{} `json:"value"`
+	AttributedValue interface{} `json:"attributedValue,omitempty"`
+	TextAlignment   *string     `json:"textAlignment,omitempty"`
+	ChangeMessage   string      `json:"changeMessage,omitempty"`
 }
 
 type Barcode struct {

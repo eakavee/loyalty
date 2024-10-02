@@ -66,15 +66,15 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 			},
 			SecondaryFields: []models.Field{
 				{Key: "name", Label: "Name", Value: member.FirstName + " " + member.LastName},
-				{Key: "rewards", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards))},
+				{Key: "rewards", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards)), ChangeMessage: "You now have a total of %@ rewards!"},
 			},
 			AuxiliaryFields: []models.Field{
 				{Key: "member_since", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
 			BackFields: []models.Field{
 				{Key: "member_code", Label: "Membership number", Value: member.Code},
-				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance)},
-				{Key: "rewards_url", Label: "Your rewards", Value: rewardUrl},
+				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance), ChangeMessage: fmt.Sprintf("Your new %s balance is %%@", program.PluralTerm)},
+				{Key: "rewards_url", Label: "Your rewards", Value: rewardUrl, AttributedValue: fmt.Sprintf("<a href='%s'>See more</a>", rewardUrl)},
 				{Key: "member_since_back", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
 		},
