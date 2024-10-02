@@ -87,6 +87,24 @@ func generatePass(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	passTypeIdentifier := chi.URLParam(r, "passTypeIdentifier")
+	serialNumber := chi.URLParam(r, "serialNumber")
+	if len(passTypeIdentifier) > 0 && len(serialNumber) > 0 {
+		passRepo := repositories.GetApplePassRepository()
+		pass, err := passRepo.GetPassByTypeAndSerial(ctx, orgId, memberId, passTypeIdentifier, serialNumber)
+		if err != nil {
+			slog.Error("Error getting pass", "error", err)
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Message: "Error getting pass",
+				Status:  http.StatusText(http.StatusInternalServerError),
+			})
+			return
+		}
+		// add last-modified header
+		w.Header().Add("last-modified", time.UnixMilli(pass.UpdatedAt).Format(http.TimeFormat))
+	}
+
 	passZip, err := services.CreateSignedAndZippedPassArchive(ctx, w, r, program, member)
 	if err != nil {
 		slog.Error("Error generating pass", "error", err)
@@ -299,7 +317,6 @@ func getUpdatedPasses(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lastUpdated := utils.MaxBy(passes, func(element models.ApplePass) float64 { return float64(element.UpdatedAt) })
-	w.Header().Add("last-modified", time.UnixMilli(int64(*lastUpdated)).Format(http.TimeFormat))
 	render.JSON(w, r, models.SerialNumbers{
 		SerialNumbers: utils.Map(passes, func(pass models.ApplePass) string { return pass.SerialNumber }),
 		LastUpdated:   fmt.Sprintf("%.0f", *lastUpdated),

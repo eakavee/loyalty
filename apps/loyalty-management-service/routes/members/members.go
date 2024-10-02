@@ -1019,8 +1019,8 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
-	if pointsChanged > 0 {
-		go services.PushNotifications(context.Background(), *member, "Point updated", "You have earned points!")
+	if pointsChanged != 0 {
+		go services.PushNotifications(context.Background(), *member, "Point updated", "Your balance has been updated!")
 	}
 
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")
