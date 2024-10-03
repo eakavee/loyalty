@@ -16,7 +16,7 @@ import (
 
 func CalculatePointsForOrder(ctx context.Context, orgId string, order models.Order) (int32, error) {
 	earningRulesRepo := repositories.GetEarningRuleRepository()
-	allRules, err := earningRulesRepo.GetAllEarningRules(ctx, orgId)
+	allRules, err := earningRulesRepo.GetAllEarningRules(ctx, orgId, order.PosLocationId)
 	if err != nil {
 		return 0, err
 	}

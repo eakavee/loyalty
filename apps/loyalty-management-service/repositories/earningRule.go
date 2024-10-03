@@ -24,7 +24,7 @@ func GetEarningRuleRepository() *EarningRuleRepository {
 	return earningRuleInstance
 }
 
-func (r EarningRuleRepository) GetEarningRules(ctx context.Context, orgId string, cursor string, limit int32) (*models.CursorPage[models.EarningRule], error) {
+func (r EarningRuleRepository) GetEarningRules(ctx context.Context, orgId string, cursor string, limit int32, locationId string) (*models.CursorPage[models.EarningRule], error) {
 	condition := "pk = :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{
 		":pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
@@ -39,7 +39,15 @@ func (r EarningRuleRepository) GetEarningRules(ctx context.Context, orgId string
 	var out []models.EarningRule
 
 	// <> checks if isDeleted is not equal to TRUE
-	var filterExp string = "isDeleted <> :isDeleted"
+	var filterExp string
+
+	if len(locationId) == 0 {
+		filterExp = "isDeleted <> :isDeleted"
+	} else {
+		values[":locationId"] = dynago.StringValue(locationId)
+		filterExp = "isDeleted <> :isDeleted AND contains(locations, :locationId)"
+	}
+
 	values[":isDeleted"] = dynago.BoolValue(bool(true))
 
 	opts := []dynago.QueryOptions{
@@ -141,14 +149,23 @@ func (r EarningRuleRepository) DeleteEarningRule(ctx context.Context, earningRul
 	return nil, nil
 }
 
-func (r EarningRuleRepository) GetAllEarningRules(ctx context.Context, orgId string) ([]models.EarningRule, error) {
+func (r EarningRuleRepository) GetAllEarningRules(ctx context.Context, orgId string, locationId string) ([]models.EarningRule, error) {
 	conditions := "pk = :pk AND begins_with(sk, :sk)"
 	values := map[string]dynago.Attribute{
 		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
 		":sk":        dynago.StringValue("earningrule#"),
 		":isDeleted": dynago.BoolValue(true),
 	}
-	filter := "isDeleted <> :isDeleted"
+
+	var filter string
+
+	if len(locationId) == 0 {
+		filter = "isDeleted <> :isDeleted"
+	} else {
+		values[":locationId"] = dynago.StringValue(locationId)
+		filter = "isDeleted <> :isDeleted AND contains(locations, :locationId)"
+	}
+
 	var out []models.EarningRule
 	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {
 		return nil, err

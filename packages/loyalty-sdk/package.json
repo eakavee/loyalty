@@ -44,6 +44,6 @@
     "typescript": "5.1.6"
   },
   "dependencies": {
-    "@oolio-group/oom-types": "1.5.7"
+    "@oolio-group/oom-types": "1.7.18"
   }
 }

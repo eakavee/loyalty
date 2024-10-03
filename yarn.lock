@@ -2516,11 +2516,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@oolio-group/loyalty-sdk@0.0.28, @oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
+"@oolio-group/loyalty-sdk@0.0.30, @oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
   version: 0.0.0-use.local
   resolution: "@oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk"
   dependencies:
-    "@oolio-group/oom-types": 1.5.7
+    "@oolio-group/oom-types": 1.7.18
     "@types/jest": 29.5.12
     "@types/node": ^18.0.0
     "@typescript-eslint/eslint-plugin": 6.7.4
@@ -2541,10 +2541,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@oolio-group/oom-types@npm:1.5.7":
-  version: 1.5.7
-  resolution: "@oolio-group/oom-types@npm:1.5.7::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Foom-types%2F1.5.7%2Fe05c3db657fb32fbfeba7bd6109cbb6fecab3923"
-  checksum: ea2c421cf933153b1d7dd1d62485b6025f870c746b0e2488972e07fb606d3746d6206603c6426f6cfb4792ef02a45a3315e3795af9ea1ce64f7ce2c576035a69
+"@oolio-group/oom-types@npm:1.7.18":
+  version: 1.7.18
+  resolution: "@oolio-group/oom-types@npm:1.7.18::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Foom-types%2F1.7.18%2Fae31688a60fb2bf0958397af0e351a65c08cd442"
+  checksum: 6aaf331c7a869b5db78c557585bfdc8048dda0a0f9f79e6ac8106021b3b9ca00ebef036e91b4f0531d6506952f650796889db5be39f87f9940348a1e9cb5b6f5
   languageName: node
   linkType: hard
 
@@ -2613,7 +2613,7 @@ __metadata:
     "@oolio-group/design-common": 0.1.10
     "@oolio-group/design-ui-react": 0.15.15
     "@oolio-group/localization": 8.0.30
-    "@oolio-group/loyalty-sdk": 0.0.28
+    "@oolio-group/loyalty-sdk": 0.0.30
     "@react-email/components": 0.0.22
     "@types/node": ^20
     "@types/react": 18.3.0

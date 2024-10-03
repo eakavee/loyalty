@@ -293,10 +293,11 @@ export class LoyaltyApi {
     );
   }
 
-  public getEarningRules(limit?: number, cursor?: string) {
+  public getEarningRules(limit?: number, cursor?: string, locationId?: string) {
     return this.request<Pageable<EarningRule>>(`/earning-rule`, 'GET', {
       limit: limit?.toString(),
       cursor,
+      locationId,
     });
   }
 

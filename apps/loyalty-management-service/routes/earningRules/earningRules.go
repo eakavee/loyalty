@@ -26,6 +26,7 @@ func getEarningRules(w http.ResponseWriter, r *http.Request) {
 	orgId := chi.URLParam(r, "orgId")
 	cursor := r.URL.Query().Get("cursor")
 	limit := int32(20)
+	locationId := r.URL.Query().Get("locationId")
 
 	if r.URL.Query().Has("limit") {
 		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
@@ -33,7 +34,7 @@ func getEarningRules(w http.ResponseWriter, r *http.Request) {
 	}
 	repo := repositories.GetEarningRuleRepository()
 
-	earningRules, err := repo.GetEarningRules(ctx, orgId, cursor, limit)
+	earningRules, err := repo.GetEarningRules(ctx, orgId, cursor, limit, locationId)
 	if err != nil {
 		log.Printf("Error getting earning rules: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)

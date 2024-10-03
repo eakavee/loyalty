@@ -1379,6 +1379,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {

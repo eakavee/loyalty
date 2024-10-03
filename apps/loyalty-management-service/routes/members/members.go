@@ -131,7 +131,7 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 	}
 
 	earningRepo := repositories.GetEarningRuleRepository()
-	rules, err := earningRepo.GetAllEarningRules(ctx, orgId)
+	rules, err := earningRepo.GetAllEarningRules(ctx, orgId, "")
 	if err != nil {
 		slog.Error("Error getting earning rules", err)
 		return
