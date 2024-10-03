@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.32
+
+### Patch Changes
+
+- [#255](https://github.com/oolio-group/loyalty/pull/255) [`844b7cd`](https://github.com/oolio-group/loyalty/commit/844b7cd555201cad05567893bf529a211048d54c) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: bump OOM version for loyalty SDK
+
 ## 0.0.31
 
 ### Patch Changes
