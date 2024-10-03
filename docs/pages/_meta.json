@@ -14,5 +14,7 @@
     }
   },
   "problem-statements": "Problem Statements And Proposals",
-  "specs": "Technical Specifications and Designs"
+  "specs": "Technical Specifications and Designs",
+  "sdk-integration": "SDK Integration",
+  "migration": "Migration"
 }
