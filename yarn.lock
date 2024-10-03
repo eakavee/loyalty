@@ -2520,7 +2520,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk"
   dependencies:
-    "@oolio-group/oom-types": 1.7.18
+    "@oolio-group/oom-types": 1.7.21
     "@types/jest": 29.5.12
     "@types/node": ^18.0.0
     "@typescript-eslint/eslint-plugin": 6.7.4
@@ -2530,6 +2530,8 @@ __metadata:
     jest-fetch-mock: 3.0.3
     ts-jest: 29.1.4
     typescript: 5.1.6
+  peerDependencies:
+    "@oolio-group/oom-types": "*"
   languageName: unknown
   linkType: soft
 
@@ -2541,10 +2543,10 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@oolio-group/oom-types@npm:1.7.18":
-  version: 1.7.18
-  resolution: "@oolio-group/oom-types@npm:1.7.18::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Foom-types%2F1.7.18%2Fae31688a60fb2bf0958397af0e351a65c08cd442"
-  checksum: 6aaf331c7a869b5db78c557585bfdc8048dda0a0f9f79e6ac8106021b3b9ca00ebef036e91b4f0531d6506952f650796889db5be39f87f9940348a1e9cb5b6f5
+"@oolio-group/oom-types@npm:1.7.21":
+  version: 1.7.21
+  resolution: "@oolio-group/oom-types@npm:1.7.21::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Foom-types%2F1.7.21%2F1006824524e33e0fc398672a90aa5af03a05a79d"
+  checksum: bc3587698a42f5b2698eb8c1d22e5dd17eb40a54df357b6096be26f9903c753a5c414534429107798c04827ac51c5feb29adbb7438c8e2e580fe9c9d89bcc450
   languageName: node
   linkType: hard
 

@@ -33,6 +33,7 @@
     }
   },
   "devDependencies": {
+    "@oolio-group/oom-types": "1.7.21",
     "@types/jest": "29.5.12",
     "@types/node": "^18.0.0",
     "@typescript-eslint/eslint-plugin": "6.7.4",
@@ -43,7 +44,7 @@
     "ts-jest": "29.1.4",
     "typescript": "5.1.6"
   },
-  "dependencies": {
-    "@oolio-group/oom-types": "1.7.18"
+  "peerDependencies": {
+    "@oolio-group/oom-types": "*"
   }
 }
