@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.66
+
+### Patch Changes
+
+- [#253](https://github.com/oolio-group/loyalty/pull/253) [`1649485`](https://github.com/oolio-group/loyalty/commit/16494855c5665ca9f07a31f9ab86e3dac720e0b5) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: unable to request to APNS for pass notification
+
 ## 0.1.65
 
 ### Patch Changes
