@@ -1020,7 +1020,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if pointsChanged != 0 {
-		go services.PushNotifications(context.Background(), *member, "Point updated", "Your balance has been updated!")
+		go services.PushPassUpdates(context.Background(), *member)
 	}
 
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")
@@ -1039,7 +1039,6 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 
 		if len(newReward) > 0 {
 			go SendUnlockRewardNotifications(context.Background(), orgId, *member, newReward)
-			go services.PushNotifications(context.Background(), *member, "Unlock rewards", "You have unlocked rewards!")
 		}
 	}
 

@@ -60,6 +60,17 @@ func (m Member) GetOrgId() string {
 	return strings.ReplaceAll(m.Pk, "org#", "")
 }
 
+func (m Member) GetName() string {
+	if m.FirstName != "" {
+		return m.FirstName
+	}
+	return m.LastName
+}
+
+func (m Member) GetFullName() string {
+	return strings.TrimSpace(m.FirstName + " " + m.LastName)
+}
+
 type PhoneNumber string
 
 func (p PhoneNumber) Format() PhoneNumber {

@@ -120,7 +120,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
-		go services.PushNotifications(context.Background(), *member, "Point updated", "You have earned points!")
+		go services.PushPassUpdates(context.Background(), *member)
 
 		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
@@ -138,7 +138,6 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 
 			if len(newReward) > 0 {
 				go members.SendUnlockRewardNotifications(context.Background(), member.GetOrgId(), *member, newReward)
-				go services.PushNotifications(context.Background(), *member, "Unlock rewards", "You have unlocked rewards!")
 			}
 		}
 	}

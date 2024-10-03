@@ -21,22 +21,21 @@ type SerialNumbers struct {
 }
 
 type ApplePassFields struct {
-	LogoText            *string            `json:"logoText"`
-	Description         *string            `json:"description,omitempty"`
-	FormatVersion       int                `json:"formatVersion"`
-	OrganizationName    string             `json:"organizationName"`
-	PassTypeIdentifier  string             `json:"passTypeIdentifier"`
-	SerialNumber        string             `json:"serialNumber"`
-	TeamIdentifier      string             `json:"teamIdentifier"`
-	BackgroundColor     *string            `json:"backgroundColor,omitempty"`
-	LabelColor          *string            `json:"labelColor,omitempty"`
-	ForegroundColor     *string            `json:"foregroundColor,omitempty"`
-	Generic             Generic            `json:"generic"`
-	Barcode             Barcode            `json:"barcode"`
-	RelevantDate        *string            `json:"relevantDate,omitempty"`
-	WebServiceURL       string             `json:"webServiceURL,omitempty"`
-	AuthenticationToken string             `json:"authenticationToken,omitempty"`
-	UserInfo            *map[string]string `json:"userInfo,omitempty"`
+	LogoText            *string `json:"logoText"`
+	Description         *string `json:"description,omitempty"`
+	FormatVersion       int     `json:"formatVersion"`
+	OrganizationName    string  `json:"organizationName"`
+	PassTypeIdentifier  string  `json:"passTypeIdentifier"`
+	SerialNumber        string  `json:"serialNumber"`
+	TeamIdentifier      string  `json:"teamIdentifier"`
+	BackgroundColor     *string `json:"backgroundColor,omitempty"`
+	LabelColor          *string `json:"labelColor,omitempty"`
+	ForegroundColor     *string `json:"foregroundColor,omitempty"`
+	Generic             Generic `json:"generic"`
+	Barcode             Barcode `json:"barcode"`
+	RelevantDate        *string `json:"relevantDate,omitempty"`
+	WebServiceURL       string  `json:"webServiceURL,omitempty"`
+	AuthenticationToken string  `json:"authenticationToken,omitempty"`
 }
 
 type Generic struct {

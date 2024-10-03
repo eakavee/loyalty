@@ -54,26 +54,20 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 			MessageEncoding: "ISO-8859-1",
 			AltText:         &member.Code,
 		},
-		UserInfo: &map[string]string{
-			"memberName":     fmt.Sprintf("%s %s", member.FirstName, member.LastName),
-			"loyaltyNumber":  member.Code,
-			"loyaltyPoints":  fmt.Sprintf("%d", rewardList.AvailableBalance),
-			"loyaltyRewards": fmt.Sprintf("%d", len(rewardList.AvailableRewards)),
-		},
 		Generic: models.Generic{
 			HeaderFields: &[]models.Field{
 				{Key: "points", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance)},
 			},
 			SecondaryFields: []models.Field{
-				{Key: "name", Label: "Name", Value: member.FirstName + " " + member.LastName},
-				{Key: "rewards", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards)), ChangeMessage: "You now have a total of %@ rewards!"},
+				{Key: "name", Label: "Name", Value: member.GetFullName()},
+				{Key: "rewards", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards)), ChangeMessage: fmt.Sprintf("Hey %s, a new reward is now waiting for you! Access it through your member app in Apple Wallet to redeem at our store. 🎁", member.GetName())},
 			},
 			AuxiliaryFields: []models.Field{
 				{Key: "member_since", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
 			BackFields: []models.Field{
 				{Key: "member_code", Label: "Membership number", Value: member.Code},
-				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance), ChangeMessage: fmt.Sprintf("Your new %s balance is %%@", program.PluralTerm)},
+				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance), ChangeMessage: fmt.Sprintf("Hi %s, your loyalty %s balance is now %%@! Check it in your Apple Wallet. 💰", member.GetName(), program.SingularTerm)},
 				{Key: "rewards_url", Label: "Your rewards", Value: rewardUrl, AttributedValue: fmt.Sprintf("<a href='%s'>See more</a>", rewardUrl)},
 				{Key: "member_since_back", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
@@ -262,25 +256,7 @@ func generateJWTToken(keyID string, teamID string) (string, error) {
 	return token.SignedString(privateKey)
 }
 
-// AlertPayload defines the structure of the notification payload
-type AlertPayload struct {
-	Aps ApsPayload `json:"aps"`
-}
-
-// ApsPayload defines the aps structure for an alert notification
-type ApsPayload struct {
-	Alert AlertBody `json:"alert"`
-	Sound string    `json:"sound,omitempty"`
-	Badge int       `json:"badge,omitempty"`
-}
-
-// AlertBody defines the structure of the alert body
-type AlertBody struct {
-	Title string `json:"title"`
-	Body  string `json:"body"`
-}
-
-func PushNotifications(ctx context.Context, member models.Member, title string, body string) {
+func PushPassUpdates(ctx context.Context, member models.Member) {
 	orgId := member.GetOrgId()
 	memberId := member.ID
 	programRepo := repositories.GetProgramRepository()
@@ -305,25 +281,6 @@ func PushNotifications(ctx context.Context, member models.Member, title string, 
 		Timeout: 10 * time.Second,
 	}
 
-	// Create the alert payload
-	payload := AlertPayload{
-		Aps: ApsPayload{
-			Alert: AlertBody{
-				Title: title,
-				Body:  body,
-			},
-			// Sound: "default",
-			Badge: 1,
-		},
-	}
-
-	// Marshal the payload into JSON
-	payloadBytes, err := json.Marshal(payload)
-	if err != nil {
-		slog.Error("Error during post request to Apple", "error", err)
-		return
-	}
-
 	// Get Device IDs for this member
 	applePassRepo := repositories.GetApplePassRepository()
 	devices, err := applePassRepo.GetDevicesByMemberId(ctx, orgId, memberId)
@@ -346,7 +303,7 @@ func PushNotifications(ctx context.Context, member models.Member, title string, 
 		url := "https://api.push.apple.com/3/device/" + device.PushToken
 
 		// Create the HTTP request
-		req, err := http.NewRequest("POST", url, bytes.NewBuffer(payloadBytes))
+		req, err := http.NewRequest("POST", url, bytes.NewBuffer([]byte{}))
 		if err != nil {
 			slog.Error("Error during post request to Apple", "error", err)
 			return
