@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.1.65
+
+### Patch Changes
+
+- [#243](https://github.com/oolio-group/loyalty/pull/243) [`a4758e6`](https://github.com/oolio-group/loyalty/commit/a4758e689c147cb97612036b10356b51c69a5da9) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: add location based filtering for earning rule
+
+- [#251](https://github.com/oolio-group/loyalty/pull/251) [`f8faac8`](https://github.com/oolio-group/loyalty/commit/f8faac80dfb5f6b7d0df2254158caba70f89228e) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: update push notification message when Pass Updates
+
 ## 0.1.64
 
 ### Patch Changes

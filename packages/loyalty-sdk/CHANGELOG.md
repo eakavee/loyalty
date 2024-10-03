@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.0.31
+
+### Patch Changes
+
+- [#243](https://github.com/oolio-group/loyalty/pull/243) [`a4758e6`](https://github.com/oolio-group/loyalty/commit/a4758e689c147cb97612036b10356b51c69a5da9) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: add location based filtering for earning rule
+
 ## 0.0.30
 
 ### Patch Changes

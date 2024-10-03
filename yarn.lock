@@ -2516,7 +2516,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@oolio-group/loyalty-sdk@0.0.30, @oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
+"@oolio-group/loyalty-sdk@0.0.31, @oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
   version: 0.0.0-use.local
   resolution: "@oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk"
   dependencies:
@@ -2613,7 +2613,7 @@ __metadata:
     "@oolio-group/design-common": 0.1.10
     "@oolio-group/design-ui-react": 0.15.15
     "@oolio-group/localization": 8.0.30
-    "@oolio-group/loyalty-sdk": 0.0.30
+    "@oolio-group/loyalty-sdk": 0.0.31
     "@react-email/components": 0.0.22
     "@types/node": ^20
     "@types/react": 18.3.0
