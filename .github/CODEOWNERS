@@ -34,3 +34,6 @@ go.work.sum @theoxtillpos
 
 # Apple Wallet implementation
 **/apple* @vantruong1810
+
+# CHANGELOG.md to notify about deployment PR
+**/CHANGELOG.md @adityanagar10 @vantruong1810 @theoxtillpos
