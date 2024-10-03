@@ -303,7 +303,7 @@ func PushPassUpdates(ctx context.Context, member models.Member) {
 		url := "https://api.push.apple.com/3/device/" + device.PushToken
 
 		// Create the HTTP request
-		req, err := http.NewRequest("POST", url, bytes.NewBuffer([]byte{}))
+		req, err := http.NewRequest("POST", url, bytes.NewBufferString("{}"))
 		if err != nil {
 			slog.Error("Error during post request to Apple", "error", err)
 			return
