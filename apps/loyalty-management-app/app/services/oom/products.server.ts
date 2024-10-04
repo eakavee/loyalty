@@ -2,7 +2,6 @@ import {
   OOM_SERVICE_HOST_API_TOKEN,
   OOM_SERVICE_HOST,
 } from '~/config/config.server';
-import { ALL_LOCATIONS } from '~/constants/common';
 import { OOMResponse } from '~/models/common';
 import { Product } from '~/models/products';
 import { transformData } from '~/utils/common';
@@ -28,7 +27,6 @@ export const getProductFromOrg = async (orgId: string) => {
 
 export const getProductsFromLocation = async (
   locations: string[],
-  orgId: string,
 ): Promise<{ label: string; value: string }[]> => {
   const fetchPromises = locations.map(async locationId => {
     try {
@@ -42,17 +40,20 @@ export const getProductsFromLocation = async (
       );
       return response.json();
     } catch (error) {
-      return [];
+      return { data: [] };
     }
   });
 
   const allProducts = await Promise.all(fetchPromises);
-  const products = allProducts.flat().reduce((acc, product) => {
-    if (!acc.some((p: Product) => p.posId === product.posId)) {
-      acc.push(product);
-    }
-    return acc;
-  }, []);
+  const products = allProducts
+    .map(resp => (Array.isArray(resp) ? resp : resp.data))
+    .flat()
+    .reduce((acc, product) => {
+      if (!acc.some((p: Product) => p.posId === product.posId)) {
+        acc.push(product);
+      }
+      return acc;
+    }, []);
   const transformedProducts = transformData(products, 'name', 'posId');
 
   return transformedProducts;
