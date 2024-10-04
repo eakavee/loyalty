@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.67
+
+### Patch Changes
+
+- [#258](https://github.com/oolio-group/loyalty/pull/258) [`ad576df`](https://github.com/oolio-group/loyalty/commit/ad576df7297d51b5c139f240767f7cdd6da138d8) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add rewards in back field of pass
+
 ## 0.1.66
 
 ### Patch Changes
