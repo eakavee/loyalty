@@ -20,6 +20,7 @@ import (
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/utils"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v4"
@@ -60,14 +61,15 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 			},
 			SecondaryFields: []models.Field{
 				{Key: "name", Label: "Name", Value: member.GetFullName()},
-				{Key: "rewards", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards)), ChangeMessage: fmt.Sprintf("Hey %s, a new reward is now waiting for you! Access it through your member app in Apple Wallet to redeem at our store. 🎁", member.GetName())},
+				{Key: "rewards", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards))},
 			},
 			AuxiliaryFields: []models.Field{
 				{Key: "member_since", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
 			BackFields: []models.Field{
 				{Key: "member_code", Label: "Membership number", Value: member.Code},
-				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance), ChangeMessage: fmt.Sprintf("Hi %s, your loyalty %s balance is now %%@! Check it in your Apple Wallet. 💰", member.GetName(), program.SingularTerm)},
+				{Key: "rewards_back", Label: "Rewards", Value: fmt.Sprintf("%d", len(rewardList.AvailableRewards)), ChangeMessage: fmt.Sprintf("Hey %s, a new reward is now waiting for you! Access it through your member app in Apple Wallet to redeem at our store. 🎁", member.GetName())},
+				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance), ChangeMessage: fmt.Sprintf("Hi %s, your loyalty %s balance is now %%@! Check it in your Apple Wallet. 💰", member.GetName(), strings.ToLower(program.SingularTerm))},
 				{Key: "rewards_url", Label: "Your rewards", Value: rewardUrl, AttributedValue: fmt.Sprintf("<a href='%s'>See more</a>", rewardUrl)},
 				{Key: "member_since_back", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
 			},
