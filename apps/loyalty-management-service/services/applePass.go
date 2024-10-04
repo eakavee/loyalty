@@ -68,7 +68,6 @@ func CreateSignedAndZippedPassArchive(ctx context.Context, w http.ResponseWriter
 			},
 			BackFields: []models.Field{
 				{Key: "member_code", Label: "Membership number", Value: member.Code},
-				{Key: "rewards_back", Label: "Rewards"},
 				{Key: "points_back", Label: program.PluralTerm, Value: fmt.Sprintf("%d", rewardList.AvailableBalance), ChangeMessage: fmt.Sprintf("Hi %s, Your %s are now at %%@. Check your Apple Wallet to view your balance and see if you've unlocked any rewards!", member.GetName(), strings.ToLower(program.PluralTerm))},
 				{Key: "rewards_url", Label: "Your rewards", Value: rewardUrl, AttributedValue: fmt.Sprintf("<a href='%s'>See more</a>", rewardUrl)},
 				{Key: "member_since_back", Label: "Member Since", Value: utils.FormatUnixTimestamp(int64(member.CreatedAt))},
