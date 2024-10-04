@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.39
+
+### Patch Changes
+
+- [#257](https://github.com/oolio-group/loyalty/pull/257) [`e67a3fa`](https://github.com/oolio-group/loyalty/commit/e67a3fa66c67ac0ddb67121b907d3844f5e4d982) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-member-app): lighter brand colors to have dark text color
+
 ## 0.0.38
 
 ### Patch Changes

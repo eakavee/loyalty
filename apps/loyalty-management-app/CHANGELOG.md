@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.26
+
+### Patch Changes
+
+- [#260](https://github.com/oolio-group/loyalty/pull/260) [`6328035`](https://github.com/oolio-group/loyalty/commit/63280356f04238f00379716bba555f9f0fcba4ab) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: change get products by location API response interface
+
 ## 0.0.25
 
 ### Patch Changes
