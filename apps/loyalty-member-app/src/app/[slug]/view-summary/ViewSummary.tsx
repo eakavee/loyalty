@@ -13,6 +13,7 @@ import { ButtonText, showNotification } from '@oolio-group/design-ui-react';
 import { useState } from 'react';
 import { sendRewardSummary } from '@/actions/reward';
 import { useProgramContext } from '@/components/program';
+import { getButtonTextStyles } from '../../../../utils/color';
 
 export const ViewSummary = () => {
   const { program } = useProgramContext();
@@ -87,6 +88,7 @@ export const ViewSummary = () => {
           label="Send Summary"
           buttonStyle="primary"
           loading={loading}
+          containerStyles={getButtonTextStyles(program?.brandColor)}
         />
       </Form>
     </div>

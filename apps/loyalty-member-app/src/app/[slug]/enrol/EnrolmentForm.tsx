@@ -17,6 +17,7 @@ import {
 } from '@/components/hook-form/schemas/enrol.schema';
 import { createMember } from '@/actions/member';
 import styles from './enrol.module.css';
+import { getButtonTextStyles } from '../../../../utils/color';
 // ----------------------------------------------------------------------
 
 export function EnrolmentForm() {
@@ -110,6 +111,7 @@ export function EnrolmentForm() {
           label="Enrol"
           buttonStyle="primary"
           loading={loading}
+          containerStyles={getButtonTextStyles(program?.brandColor)}
         />
       </Form>
       <div className={styles.footer}>

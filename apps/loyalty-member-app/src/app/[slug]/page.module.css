@@ -6,6 +6,14 @@
   max-width: 300px;
 }
 
+.btnTextLight > button > p {
+  color: white !important;
+}
+
+.btnTextDark > button > p {
+  color: black !important;
+}
+
 .desc h2 {
   font-size: 14px;
   font-weight: 500;
