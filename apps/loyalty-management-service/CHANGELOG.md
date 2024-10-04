@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.69
+
+### Patch Changes
+
+- [#267](https://github.com/oolio-group/loyalty/pull/267) [`901ab67`](https://github.com/oolio-group/loyalty/commit/901ab67abac563b5451df19bcd5e8af85716d702) Thanks [@vantruong1810](https://github.com/vantruong1810)! - chore: remove rewards from back pass
+
 ## 0.1.68
 
 ### Patch Changes
