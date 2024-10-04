@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.40
+
+### Patch Changes
+
+- [#266](https://github.com/oolio-group/loyalty/pull/266) [`dcc1d51`](https://github.com/oolio-group/loyalty/commit/dcc1d518de3794c92b113b19adfba30f6db656b4) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore(loyalty-management-app): dump commit for missing changeset
+
 ## 0.0.39
 
 ### Patch Changes

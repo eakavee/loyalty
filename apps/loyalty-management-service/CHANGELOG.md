@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.68
+
+### Patch Changes
+
+- [#263](https://github.com/oolio-group/loyalty/pull/263) [`1970843`](https://github.com/oolio-group/loyalty/commit/197084375015f790e7aef792ebb3e45b0998b95f) Thanks [@vantruong1810](https://github.com/vantruong1810)! - chore: update alert message when update Apple Pass
+
 ## 0.1.67
 
 ### Patch Changes
