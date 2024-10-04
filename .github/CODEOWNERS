@@ -17,6 +17,8 @@
 
 # Oolio Loyalty
 apps/loyalty-* @theoxtillpos
+apps/**/package.json
+
 
 # Deploy
 /deploy/ @theoxtillpos
