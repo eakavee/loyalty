@@ -10,6 +10,8 @@ import {
 import { sendRewardSummary } from '@/actions/reward';
 import styles from './pre-enrolled.module.css';
 import ButtonHome from '@/components/Button/ButtonHome';
+import { getButtonTextStyles } from '../../../../../utils/color';
+import { useProgramContext } from '@/components/program';
 
 // ----------------------------------------------------------------------
 
@@ -20,6 +22,7 @@ interface Props {
 
 export default function PreEnrolled({ orgId, memberEmail }: Props) {
   const [sending, setSending] = useState(false);
+  const { program } = useProgramContext();
 
   const sendSummary = useCallback(async () => {
     setSending(true);
@@ -78,7 +81,9 @@ export default function PreEnrolled({ orgId, memberEmail }: Props) {
             label="Send Summary"
             loading={sending}
             onClick={sendSummary}
-            containerStyles={styles.btnSend}
+            containerStyles={`${styles.btnSend} ${getButtonTextStyles(
+              program?.brandColor,
+            )}`}
           />
         </div>
       </div>

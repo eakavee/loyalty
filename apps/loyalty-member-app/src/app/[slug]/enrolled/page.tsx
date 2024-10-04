@@ -13,10 +13,11 @@ import {
 } from '@oolio-group/design-ui-react';
 import styles from './enrolled.module.css';
 import { useProgramContext } from '@/components/program';
+import { getButtonTextStyles } from '../../../../utils/color';
 
 export default function Enrolled() {
   const router = useRouter();
-  const { slug } = useProgramContext();
+  const { program, slug } = useProgramContext();
   const searchParams = useSearchParams();
   const memberId = searchParams.get('id');
   const memberCode = searchParams.get('memberCode');
@@ -60,7 +61,9 @@ export default function Enrolled() {
             height={50}
             label="View My Points"
             onClick={() => router.push(`/${slug}/member/${memberId}`)}
-            containerStyles={styles.btnSend}
+            containerStyles={`${styles.btnSend} ${getButtonTextStyles(
+              program?.brandColor,
+            )}`}
           />
         </div>
       </div>
