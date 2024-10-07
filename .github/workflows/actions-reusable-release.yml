@@ -62,7 +62,7 @@ jobs:
           repo_filter: ${{ inputs.repo_filter }}
 
       - name: Download package.json version updates if available
-        uses: actions/download-artifact@v4.1.7
+        uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.version }}
 
@@ -140,11 +140,3 @@ jobs:
           branch: main
           repository: oolio-group/oolio-dev-gitops
           github_token: ${{ secrets.gitops_token }}
-  update_deployment_status:
-    runs-on: ubuntu-latest
-    needs: [update_gitops]
-    environment:
-      name: ${{ inputs.environment }}
-      url: https://oolio.dev
-    steps:
-      - run: echo Done. TODO - exit 1 if failure.

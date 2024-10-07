@@ -6,7 +6,7 @@ on:
       project:
         type: string
         required: true
-        description: which stack to deploy (payfac|tags|pos)
+        description: which stack to deploy
       name:
         type: string
         required: true
@@ -17,10 +17,10 @@ on:
       project:
         type: choice
         required: true
-        description: which stack to deploy (payfac|tags|pos)
-        default: payfac
+        description: which stack to deploy
+        default: loyalty
         options:
-          - payfac
+          - loyalty
       name:
         type: string
         required: true
@@ -47,7 +47,7 @@ jobs:
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}
           EOF
 
       - name: Check for changesets
@@ -64,7 +64,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Upload package.json artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.project }}-${{ inputs.name }}
           retention-days: 1
