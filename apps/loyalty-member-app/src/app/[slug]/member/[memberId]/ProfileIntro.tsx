@@ -6,7 +6,7 @@ import { Member } from '@oolio-group/loyalty-sdk';
 import { paths } from '@/routes/paths';
 import { useRouter } from 'next/navigation';
 import { useProgramContext } from '@/components/program';
-import { getBackgroundColorBrightness } from '../../../../../utils/color';
+import { getButtonTextStyles } from '../../../../../utils/color';
 
 interface Props {
   member: Member;
@@ -15,16 +15,15 @@ interface Props {
 export default function ProfileIntro({ member }: Props) {
   const router = useRouter();
   const { program, slug } = useProgramContext();
-  const backgroundBrightness = getBackgroundColorBrightness(
-    program?.brandColor,
-  );
+  const textStyles = getButtonTextStyles(program?.brandColor);
+
   return (
     <>
       <div className={styles.intro}>
         <Avatar
           name={member.firstName || member.lastName || ''}
           imageUrl=""
-          color={backgroundBrightness > 120 ? 'black' : 'white'}
+          containerStyles={textStyles}
         />
         <h1>Hello {member.firstName || member.lastName}! 👋</h1>
       </div>

@@ -10,6 +10,7 @@
   color: white !important;
 }
 
+.btnTextDark > p,
 .btnTextDark > button > p {
   color: black !important;
 }
