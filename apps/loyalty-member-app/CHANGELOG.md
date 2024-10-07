@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.41
+
+### Patch Changes
+
+- [#269](https://github.com/oolio-group/loyalty/pull/269) [`2d3eb97`](https://github.com/oolio-group/loyalty/commit/2d3eb97b395e816ab094e1a8aab97b02b7fde837) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-member-app): white avatar icon
+
 ## 0.0.40
 
 ### Patch Changes
