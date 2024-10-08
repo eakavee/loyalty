@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "3.9.0",
-    "@novu/framework": "2.0.0-canary.5",
+    "@novu/framework": "2.1.1",
     "@oolio-group/design-common": "0.1.10",
     "@oolio-group/design-ui-react": "0.15.15",
     "@oolio-group/localization": "8.0.30",
@@ -20,7 +20,7 @@
     "@react-email/components": "0.0.22",
     "dayjs": "1.11.12",
     "jsbarcode": "3.11.6",
-    "next": "14.2.5",
+    "next": "14.2.10",
     "react": "18.3.0",
     "react-dom": "18.3.0",
     "react-hook-form": "7.52.2",
@@ -31,7 +31,7 @@
     "@types/node": "^20",
     "@types/react": "18.3.0",
     "@types/react-dom": "18.3.0",
-    "novu": "2.0.0-canary.8",
+    "novu": "2.0.1",
     "typescript": "5.5.4"
   }
 }
