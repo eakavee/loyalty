@@ -1,5 +1,5 @@
 {
-  "name": "@oolio-group/loyalty-docs",
+  "name": "@oolio/loyalty-docs",
   "version": "0.0.1",
   "type": "module",
   "module": "index.ts",

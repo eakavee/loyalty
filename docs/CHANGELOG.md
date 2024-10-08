@@ -1,4 +1,4 @@
-# @oolio-group/loyalty-docs
+# @oolio/loyalty-docs
 
 ## 0.0.1
 

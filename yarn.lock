@@ -2377,19 +2377,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/loyalty-docs@workspace:docs":
-  version: 0.0.0-use.local
-  resolution: "@oolio-group/loyalty-docs@workspace:docs"
-  dependencies:
-    next: 14.2.10
-    nextra: 2.13.4
-    nextra-theme-docs: 2.13.4
-    react: 18.3.0
-    react-dom: 18.3.0
-    typescript: 5.1.6
-  languageName: unknown
-  linkType: soft
-
 "@oolio-group/loyalty-sdk@0.0.32, @oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk":
   version: 0.0.0-use.local
   resolution: "@oolio-group/loyalty-sdk@workspace:packages/loyalty-sdk"
@@ -2430,6 +2417,19 @@ __metadata:
   checksum: 1f7f2aad8f5b00aeec6ad3aef8c907ec51f2dc6fb4757594c4bff70020aada4cae71ad3dab81cfb35d07ef13763e1efec30d517d323a841c0d0a3c6586ceb7a0
   languageName: node
   linkType: hard
+
+"@oolio/loyalty-docs@workspace:docs":
+  version: 0.0.0-use.local
+  resolution: "@oolio/loyalty-docs@workspace:docs"
+  dependencies:
+    next: 14.2.10
+    nextra: 2.13.4
+    nextra-theme-docs: 2.13.4
+    react: 18.3.0
+    react-dom: 18.3.0
+    typescript: 5.1.6
+  languageName: unknown
+  linkType: soft
 
 "@oolio/loyalty-event-handler@workspace:apps/loyalty-event-handler":
   version: 0.0.0-use.local
