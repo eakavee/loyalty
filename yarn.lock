@@ -2338,25 +2338,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oolio-group/design-common@npm:^0.1.11":
-  version: 0.1.12
-  resolution: "@oolio-group/design-common@npm:0.1.12::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.12%2F43a1eda8d2f5e466b7e4c9e7bd1b24d3d48281b5"
-  checksum: 2a20707230d0c1b2132896e3055ff43565beb2fea01c830cd6dfb8d0373486baf827606b0b74a215d5db86e05d37da9354ca1b0f7da34adba5cb84c4c20fb330
+"@oolio-group/design-common@npm:^0.1.14":
+  version: 0.1.14
+  resolution: "@oolio-group/design-common@npm:0.1.14::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-common%2F0.1.14%2F983685cc8bbcb5f225cd7492ea60b2249b8c3020"
+  checksum: 1ec11b160353591b9dde5fb53d680453fc02634e99d0a6ea345af00176b4cc4f665398197232b1f847735119733393ef6695c0e5b86feadf64dd481235ddb758
   languageName: node
   linkType: hard
 
-"@oolio-group/design-ui-react@npm:0.15.15":
-  version: 0.15.15
-  resolution: "@oolio-group/design-ui-react@npm:0.15.15::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.15.15%2F84bc0d5f3c89e52cedbb1c0b4894a15fd1f7e4d3"
+"@oolio-group/design-ui-react@npm:0.16.5":
+  version: 0.16.5
+  resolution: "@oolio-group/design-ui-react@npm:0.16.5::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40oolio-group%2Fdesign-ui-react%2F0.16.5%2Fd2abd79d9a5b85c525cdf0aecc75e17408eac20e"
   dependencies:
     "@iconify/react": 5.0.2
-    "@oolio-group/design-common": ^0.1.11
+    "@oolio-group/design-common": ^0.1.14
     "@radix-ui/react-popover": 1.1.1
     "@radix-ui/react-tooltip": 1.1.1
   peerDependencies:
     react: ^18.1.0
     react-dom: ^18.1.0
-  checksum: 6fcc469d33dbb5fd8b5b513589fb87705aa1661a8c7c7db35082d6c0a6af0d11fd0b7c1683175f2b2eb5423d47301cea84ad669e6ce0eca84659f3e9dad1aad6
+  checksum: 2a3a4da7b76a08d82836c5403950cb80a926e4387791a0f41300fe60f6ac10118661e92c0561fe7f7be9981aeb3d398c4ebc4dbcff3fbd4eac11e5e597d0d56a
   languageName: node
   linkType: hard
 
@@ -2444,12 +2444,12 @@ __metadata:
   resolution: "@oolio/loyalty-management-app@workspace:apps/loyalty-management-app"
   dependencies:
     "@hookform/resolvers": 3.1.0
-    "@oolio-group/design-ui-react": 0.15.15
+    "@oolio-group/design-ui-react": 0.16.5
     "@oolio-group/sso-sdk": ^0.2.3
-    "@remix-run/dev": 2.8.1
-    "@remix-run/node": 2.8.1
-    "@remix-run/react": 2.8.1
-    "@remix-run/serve": 2.8.1
+    "@remix-run/dev": 2.12.1
+    "@remix-run/node": 2.12.1
+    "@remix-run/react": 2.12.1
+    "@remix-run/serve": 2.12.1
     "@types/react": 18.3.0
     "@types/react-dom": 18.3.0
     "@typescript-eslint/eslint-plugin": 6.7.4
@@ -2487,7 +2487,7 @@ __metadata:
     "@hookform/resolvers": 3.9.0
     "@novu/framework": 2.1.1
     "@oolio-group/design-common": 0.1.10
-    "@oolio-group/design-ui-react": 0.15.15
+    "@oolio-group/design-ui-react": 0.16.5
     "@oolio-group/localization": 8.0.30
     "@oolio-group/loyalty-sdk": 0.0.32
     "@react-email/components": 0.0.22
@@ -3143,9 +3143,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@remix-run/dev@npm:2.8.1":
-  version: 2.8.1
-  resolution: "@remix-run/dev@npm:2.8.1"
+"@remix-run/dev@npm:2.12.1":
+  version: 2.12.1
+  resolution: "@remix-run/dev@npm:2.12.1"
   dependencies:
     "@babel/core": ^7.21.8
     "@babel/generator": ^7.21.5
@@ -3157,9 +3157,9 @@ __metadata:
     "@babel/types": ^7.22.5
     "@mdx-js/mdx": ^2.3.0
     "@npmcli/package-json": ^4.0.1
-    "@remix-run/node": 2.8.1
-    "@remix-run/router": 1.15.3-pre.0
-    "@remix-run/server-runtime": 2.8.1
+    "@remix-run/node": 2.12.1
+    "@remix-run/router": 1.19.2
+    "@remix-run/server-runtime": 2.12.1
     "@types/mdx": ^2.0.5
     "@vanilla-extract/integration": ^6.2.0
     arg: ^5.0.1
@@ -3173,7 +3173,7 @@ __metadata:
     esbuild-plugins-node-modules-polyfill: ^1.6.0
     execa: 5.1.1
     exit-hook: 2.2.1
-    express: ^4.17.1
+    express: ^4.19.2
     fs-extra: ^10.0.0
     get-port: ^5.1.1
     gunzip-maybe: ^1.4.2
@@ -3201,7 +3201,8 @@ __metadata:
     tsconfig-paths: ^4.0.0
     ws: ^7.4.5
   peerDependencies:
-    "@remix-run/serve": ^2.8.1
+    "@remix-run/react": ^2.12.1
+    "@remix-run/serve": ^2.12.1
     typescript: ^5.1.0
     vite: ^5.1.0
     wrangler: ^3.28.2
@@ -3216,54 +3217,54 @@ __metadata:
       optional: true
   bin:
     remix: dist/cli.js
-  checksum: 6c19ef9756d57aadf8e1d27a0f07780de2eba52620e41d10be1b68223f296357bf1b0d2b9667dd55adbddf8244ee2cedb6cb1ba3c0ede3859641edb26f82e6d3
+  checksum: af1265216575ae8200c41d63e4bb81c57bdba2c7af4335781474b719e3ed8ff81d20ec4db7ee26723adecf4a3d5fbef7bd1be190a772a8a7163d72938ec4bc01
   languageName: node
   linkType: hard
 
-"@remix-run/express@npm:2.8.1":
-  version: 2.8.1
-  resolution: "@remix-run/express@npm:2.8.1"
+"@remix-run/express@npm:2.12.1":
+  version: 2.12.1
+  resolution: "@remix-run/express@npm:2.12.1"
   dependencies:
-    "@remix-run/node": 2.8.1
+    "@remix-run/node": 2.12.1
   peerDependencies:
-    express: ^4.17.1
+    express: ^4.19.2
     typescript: ^5.1.0
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 25ad3b135a1c10ae5107e442ef602eac105adb3d1425453f6271c806cedf3a1f865f31c8550a5bdebeeee4090b871fa6ec27eaa360a9c2bb856397a27bc92137
+  checksum: 6d49b3cd00334a064236fff132f891433f12eec49806081b2c2c5e2de130d844a94c29f41de7a160902078bff79f5ae3f5d6676c9ea1179ca41a1eb82c1d3159
   languageName: node
   linkType: hard
 
-"@remix-run/node@npm:2.8.1":
-  version: 2.8.1
-  resolution: "@remix-run/node@npm:2.8.1"
+"@remix-run/node@npm:2.12.1":
+  version: 2.12.1
+  resolution: "@remix-run/node@npm:2.12.1"
   dependencies:
-    "@remix-run/server-runtime": 2.8.1
+    "@remix-run/server-runtime": 2.12.1
     "@remix-run/web-fetch": ^4.4.2
-    "@remix-run/web-file": ^3.1.0
-    "@remix-run/web-stream": ^1.1.0
     "@web3-storage/multipart-parser": ^1.0.0
     cookie-signature: ^1.1.0
     source-map-support: ^0.5.21
     stream-slice: ^0.1.2
+    undici: ^6.11.1
   peerDependencies:
     typescript: ^5.1.0
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 41bea1222e0dc0f51df8839780b6f5f91192169aa6f787ddd6e8b846448161d6b2c1ff6897b019381da3c55755ebef848435b52099ff2cb678d9d5a0a9871f05
+  checksum: 4afbcd9c886d1d3a83ee9079be1a8e407b960208df62c09918a739b00b3f544ce6cb61e70738c94e407b0620b618c8cc7b05c38d120d87293ae7cde1a728fab2
   languageName: node
   linkType: hard
 
-"@remix-run/react@npm:2.8.1":
-  version: 2.8.1
-  resolution: "@remix-run/react@npm:2.8.1"
+"@remix-run/react@npm:2.12.1":
+  version: 2.12.1
+  resolution: "@remix-run/react@npm:2.12.1"
   dependencies:
-    "@remix-run/router": 1.15.3
-    "@remix-run/server-runtime": 2.8.1
-    react-router: 6.22.3
-    react-router-dom: 6.22.3
+    "@remix-run/router": 1.19.2
+    "@remix-run/server-runtime": 2.12.1
+    react-router: 6.26.2
+    react-router-dom: 6.26.2
+    turbo-stream: 2.4.0
   peerDependencies:
     react: ^18.0.0
     react-dom: ^18.0.0
@@ -3271,58 +3272,52 @@ __metadata:
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: d00b055955cbbedca3170870358e03ae73879bb34e99d3651d6a90e3118efef3892d52a34ccb3c61b8d7c5ef86dad9fd6c80a329de7c73d3cc8b597088ad72c6
+  checksum: 9863102cc34b8070bbbdf2d839393d762b6ca90ecc05d5fffaff2470dfa125276179701b0a5887a52c7b70ce4148f25844352b21580b71a57983f987224e978e
   languageName: node
   linkType: hard
 
-"@remix-run/router@npm:1.15.3":
-  version: 1.15.3
-  resolution: "@remix-run/router@npm:1.15.3"
-  checksum: 9e70bd334d99fdf9285f0885c10353d7e25f66369080f551d997e3ce204e1af3a12d6f12b091f94a2dc9a54c80598bbe3c5194b57cbae17b7b40ab815dcd49a0
+"@remix-run/router@npm:1.19.2":
+  version: 1.19.2
+  resolution: "@remix-run/router@npm:1.19.2"
+  checksum: fb2f297b392c75b34c73981e1ef3ce31edd88448bc4ffc2fbc3386e705470d7537ca89e901ec57c07f3cca3a771151f58f7ed6bfcb3e8ef929596637984f068b
   languageName: node
   linkType: hard
 
-"@remix-run/router@npm:1.15.3-pre.0":
-  version: 1.15.3-pre.0
-  resolution: "@remix-run/router@npm:1.15.3-pre.0"
-  checksum: c40346fb79d0d5ef46157ad9e1963e56ab2b2f85f2ac30a2b8294d181e5df31d3b664d90dad38aa8c066fe0db0f27b6c5b9b6cf4a50f08e976f3dc04ee6236fd
-  languageName: node
-  linkType: hard
-
-"@remix-run/serve@npm:2.8.1":
-  version: 2.8.1
-  resolution: "@remix-run/serve@npm:2.8.1"
+"@remix-run/serve@npm:2.12.1":
+  version: 2.12.1
+  resolution: "@remix-run/serve@npm:2.12.1"
   dependencies:
-    "@remix-run/express": 2.8.1
-    "@remix-run/node": 2.8.1
+    "@remix-run/express": 2.12.1
+    "@remix-run/node": 2.12.1
     chokidar: ^3.5.3
     compression: ^1.7.4
-    express: ^4.17.1
+    express: ^4.19.2
     get-port: 5.1.1
     morgan: ^1.10.0
     source-map-support: ^0.5.21
   bin:
     remix-serve: dist/cli.js
-  checksum: bbf3a478e26e74fc713d23d172e7070e8cadcf45a9da27350a7752d0258e73a843efca6464ca30b84144f5167ba53e75920df7de91dc7bff5f7f114822b9791f
+  checksum: 6df43e4aa676016c69e3d8e965701c84c50fa0136b0964ad858e27ede67f0b3f3143ec9a17eed9f579f4895e51e0ab476e8722b37565d54a0b34bf010843a99c
   languageName: node
   linkType: hard
 
-"@remix-run/server-runtime@npm:2.8.1":
-  version: 2.8.1
-  resolution: "@remix-run/server-runtime@npm:2.8.1"
+"@remix-run/server-runtime@npm:2.12.1":
+  version: 2.12.1
+  resolution: "@remix-run/server-runtime@npm:2.12.1"
   dependencies:
-    "@remix-run/router": 1.15.3
+    "@remix-run/router": 1.19.2
     "@types/cookie": ^0.6.0
     "@web3-storage/multipart-parser": ^1.0.0
     cookie: ^0.6.0
     set-cookie-parser: ^2.4.8
     source-map: ^0.7.3
+    turbo-stream: 2.4.0
   peerDependencies:
     typescript: ^5.1.0
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 3c93f8b84b031fcca646a0760ba0f41ab161395134e728fd4d40997cb6748ecd957b5e7ecc221bde824e116494a990ae342eac95afd814f5139dd09c9c0430b4
+  checksum: 670138311d5bfbd6407dab32a06e2258a4be63be85f091a67922b02dffeb1f5a806867400e7fc83ce85dfd857c671b842c9a7069ab76aee0290fb3d778f16e53
   languageName: node
   linkType: hard
 
@@ -4803,9 +4798,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"body-parser@npm:1.20.2":
-  version: 1.20.2
-  resolution: "body-parser@npm:1.20.2"
+"body-parser@npm:1.20.3":
+  version: 1.20.3
+  resolution: "body-parser@npm:1.20.3"
   dependencies:
     bytes: 3.1.2
     content-type: ~1.0.5
@@ -4815,11 +4810,11 @@ __metadata:
     http-errors: 2.0.0
     iconv-lite: 0.4.24
     on-finished: 2.4.1
-    qs: 6.11.0
+    qs: 6.13.0
     raw-body: 2.5.2
     type-is: ~1.6.18
     unpipe: 1.0.0
-  checksum: 14d37ec638ab5c93f6099ecaed7f28f890d222c650c69306872e00b9efa081ff6c596cd9afb9930656aae4d6c4e1c17537bea12bb73c87a217cb3cfea8896737
+  checksum: 1a35c59a6be8d852b00946330141c4f142c6af0f970faa87f10ad74f1ee7118078056706a05ae3093c54dabca9cd3770fa62a170a85801da1a4324f04381167d
   languageName: node
   linkType: hard
 
@@ -5512,7 +5507,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cookie@npm:0.6.0, cookie@npm:^0.6.0":
+"cookie@npm:0.7.1":
+  version: 0.7.1
+  resolution: "cookie@npm:0.7.1"
+  checksum: cec5e425549b3650eb5c3498a9ba3cde0b9cd419e3b36e4b92739d30b4d89e0b678b98c1ddc209ce7cf958cd3215671fd6ac47aec21f10c2a0cc68abd399d8a7
+  languageName: node
+  linkType: hard
+
+"cookie@npm:^0.6.0":
   version: 0.6.0
   resolution: "cookie@npm:0.6.0"
   checksum: f56a7d32a07db5458e79c726b77e3c2eff655c36792f2b6c58d351fb5f61531e5b1ab7f46987150136e366c65213cbe31729e02a3eaed630c3bf7334635fb410
@@ -6555,6 +6557,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"encodeurl@npm:~2.0.0":
+  version: 2.0.0
+  resolution: "encodeurl@npm:2.0.0"
+  checksum: abf5cd51b78082cf8af7be6785813c33b6df2068ce5191a40ca8b1afe6a86f9230af9a9ce694a5ce4665955e5c1120871826df9c128a642e09c58d592e2807fe
+  languageName: node
+  linkType: hard
+
 "encoding@npm:^0.1.13":
   version: 0.1.13
   resolution: "encoding@npm:0.1.13"
@@ -7490,42 +7499,42 @@ __metadata:
   languageName: node
   linkType: hard
 
-"express@npm:^4.17.1":
-  version: 4.19.2
-  resolution: "express@npm:4.19.2"
+"express@npm:^4.19.2":
+  version: 4.21.1
+  resolution: "express@npm:4.21.1"
   dependencies:
     accepts: ~1.3.8
     array-flatten: 1.1.1
-    body-parser: 1.20.2
+    body-parser: 1.20.3
     content-disposition: 0.5.4
     content-type: ~1.0.4
-    cookie: 0.6.0
+    cookie: 0.7.1
     cookie-signature: 1.0.6
     debug: 2.6.9
     depd: 2.0.0
-    encodeurl: ~1.0.2
+    encodeurl: ~2.0.0
     escape-html: ~1.0.3
     etag: ~1.8.1
-    finalhandler: 1.2.0
+    finalhandler: 1.3.1
     fresh: 0.5.2
     http-errors: 2.0.0
-    merge-descriptors: 1.0.1
+    merge-descriptors: 1.0.3
     methods: ~1.1.2
     on-finished: 2.4.1
     parseurl: ~1.3.3
-    path-to-regexp: 0.1.7
+    path-to-regexp: 0.1.10
     proxy-addr: ~2.0.7
-    qs: 6.11.0
+    qs: 6.13.0
     range-parser: ~1.2.1
     safe-buffer: 5.2.1
-    send: 0.18.0
-    serve-static: 1.15.0
+    send: 0.19.0
+    serve-static: 1.16.2
     setprototypeof: 1.2.0
     statuses: 2.0.1
     type-is: ~1.6.18
     utils-merge: 1.0.1
     vary: ~1.1.2
-  checksum: 212dbd6c2c222a96a61bc927639c95970a53b06257080bb9e2838adb3bffdb966856551fdad1ab5dd654a217c35db94f987d0aa88d48fb04d306340f5f34dca5
+  checksum: 5ac2b26d8aeddda5564fc0907227d29c100f90c0ead2ead9d474dc5108e8fb306c2de2083c4e3ba326e0906466f2b73417dbac16961f4075ff9f03785fd940fe
   languageName: node
   linkType: hard
 
@@ -7710,18 +7719,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"finalhandler@npm:1.2.0":
-  version: 1.2.0
-  resolution: "finalhandler@npm:1.2.0"
+"finalhandler@npm:1.3.1":
+  version: 1.3.1
+  resolution: "finalhandler@npm:1.3.1"
   dependencies:
     debug: 2.6.9
-    encodeurl: ~1.0.2
+    encodeurl: ~2.0.0
     escape-html: ~1.0.3
     on-finished: 2.4.1
     parseurl: ~1.3.3
     statuses: 2.0.1
     unpipe: ~1.0.0
-  checksum: 92effbfd32e22a7dff2994acedbd9bcc3aa646a3e919ea6a53238090e87097f8ef07cced90aa2cc421abdf993aefbdd5b00104d55c7c5479a8d00ed105b45716
+  checksum: a8c58cd97c9cd47679a870f6833a7b417043f5a288cd6af6d0f49b476c874a506100303a128b6d3b654c3d74fa4ff2ffed68a48a27e8630cda5c918f2977dcf4
   languageName: node
   linkType: hard
 
@@ -10944,10 +10953,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"merge-descriptors@npm:1.0.1":
-  version: 1.0.1
-  resolution: "merge-descriptors@npm:1.0.1"
-  checksum: 5abc259d2ae25bb06d19ce2b94a21632583c74e2a9109ee1ba7fd147aa7362b380d971e0251069f8b3eb7d48c21ac839e21fa177b335e82c76ec172e30c31a26
+"merge-descriptors@npm:1.0.3":
+  version: 1.0.3
+  resolution: "merge-descriptors@npm:1.0.3"
+  checksum: 52117adbe0313d5defa771c9993fe081e2d2df9b840597e966aadafde04ae8d0e3da46bac7ca4efc37d4d2b839436582659cd49c6a43eacb3fe3050896a105d1
   languageName: node
   linkType: hard
 
@@ -12699,10 +12708,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-to-regexp@npm:0.1.7":
-  version: 0.1.7
-  resolution: "path-to-regexp@npm:0.1.7"
-  checksum: 69a14ea24db543e8b0f4353305c5eac6907917031340e5a8b37df688e52accd09e3cebfe1660b70d76b6bd89152f52183f28c74813dbf454ba1a01c82a38abce
+"path-to-regexp@npm:0.1.10":
+  version: 0.1.10
+  resolution: "path-to-regexp@npm:0.1.10"
+  checksum: ab7a3b7a0b914476d44030340b0a65d69851af2a0f33427df1476100ccb87d409c39e2182837a96b98fb38c4ef2ba6b87bdad62bb70a2c153876b8061760583c
   languageName: node
   linkType: hard
 
@@ -13200,12 +13209,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qs@npm:6.11.0":
-  version: 6.11.0
-  resolution: "qs@npm:6.11.0"
+"qs@npm:6.13.0":
+  version: 6.13.0
+  resolution: "qs@npm:6.13.0"
   dependencies:
-    side-channel: ^1.0.4
-  checksum: 6e1f29dd5385f7488ec74ac7b6c92f4d09a90408882d0c208414a34dd33badc1a621019d4c799a3df15ab9b1d0292f97c1dd71dc7c045e69f81a8064e5af7297
+    side-channel: ^1.0.6
+  checksum: e9404dc0fc2849245107108ce9ec2766cde3be1b271de0bf1021d049dc5b98d1a2901e67b431ac5509f865420a7ed80b7acb3980099fe1c118a1c5d2e1432ad8
   languageName: node
   linkType: hard
 
@@ -13337,27 +13346,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router-dom@npm:6.22.3":
-  version: 6.22.3
-  resolution: "react-router-dom@npm:6.22.3"
+"react-router-dom@npm:6.26.2":
+  version: 6.26.2
+  resolution: "react-router-dom@npm:6.26.2"
   dependencies:
-    "@remix-run/router": 1.15.3
-    react-router: 6.22.3
+    "@remix-run/router": 1.19.2
+    react-router: 6.26.2
   peerDependencies:
     react: ">=16.8"
     react-dom: ">=16.8"
-  checksum: 5ae3759a70e4123cd4b8efbb82199a69f5d8c4a7a434d186d2ec7b532b6ef3302df2a98e5c27db977d3f0d725c7a279010a16ae77a3bf6257f1fee96123d8b77
+  checksum: d65507ffb920e03212bf32d294eb608df7f6cb85c26ec24f88e8f2a2718ffedeccfe0a8e1bc8d23561d6d796f8af61a8bed4a9a0541fbfd83096ecc93eaad5c7
   languageName: node
   linkType: hard
 
-"react-router@npm:6.22.3":
-  version: 6.22.3
-  resolution: "react-router@npm:6.22.3"
+"react-router@npm:6.26.2":
+  version: 6.26.2
+  resolution: "react-router@npm:6.26.2"
   dependencies:
-    "@remix-run/router": 1.15.3
+    "@remix-run/router": 1.19.2
   peerDependencies:
     react: ">=16.8"
-  checksum: 1f7d9a5a849761ff69ef8f3d3131b4c1c25d18b76317ba5ad6f0d9421192c0b8b71ab0cc818c57aad7b81ada725559e513307d0ab43296a460262f0358602672
+  checksum: 80ad9db316ad11761b7d5de0c9ed61f3e4345d8984929db802d37d9a6a2174b42a952b0b01ba45833b00f8cd7b5755f198d2f0a8a62a486ebbfbacabbe379be5
   languageName: node
   linkType: hard
 
@@ -14083,9 +14092,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"send@npm:0.18.0":
-  version: 0.18.0
-  resolution: "send@npm:0.18.0"
+"send@npm:0.19.0":
+  version: 0.19.0
+  resolution: "send@npm:0.19.0"
   dependencies:
     debug: 2.6.9
     depd: 2.0.0
@@ -14100,19 +14109,19 @@ __metadata:
     on-finished: 2.4.1
     range-parser: ~1.2.1
     statuses: 2.0.1
-  checksum: 74fc07ebb58566b87b078ec63e5a3e41ecd987e4272ba67b7467e86c6ad51bc6b0b0154133b6d8b08a2ddda360464f71382f7ef864700f34844a76c8027817a8
+  checksum: 5ae11bd900c1c2575525e2aa622e856804e2f96a09281ec1e39610d089f53aa69e13fd8db84b52f001d0318cf4bb0b3b904ad532fc4c0014eb90d32db0cff55f
   languageName: node
   linkType: hard
 
-"serve-static@npm:1.15.0":
-  version: 1.15.0
-  resolution: "serve-static@npm:1.15.0"
+"serve-static@npm:1.16.2":
+  version: 1.16.2
+  resolution: "serve-static@npm:1.16.2"
   dependencies:
-    encodeurl: ~1.0.2
+    encodeurl: ~2.0.0
     escape-html: ~1.0.3
     parseurl: ~1.3.3
-    send: 0.18.0
-  checksum: af57fc13be40d90a12562e98c0b7855cf6e8bd4c107fe9a45c212bf023058d54a1871b1c89511c3958f70626fff47faeb795f5d83f8cf88514dbaeb2b724464d
+    send: 0.19.0
+  checksum: dffc52feb4cc5c68e66d0c7f3c1824d4e989f71050aefc9bd5f822a42c54c9b814f595fc5f2b717f4c7cc05396145f3e90422af31186a93f76cf15f707019759
   languageName: node
   linkType: hard
 
@@ -15131,6 +15140,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"turbo-stream@npm:2.4.0":
+  version: 2.4.0
+  resolution: "turbo-stream@npm:2.4.0"
+  checksum: e36f52ed40589f01bede79757a143bef484914d579927235be1fd0c205618994cb5779a39ff8c2a80a87a1464d05771cd75320a9412b15bca03c7ff432e3cdf7
+  languageName: node
+  linkType: hard
+
 "turbo-windows-64@npm:1.10.7":
   version: 1.10.7
   resolution: "turbo-windows-64@npm:1.10.7"
@@ -15400,6 +15416,13 @@ __metadata:
   version: 5.26.5
   resolution: "undici-types@npm:5.26.5"
   checksum: 3192ef6f3fd5df652f2dc1cd782b49d6ff14dc98e5dced492aa8a8c65425227da5da6aafe22523c67f035a272c599bb89cfe803c1db6311e44bed3042fc25487
+  languageName: node
+  linkType: hard
+
+"undici@npm:^6.11.1":
+  version: 6.19.8
+  resolution: "undici@npm:6.19.8"
+  checksum: 2f812769992a187d9c55809b6943059c0bb1340687a0891f769de02101342dded0b9c8874cd5af4a49daaeba8284101d74a1fbda4de04c604ba7a5f6190b9ea2
   languageName: node
   linkType: hard
 

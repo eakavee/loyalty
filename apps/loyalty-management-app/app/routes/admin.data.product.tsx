@@ -10,6 +10,6 @@ export const loader: ActionFunction = async ({ request }) => {
     throw new Error('Missing parameters');
   }
 
-  result = await getProductsFromLocation(locations, orgId);
+  result = await getProductsFromLocation(locations);
   return result;
 };
