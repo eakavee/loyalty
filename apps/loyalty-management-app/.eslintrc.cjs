@@ -64,6 +64,7 @@ module.exports = {
           typescript: {
             alwaysTryTypes: true,
           },
+          alias: [["~", "./app"]]
         },
       },
       extends: [
