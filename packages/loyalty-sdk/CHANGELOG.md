@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.0
+
+### Minor Changes
+
+- [#276](https://github.com/oolio-group/loyalty/pull/276) [`8ee04d9`](https://github.com/oolio-group/loyalty/commit/8ee04d991fd9a2c025f01d7e73d04dfe8d783146) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: bump sdk to minor version
+
 ## 0.0.32
 
 ### Patch Changes
