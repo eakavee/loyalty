@@ -40,7 +40,7 @@ jobs:
           repo_filter: '[origin/main]'
 
       - name: Run tests
-        run: nix-shell --command 'yarn turbo run test --filter=[origin/main]'
+        run: nix-shell --command 'bun turbo run test --filter=[origin/main]'
 
       - uses: actions/upload-artifact@v3
         if: always()

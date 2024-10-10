@@ -5,13 +5,13 @@ on:
     branches:
       - main
     paths:
-      - "apps/**/*"
-      - "packages/**/*"
-      - "examples/**/*"
-      - "yarn.lock"
-      - "turbo.json"
-      - ".github/workflows/release-packages.yml"
-      - ".changeset/*"
+      - 'apps/**/*'
+      - 'packages/**/*'
+      - 'examples/**/*'
+      - 'yarn.lock'
+      - 'turbo.json'
+      - '.github/workflows/release-packages.yml'
+      - '.changeset/*'
 
 permissions:
   packages: write
@@ -34,7 +34,7 @@ jobs:
         uses: ./.github/actions/prepare-ci
         with:
           npm_token: ${{ secrets.NPM_TOKEN }}
-          repo_filter: "[origin/main~1]"
+          repo_filter: '[origin/main~1]'
 
       - name: Creating .npmrc
         run: |
@@ -47,14 +47,14 @@ jobs:
         id: changesets
         uses: changesets/action@v1.4.5
         with:
-          title: "chore: version & release packages"
-          commit: "chore: version & release packages"
+          title: 'chore: version & release packages'
+          commit: 'chore: version & release packages'
         env:
           GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
 
       - name: Publish packages if needed
         if: "contains(github.event.head_commit.message, 'chore: version & release packages')"
-        run: nix-shell --command 'yarn release'
+        run: nix-shell --command 'bun release'
         env:
           NPM_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
 
@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        project: ["loyalty"]
+        project: ['loyalty']
     uses: ./.github/workflows/actions-reusable-release.yml
     if: "contains(github.event.head_commit.message, 'chore: version & release packages')"
     needs: [release_packages]
@@ -70,7 +70,7 @@ jobs:
       environment: ${{ matrix.project }}-test-au
       aws_region: ap-southeast-2
       tag_latest: true
-      repo_filter: "@oolio/${{ matrix.project }}-*...[origin/main~1]"
+      repo_filter: '@oolio/${{ matrix.project }}-*...[origin/main~1]'
     secrets:
       npm_token: ${{ secrets.NPM_TOKEN }}
       gitops_token: ${{ secrets.NPM_TOKEN }}

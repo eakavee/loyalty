@@ -1,6 +1,5 @@
 {
-  "$schema": "https://turborepo.org/schema.json",
-  "baseBranch": "origin/main",
+  "$schema": "https://turbo.build/schema.v1.json",
   "pipeline": {
     "build": {
       "dependsOn": ["^build"],
@@ -11,10 +10,6 @@
         "lib/**",
         "storybook-static/**"
       ]
-    },
-    "build-storybook": {
-      "dependsOn": ["^build"],
-      "outputs": ["storybook-static/**"]
     },
     "docker-build": {
       "dependsOn": ["^build"],
@@ -28,9 +23,6 @@
     "e2e": {
       "dependsOn": ["^build"],
       "outputs": ["playwright-report/**"]
-    },
-    "deploy": {
-      "dependsOn": ["^build"]
     },
     "lint": {
       "outputs": []

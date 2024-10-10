@@ -9,22 +9,22 @@
   ],
   "repository": "@oolio-group/loyalty",
   "scripts": {
-    "build": "turbo run build",
-    "build:shared": "turbo run build --filter='@oolio-group/*'",
-    "rebuild": "npx rimraf ./node_modules/.cache/turbo && npm run build",
-    "clean": "turbo run clean --parallel",
-    "format": "npx prettier --write \"**/*.{ts,tsx,md}\"",
-    "lint": "turbo run lint",
-    "purge": "turbo run clean && npx rimraf ./**/node_modules node_modules",
-    "test": "turbo run test",
-    "release": "yarn build:shared && changeset publish",
+    "build": "bun run turbo run build",
+    "build:shared": "bun run turbo run build --filter='@oolio-group/*'",
+    "rebuild": "bun run npx rimraf ./node_modules/.cache/turbo && bun run build",
+    "clean": "bun run turbo run clean --parallel",
+    "format": "bun run npx prettier --write \"**/*.{ts,tsx,md}\"",
+    "lint": "bun run turbo run lint",
+    "purge": "bun run turbo run clean && bun run npx rimraf ./**/node_modules node_modules",
+    "test": "bun run turbo run test",
+    "release": "bun run build:shared && bun run changeset publish",
     "copydotenv": "./common/scripts/configure-dotenv.sh",
-    "configure": "yarn run copydotenv"
+    "configure": "bun run copydotenv"
   },
   "devDependencies": {
     "@changesets/changelog-github": "0.4.8",
     "@changesets/cli": "2.26.2",
-    "turbo": "1.10.7"
+    "turbo": "1.13.4"
   },
   "engines": {
     "npm": ">=9.7.2",
@@ -33,10 +33,10 @@
   "volta": {
     "node": "20.4.0",
     "npm": "9.7.2",
-    "yarn": "1.22.19"
+    "bun": "1.1.20"
   },
   "resolutions": {
     "trim-newlines": "3.0.1"
   },
-  "packageManager": "yarn@3.8.2"
+  "packageManager": "bun@1.1.20"
 }

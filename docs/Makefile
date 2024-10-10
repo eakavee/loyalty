@@ -1,5 +1,5 @@
 build:
-	yarn run build
+	bun run build
 
 preview:
-	yarn run dev
+	bun run dev

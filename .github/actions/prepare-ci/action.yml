@@ -1,5 +1,5 @@
 name: prepare-ci-install-build-cache
-description: Do yarn install and run build on affected packages. cache both node_modules and turbo output
+description: Do bun install and run build on affected packages. cache both node_modules and turbo output
 
 inputs:
   npm_token:
@@ -24,20 +24,18 @@ runs:
       uses: actions/cache@v3
       with:
         path: '**/node_modules'
-        key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+        key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lockb') }}
     - name: Install dependencies
       shell: bash
       if: steps.node_modules_cache.outputs.cache-hit != 'true'
       run: |
-        nix-shell --command 'yarn config set npmScopes.oolio-group.npmRegistryServer "https://npm.pkg.github.com"'
-        nix-shell --command 'yarn config set npmScopes.oolio-group.npmAuthToken ${{ inputs.npm_token }}'
-        nix-shell --command 'yarn config set npmScopes.hitz-group.npmRegistryServer "https://npm.pkg.github.com"'
-        nix-shell --command 'yarn config set npmScopes.hitz-group.npmAuthToken ${{ inputs.npm_token }}'
-        nix-shell --command 'yarn install --immutable'
+        nix-shell --command 'bun install --no-save' --keep GITHUB_TOKEN
+      env:
+        GITHUB_TOKEN: ${{inputs.npm_token}}
 
     - name: Configure dotenv
       shell: bash
-      run: nix-shell --command 'yarn configure'
+      run: nix-shell --command 'bun configure'
     - name: Build affected shared packages
       shell: bash
-      run: nix-shell --command 'yarn turbo run build --filter="@oolio-group/*...${{ inputs.repo_filter }}"'
+      run: nix-shell --command 'bun turbo run build --filter="@oolio-group/*...${{ inputs.repo_filter }}"'

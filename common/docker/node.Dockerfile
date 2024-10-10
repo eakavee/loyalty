@@ -1,21 +1,13 @@
-FROM node:20-alpine AS deps
+FROM oven/bun:1.1.4 AS deps
 ARG PACKAGE
 ARG CATEGORY=apps
 ARG DIRECTORY=${CATEGORY}/${PACKAGE}
 ARG GITHUB_TOKEN
 
-RUN apk add --no-cache python3 make g++
-
 WORKDIR /work
-COPY ./${DIRECTORY}/package.json yarn.lock ./
+COPY ./${DIRECTORY}/package.json bun.lockb bunfig.toml ./
 
-RUN yarn set version 3.6.1
-RUN yarn config set nodeLinker "node-modules"
-RUN yarn config set npmScopes.hitz-group.npmRegistryServer "https://npm.pkg.github.com"
-RUN yarn config set npmScopes.hitz-group.npmAuthToken ${GITHUB_TOKEN}
-RUN yarn config set npmScopes.oolio-group.npmRegistryServer "https://npm.pkg.github.com"
-RUN yarn config set npmScopes.oolio-group.npmAuthToken ${GITHUB_TOKEN}
-RUN yarn workspace @oolio/${PACKAGE} install
+RUN bun install --no-save
 
 FROM node:20-alpine AS builder
 ARG PACKAGE
@@ -30,7 +22,7 @@ COPY ./${DIRECTORY}/ .
 # copy install node_modules
 COPY --from=deps /work/node_modules ./node_modules
 
-RUN yarn build
+RUN npm run build
 
 # Production image, copy all the files and run remix
 FROM node:20-alpine AS runner

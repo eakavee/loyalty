@@ -1,6 +1,6 @@
 build: clean
-	yarn build:esm
-	yarn build:cjs
+	bun run build:esm
+	bun run build:cjs
 
 clean:
 	rm -rf dist

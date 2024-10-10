@@ -1,7 +1,7 @@
 # This defines a function taking `pkgs` as parameter, and uses
 # `nixpkgs` by default if no argument is passed to it.
 { pkgs ? import (fetchTarball
-  "https://github.com/oolio-group/nixpkgs/archive/e7f38be3775bab9659575f192ece011c033655f0.tar.gz") {
+  "https://github.com/oolio-group/nixpkgs/archive/nixpkgs-unstable.tar.gz") {
     overlays = [ ];
   }
 }:
