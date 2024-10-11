@@ -51,15 +51,18 @@ jobs:
           EOF
 
       - name: Check for changesets
-        run: nix-shell --command 'bun changeset status --since=origin/main'
+        run: nix develop --command bun changeset status --since=origin/main
+
+      - name: Build affected packages
+        run: nix develop --command bun build:shared --filter='@oolio-group/*...[origin/main]'
 
       - name: Version changed packages (based on changesets)
-        run: nix-shell --command 'bun changeset version --snapshot ${{ inputs.name }} --no-git-tag'
+        run: nix develop --command bun changeset version --snapshot ${{ inputs.name }} --no-git-tag
         env:
           GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Published versioned packages (pre release snapshot)
-        run: nix-shell --command 'bun changeset publish --tag ${{ inputs.name }} --no-git-tag'
+        run: nix develop --command bun changeset publish --tag ${{ inputs.name }} --no-git-tag
         env:
           GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
 

@@ -40,9 +40,9 @@ jobs:
           repo_filter: '[origin/main]'
 
       - name: Run tests
-        run: nix-shell --command 'bun turbo run test --filter=[origin/main]'
+        run: nix develop --command bun turbo run test --filter=[origin/main]
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage

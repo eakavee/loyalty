@@ -1,6 +1,6 @@
 {
-  "$schema": "https://turbo.build/schema.v1.json",
-  "pipeline": {
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": [
@@ -14,7 +14,8 @@
     "docker-build": {
       "dependsOn": ["^build"],
       "outputs": [],
-      "cache": false
+      "cache": false,
+      "env": ["GITHUB_TOKEN"]
     },
     "test": {
       "dependsOn": ["^build"],

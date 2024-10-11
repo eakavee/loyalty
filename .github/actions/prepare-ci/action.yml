@@ -29,13 +29,6 @@ runs:
       shell: bash
       if: steps.node_modules_cache.outputs.cache-hit != 'true'
       run: |
-        nix-shell --command 'bun install --no-save' --keep GITHUB_TOKEN
+        nix develop --command bun install --no-save
       env:
         GITHUB_TOKEN: ${{inputs.npm_token}}
-
-    - name: Configure dotenv
-      shell: bash
-      run: nix-shell --command 'bun configure'
-    - name: Build affected shared packages
-      shell: bash
-      run: nix-shell --command 'bun turbo run build --filter="@oolio-group/*...${{ inputs.repo_filter }}"'

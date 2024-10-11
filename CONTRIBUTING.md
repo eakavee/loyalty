@@ -1,9 +1,11 @@
 <!-- omit in toc -->
+
 # Contributing to Oolio
 
 First off, thanks for taking the time to contribute! ❤️
 
 <!-- omit in toc -->
+
 ## Table of Contents
 
 - [Styleguides](#styleguides)
@@ -34,14 +36,15 @@ Read more about conventional commits here https://www.conventionalcommits.org
 1. A bug fix made for oolio insights: `fix(insights): handle panics gracefuly`
 
    _this is a user facing change that requires a deployment_
+
 2. New feature implemented for tags: `feat(tags): add ability to unassign tags`
-   
+
    _this is a user facing change that requires a deployment_
 
 3. Bump ESLint verson: `chore(deps): use latest eslint v9.1.1`
-  
+
    _this is not a change that triggers a deployment to any apps_
-   
+
 ### Changesets
 
 A changeset is an intent to release a set of packages at particular semver bump types with a summary of the changes made.
@@ -61,9 +64,7 @@ A changeset is an intent to release a set of packages at particular semver bump 
 
    https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md
 
-
 ### Package naming
-
 
 This repo contains several packages (npm) and is designed to give a modular experience in developing applications.
 A package or an app can depend on other packages (like libraries).
@@ -76,7 +77,7 @@ For shared packages use `@oolio-group` scope. eg: `@oolio-group/dash-sdk`
 For apps use `@oolio` scope. eg: `@oolio/app-2`
 
 To publish a package to GitHub repository, it must have `@oolio-group` scope.
-Also Having two different scopes for apps and packages enables us to use `turbo run build --scope="@oolio-group/\*"` for building only shared packages.
+Also Having two different scopes for apps and packages enables us to use `turbo run build --filter="@oolio-group/\*"` for building only shared packages.
 
 #### Naming convention
 
@@ -106,16 +107,17 @@ In `package.json` specify dev or prod dependency as follows.
   }
 }
 ```
-  
 
 ## I Want To Contribute
 
 ### Your First Code Contribution
+
 <!-- TODO
 include Setup of env, IDE and typical getting started instructions?
 -->
 
 ### Improving The Documentation
+
 <!-- TODO
 Updating, improving and correcting the documentation
 

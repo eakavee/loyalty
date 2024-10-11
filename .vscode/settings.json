@@ -15,7 +15,8 @@
     "**/.mf": true,
     "**/.oolio-mf": true,
     "**/build": true,
-    "**/coverage": true
+    "**/coverage": true,
+    "**/.direnv": true
   },
   "cSpell.words": ["Oolio"],
   "editor.formatOnSave": true,

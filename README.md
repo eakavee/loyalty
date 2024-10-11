@@ -213,13 +213,13 @@ bun rebuild
 bun run purge
 
 # Build a single package and its dependencies
-bun run build --no-deps --scope="@oolio/<package>"
+bun run build --no-deps --filter="@oolio/<package>"
 
 # Build all loyalty apps
-bun run build --scope="@oolio/loyalty-*"
+bun run build --filter="@oolio/loyalty-*"
 
 # Run dev server on all loyalty apps
-bun turbo run dev --scope="@oolio/loyalty-*"
+bun turbo run dev --filter="@oolio/loyalty-*"
 ```
 
 ## How To

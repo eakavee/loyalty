@@ -6,9 +6,9 @@ on:
       - main
       - docs
     paths:
-      - "docs/**/*"
-      - "api/*"
-      - ".github/workflows/docs.yml"
+      - 'docs/**/*'
+      - 'api/*'
+      - '.github/workflows/docs.yml'
 
 concurrency:
   group: pages-docs
@@ -38,12 +38,12 @@ jobs:
         uses: ./.github/actions/prepare-ci
         with:
           npm_token: ${{ secrets.NPM_TOKEN }}
-          repo_filter: "[origin/main~1]"
+          repo_filter: '[origin/main~1]'
 
       - name: Build docs
-        run: nix-shell --command 'make -C docs' --keep NEXT_TELEMETRY_DISABLED
+        run: nix develop --command make -C docs
         env:
-          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_TELEMETRY_DISABLED: '1'
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
