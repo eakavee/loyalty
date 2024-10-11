@@ -75,6 +75,11 @@ export enum RewardItemType {
   CATEGORY = 'CATEGORY',
 }
 
+export enum EventType {
+  SIGN_UP = 'SIGN_UP',
+  NONE = 'NONE',
+}
+
 export type RewardItem = {
   refId: string;
   type: RewardItemType;
@@ -92,7 +97,10 @@ interface BaseRewardRule {
   rewardType: RewardType;
   locations: Array<string>;
   maximumDiscount?: number;
-  pointsRequired: number;
+  pointsRequired?: number;
+  description: string;
+  isActive: boolean;
+  eventType: EventType;
 }
 
 interface DiscountEntireSaleRule extends BaseRewardRule {
