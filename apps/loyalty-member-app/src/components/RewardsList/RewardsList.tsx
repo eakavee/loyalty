@@ -22,10 +22,14 @@ export const RewardsList: React.FC<Props> = async ({ program, memberId }) => {
             <RewardRow
               key={reward.id}
               title={reward.name}
-              subtitle={`${reward.pointsRequired} ${getProgramUnit(
-                reward.pointsRequired,
-                program,
-              )}`}
+              subtitle={
+                reward.pointsRequired !== undefined
+                  ? `${reward.pointsRequired} ${getProgramUnit(
+                      reward.pointsRequired,
+                      program,
+                    )}`
+                  : undefined
+              }
             />
           );
         })

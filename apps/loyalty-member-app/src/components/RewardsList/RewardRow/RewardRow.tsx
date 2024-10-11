@@ -3,7 +3,7 @@ import styles from './RewardRow.module.css';
 
 interface Props {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   onClick?: () => void;
 }
 
@@ -12,7 +12,7 @@ export const RewardRow: React.FC<Props> = ({ title, subtitle, onClick }) => {
     <div role="button" onClick={onClick} className={styles.container}>
       <p>
         {title}
-        <span>{subtitle}</span>
+        {subtitle && <span>{subtitle}</span>}
       </p>
       {/* <div className={styles.icon}>
         <Icon name="qrcode-scan" color="var(--text)" />
