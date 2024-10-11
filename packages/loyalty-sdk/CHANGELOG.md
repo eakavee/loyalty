@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.1
+
+### Patch Changes
+
+- [#278](https://github.com/oolio-group/loyalty/pull/278) [`be0d6eb`](https://github.com/oolio-group/loyalty/commit/be0d6eb8dcb71004291968078c0a6ec379923904) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-sdk): add new fields for rewards
+
 ## 0.1.0
 
 ### Minor Changes
