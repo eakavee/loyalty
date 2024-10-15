@@ -799,7 +799,7 @@
       }
     },
     "/apple-wallet/organization/{orgId}/members/{id}/v1/pass": {
-      "post": {
+      "get": {
         "tags": ["Digital Wallets"],
         "summary": "Generate Loyalty Pass - Apple Wallet",
         "parameters": [
@@ -1167,6 +1167,97 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Request Not Authorized",
+            "content": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/google-wallet/organization/{orgId}/members/{id}/pass": {
+      "get": {
+        "tags": ["Digital Wallets"],
+        "summary": "Generate Loyalty Pass - Google Wallet",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "example": "https://pay.google.com/gp/v/save/<signed_jwt>",
+                      "description": "'Add to Google Wallet' link"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/google-wallet/organization/{orgId}/members/{id}/callback": {
+      "post": {
+        "tags": ["Digital Wallets"],
+        "summary": "Add/Delete Callback - Google Wallet",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Member ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleWalletPassCallback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Added/Deleted Pass Successfully",
+            "content": {}
           },
           "401": {
             "description": "Request Not Authorized",
@@ -2414,6 +2505,41 @@
             "items": {
               "$ref": "#/components/schemas/RewardRule"
             }
+          }
+        }
+      },
+      "GoogleWalletPassCallback": {
+        "type": "object",
+        "properties": {
+          "signature": {
+            "type": "string",
+            "description": "Base64 encoded digital signature from Google."
+          },
+          "intermediateSigningKey": {
+            "type": "object",
+            "properties": {
+              "signedKey": {
+                "type": "string",
+                "description": "JSON string containing signed key information."
+              },
+              "signatures": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Signatures to verify the signed key."
+                }
+              }
+            }
+          },
+          "protocolVersion": {
+            "type": "string",
+            "description": "Version of the signing protocol being used (`ECv2SigningOnly`).",
+            "example": "protocolVersion"
+          },
+          "signedMessage": {
+            "type": "string",
+            "description": "The message format is JSON that's serialized into a string with the following properties https://developers.google.com/wallet/tickets/boarding-passes/use-cases/use-callbacks-for-saves-and-deletions#expected-message-format",
+            "example": "{\"classId\":\"3388000000022183453.membercard.ac0b5152-b931-42b6-9ffe-f5342ceba3cb\",\"objectId\":\"3388000000022183453.membercard.ac0b5152-b931-42b6-9ffe-f5342ceba3cb.LOY123456\",\"eventType\":\"del\",\"expTimeMillis\":1728611451629,\"count\":1,\"nonce\":\"62e90fae-60fe-4fba-87dd-2a0ee5886ea9\"}"
           }
         }
       }

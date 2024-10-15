@@ -31,7 +31,7 @@
 
 ### Build the pass
 
-- **Endpoint**: `POST /apple-wallet/{orgId}/member/{memberId}/v1/pass`
+- **Endpoint**: `GET /apple-wallet/{orgId}/member/{memberId}/v1/pass`
 - **Purpose**: Create an API that generates the `.pkpass` file.
 - **Includes**:
 
