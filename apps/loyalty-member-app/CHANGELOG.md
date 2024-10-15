@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.44
+
+### Patch Changes
+
+- [#282](https://github.com/oolio-group/loyalty/pull/282) [`a66cdce`](https://github.com/oolio-group/loyalty/commit/a66cdce078f34a9b5c5df2d4a6cd70ed3a4e1b2b) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add metadata for apple homescreen icon and name
+
 ## 0.0.43
 
 ### Patch Changes
