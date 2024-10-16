@@ -35,7 +35,7 @@ jobs:
     name: Release pre-release packages for the branch
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Install dependencies

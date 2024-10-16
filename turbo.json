@@ -3,16 +3,9 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        ".next/**",
-        "build/**",
-        "dist/**",
-        "lib/**",
-        "storybook-static/**"
-      ]
+      "outputs": [".next/**", "build/**", "dist/**", "lib/**"]
     },
     "docker-build": {
-      "dependsOn": ["^build"],
       "outputs": [],
       "cache": false,
       "env": ["GITHUB_TOKEN"]
