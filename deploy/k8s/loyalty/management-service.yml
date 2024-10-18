@@ -28,6 +28,12 @@ spec:
                 path: PrivateKey.pem
               - key: apple_auth_key_p8
                 path: AuthKey.p8
+        - name: google-cert-secrets
+          secret:
+            secretName: management-secrets
+            items:
+              - key: google_credentials
+                path: credentials.json
       containers:
         - image: loyalty-management-service
           name: loyalty-management-service
@@ -62,6 +68,9 @@ spec:
           volumeMounts:
             - name: apple-cert-secrets
               mountPath: /app/assets/apple-wallet
+              readOnly: true
+            - name: google-cert-secrets
+              mountPath: /app/assets/google-wallet
               readOnly: true
 ---
 apiVersion: v1

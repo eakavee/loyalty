@@ -48,6 +48,13 @@ spec:
                 name: loyalty-management-api-svc
                 port:
                   name: http
+          - path: /api/v0/google-wallet
+            pathType: Prefix
+            backend:
+              service:
+                name: loyalty-management-api-svc
+                port:
+                  name: http
 ---
 apiVersion: traefik.containo.us/v1alpha1
 kind: Middleware
