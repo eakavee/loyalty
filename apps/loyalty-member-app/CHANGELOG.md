@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.45
+
+### Patch Changes
+
+- [#285](https://github.com/oolio-group/loyalty/pull/285) [`83c2bc6`](https://github.com/oolio-group/loyalty/commit/83c2bc6e73c334bc66c6522db27003521362c4fe) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: integrate Google Wallet Pass
+
 ## 0.0.44
 
 ### Patch Changes
