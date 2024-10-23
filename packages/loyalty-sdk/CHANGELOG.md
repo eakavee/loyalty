@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.2
+
+### Patch Changes
+
+- [#288](https://github.com/oolio-group/loyalty/pull/288) [`98350f7`](https://github.com/oolio-group/loyalty/commit/98350f77ec093bc336b7af58356dfdccdc20f6fa) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: add new prop maxRedemptionPerOrder to sdk
+
 ## 0.1.1
 
 ### Patch Changes
