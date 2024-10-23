@@ -101,6 +101,7 @@ interface BaseRewardRule {
   description: string;
   isActive: boolean;
   eventType: EventType;
+  maxRedemptionPerOrder?: number;
 }
 
 interface DiscountEntireSaleRule extends BaseRewardRule {
