@@ -121,6 +121,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		go services.PushPassUpdates(context.Background(), *member)
+		go services.UpdateExistingGooglePass(context.Background(), *program, *member)
 
 		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 

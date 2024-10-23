@@ -9,6 +9,7 @@ import (
 	applewallets "oolio/loyalty-management-service/routes/appleWallets"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
 	"oolio/loyalty-management-service/routes/events"
+	googlewallets "oolio/loyalty-management-service/routes/googleWallets"
 	"oolio/loyalty-management-service/routes/members"
 	"oolio/loyalty-management-service/routes/programs"
 	rewardrules "oolio/loyalty-management-service/routes/rewardRules"
@@ -38,6 +39,7 @@ func main() {
 	r.Route("/organization/{orgId}/reward-rule", rewardrules.Routes)
 	r.Route("/events/members", events.Routes)
 	r.Route("/apple-wallet/organization/{orgId}/members/{memberId}/v1", applewallets.Routes)
+	r.Route("/google-wallet/organization/{orgId}", googlewallets.Routes)
 
 	httpServer := &http.Server{
 		Addr:    fmt.Sprintf(":%s", port),

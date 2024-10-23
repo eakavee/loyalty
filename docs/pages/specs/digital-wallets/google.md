@@ -186,7 +186,7 @@ Create an `Add to Google Wallet` link with JWT Token (`https://pay.google.com/gp
 
 ### Add and delete callback
 
-- **Endpoint**: `POST /google-wallet/organization/{orgId}/members/{memberId}/callback`
+- **Endpoint**: `POST /google-wallet/organization/{orgId}/callback`
 - **Purpose**: Add/Remove the pass from the Google Wallet and stop sending updates.
 - **Steps**:
 
@@ -198,16 +198,16 @@ Create an `Add to Google Wallet` link with JWT Token (`https://pay.google.com/gp
 
 ### Member's Pass
 
-| **Attribute** | **Value**                                                         | **Usage**                                                                                                                                           |
-| ------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pk`          | `org#{orgId}`                                                     | Query all passes by organization                                                                                                                    |
-| `sk`          | `member#{memberId}#googlepass#membercard`                         | Query member pass                                                                                                                                   |
-| `gs1pk`       | `googleissuer#{issuerId}`                                         | Get all passes by issuer (cross orgs)                                                                                                               |
-| `gs1sk`       | `org#{orgId}#member#{memberId}#class#{classId}#object#{objectId}` | Get pass by class and object                                                                                                                        |
-| `classId`     | `{generated unique string}`                                       | A unique identifier for the class template, which defines the pass’s type and the attributes associated with that type.                             |
-| `objectId`    | `{generated unique string}`                                       | A unique identifier for the specific instance of the pass, combining the issuer ID with an object ID to ensure each pass is distinct and trackable. |
-| `createdAt`   | `{unix timestamp of creation}`                                    | The Unix timestamp of when the device was created (for debugging purposes)                                                                          |
-| `updatedAt`   | `{unix timestamp of updation}`                                    | The Unix timestamp of when the device was updated (for debugging purposes)                                                                          |
+| **Attribute** | **Value**                                        | **Usage**                                                                                                                                           |
+| ------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pk`          | `org#{orgId}`                                    | Query all passes by organization                                                                                                                    |
+| `sk`          | `googlepass#member#{memberId}#membercard`        | Query member pass                                                                                                                                   |
+| `gs1pk`       | `googleissuer#{issuerId}`                        | Get all passes by issuer (cross orgs)                                                                                                               |
+| `gs1sk`       | `membercard#org#{orgId}#member#{memberId}`       | Get pass by class and object                                                                                                                        |
+| `classId`     | `{issuerId}.{org_<orgId>_membercard}`            | A unique identifier for the class template, which defines the pass’s type and the attributes associated with that type.                             |
+| `objectId`    | `{issuerId}.{org_<orgId>_membercard_<memberId>}` | A unique identifier for the specific instance of the pass, combining the issuer ID with an object ID to ensure each pass is distinct and trackable. |
+| `createdAt`   | `{unix timestamp of creation}`                   | The Unix timestamp of when the device was created (for debugging purposes)                                                                          |
+| `updatedAt`   | `{unix timestamp of updation}`                   | The Unix timestamp of when the device was updated (for debugging purposes)                                                                          |
 
 ## Reference
 

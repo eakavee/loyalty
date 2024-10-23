@@ -1021,6 +1021,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	}
 	if pointsChanged != 0 {
 		go services.PushPassUpdates(context.Background(), *member)
+		go services.UpdateExistingGooglePass(context.Background(), *program, *member)
 	}
 
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")

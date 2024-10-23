@@ -66,16 +66,16 @@ export const Wallets: React.FC<Props> = ({ orgId, memberId }) => {
 
   return (
     <div className={styles.container}>
-      {/* {deviceType === 'android' && (
-        <button onClick={() => console.log('Add to Google Wallet')}>
+      {deviceType === 'android' && (
+        <a href={`/api/${orgId}/${memberId}/google-pass`} target="_blank">
           <Image
             src="/google-wallet.webp"
             alt="Add to Goggle Wallet"
             width={125}
             height={34}
           />
-        </button>
-      )} */}
+        </a>
+      )}
       {deviceType === 'ios' && (
         <button onClick={addToAppleWallet} disabled={loading}>
           <Image

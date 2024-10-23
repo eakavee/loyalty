@@ -1221,7 +1221,7 @@
         }
       }
     },
-    "/google-wallet/organization/{orgId}/members/{id}/callback": {
+    "/google-wallet/organization/{orgId}/callback": {
       "post": {
         "tags": ["Digital Wallets"],
         "summary": "Add/Delete Callback - Google Wallet",
@@ -1230,15 +1230,6 @@
             "name": "orgId",
             "in": "path",
             "description": "Organization ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Member ID",
             "required": true,
             "schema": {
               "type": "string"
@@ -2539,7 +2530,7 @@
           "signedMessage": {
             "type": "string",
             "description": "The message format is JSON that's serialized into a string with the following properties https://developers.google.com/wallet/tickets/boarding-passes/use-cases/use-callbacks-for-saves-and-deletions#expected-message-format",
-            "example": "{\"classId\":\"3388000000022183453.membercard.ac0b5152-b931-42b6-9ffe-f5342ceba3cb\",\"objectId\":\"3388000000022183453.membercard.ac0b5152-b931-42b6-9ffe-f5342ceba3cb.LOY123456\",\"eventType\":\"del\",\"expTimeMillis\":1728611451629,\"count\":1,\"nonce\":\"62e90fae-60fe-4fba-87dd-2a0ee5886ea9\"}"
+            "example": "{\"classId\":\"3388000000022183453.org_ac0b5152-b931-42b6-9ffe-f5342ceba3cb_membercard\",\"objectId\":\"3388000000022183453.org_ac0b5152-b931-42b6-9ffe-f5342ceba3cb_membercard_cab2dcd9-2505-4519-80c9-4de0c63b110d\",\"eventType\":\"del\",\"expTimeMillis\":1728611451629,\"count\":1,\"nonce\":\"62e90fae-60fe-4fba-87dd-2a0ee5886ea9\"}"
           }
         }
       }
