@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.47
+
+### Patch Changes
+
+- [#272](https://github.com/oolio-group/loyalty/pull/272) [`3cd7209`](https://github.com/oolio-group/loyalty/commit/3cd720963826f23faa1ed958b46015e0e43c3927) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: sign up reward
+
 ## 0.0.46
 
 ### Patch Changes
