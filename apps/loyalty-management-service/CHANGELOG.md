@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.71
+
+### Patch Changes
+
+- [#290](https://github.com/oolio-group/loyalty/pull/290) [`ed90411`](https://github.com/oolio-group/loyalty/commit/ed904118af20d5c2131149b9fe91f03d18e6761c) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: set unique message id for google wallet push notification
+
 ## 0.1.70
 
 ### Patch Changes
