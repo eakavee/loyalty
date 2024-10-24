@@ -240,7 +240,7 @@ func (pass *googleGenericPass) createOrUpdateObject(ctx context.Context, issuerI
 	} else {
 		genericObject.Messages = []*walletobjects.Message{
 			{
-				Id:          "message_id",
+				Id:          fmt.Sprintf("message_id_%d", time.Now().UnixMilli()),
 				Header:      program.Name,
 				Body:        fmt.Sprintf("Hi %s, Your %s are now at %d. Check your Google Wallet to view your balance and see if you've unlocked any rewards!", member.GetName(), strings.ToLower(program.PluralTerm), rewardList.AvailableBalance),
 				MessageType: "TEXT_AND_NOTIFY",
