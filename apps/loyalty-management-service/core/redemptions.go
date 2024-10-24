@@ -2,23 +2,39 @@ package core
 
 import (
 	"context"
-	"log"
+	"encoding/json"
+	"log/slog"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
 )
 
 func RedeemRewards(ctx context.Context, orgId string, memberId string, order models.Order) (int32, error) {
 	location := order.PosLocationId
-	log.Printf("Handling redemptions for location: %s, order ID: %s", location, order.Id)
+	slog.Info("Handling redemptions for location: %s, order ID: %s", location, order.Id)
+
+	memberRewardMap, err := GetMemberRewardMap(ctx, memberId)
+
+	if err != nil {
+		slog.Error("Error getting reward rules: %s", err)
+	}
+
 	rulesMap, err := GetRewardRulesMap(ctx, orgId)
 	if err != nil {
-		log.Printf("Error getting reward rules: %s", err.Error())
+		slog.Error("Error getting reward rules: %s", err)
 		return 0, err
 	}
 	var redemptions []models.Redemption
 	var totalPoints int32 = 0
 	for _, reward := range order.Loyalty.RedeemedRewards {
+
+		isEventBased := rulesMap[reward.RewardId].EventType != nil && *rulesMap[reward.RewardId].EventType != constants.NONE
+
+		memberReward, found := memberRewardMap[reward.RewardId]
+		if !found && isEventBased {
+			continue
+		}
 		redemption := GenerateRedemptionRecord(ctx, location, memberId, order.Id, reward, rulesMap[reward.RewardId])
 		memberActivity := models.Activity{
 			Action:        string(constants.Action(constants.REDEEMED_REWARDS)),
@@ -32,9 +48,19 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 		}
 		err := MemberActivities(ctx, orgId, memberId, order.PosLocationId, memberActivity)
 		if err != nil {
-	    log.Printf("Error creating activity: %s", err.Error())
+			slog.Error("Error creating activity: %s", err)
 		}
 		redemptions = append(redemptions, redemption)
+
+		if *rulesMap[reward.RewardId].EventType == constants.SIGN_UP {
+			input := inputs.UpdateMemberReward{
+				IsClaimed: true,
+			}
+			_, err := repositories.GetMemberRewardRepository().UpdateMemberReward(ctx, memberReward, input)
+			if err != nil {
+				return 0, err
+			}
+		}
 
 		totalPoints -= redemption.BalanceConsumed
 	}
@@ -42,7 +68,7 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 	if len(redemptions) > 0 {
 		redemptionRepo := repositories.GetRedemptionRepository()
 		if _, err := redemptionRepo.SaveRedemptions(ctx, orgId, memberId, order.Id, redemptions); err != nil {
-			log.Printf("Error persisting reward redemptions: %s", err.Error())
+			slog.Error("Error persisting reward redemptions: %s", err)
 			return 0, err
 		}
 	}
@@ -51,6 +77,10 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 }
 
 func GenerateRedemptionRecord(ctx context.Context, location string, memberId string, orderId string, orderReward models.OrderReward, rule models.RewardRule) models.Redemption {
+	var balanceConsumed int32 = 0
+	if rule.PointsRequired != nil {
+		balanceConsumed = *rule.PointsRequired * int32(orderReward.Quantity)
+	}
 	return models.Redemption{
 		MemberId:   memberId,
 		LocationId: location,
@@ -59,7 +89,7 @@ func GenerateRedemptionRecord(ctx context.Context, location string, memberId str
 			Reward:   rule,
 			Quantity: orderReward.Quantity,
 		},
-		BalanceConsumed: rule.PointsRequired * int32(orderReward.Quantity),
+		BalanceConsumed: balanceConsumed,
 	}
 }
 
@@ -69,9 +99,29 @@ func GetRewardRulesMap(ctx context.Context, orgId string) (map[string]models.Rew
 		return nil, err
 	}
 
+	if memberRewardJSON, err := json.MarshalIndent(rewardRules, "", "  "); err != nil {
+		slog.Error("Error marshalling memberReward: %v\n", err)
+	} else {
+		slog.Info("Member Reward:\n", "memberRewardJSON", memberRewardJSON)
+	}
+
 	result := make(map[string]models.RewardRule)
 	for _, rule := range rewardRules {
 		result[rule.ID] = rule
+	}
+
+	return result, nil
+}
+
+func GetMemberRewardMap(ctx context.Context, memberId string) (map[string]models.MemberReward, error) {
+	memberRewards, err := repositories.GetMemberRewardRepository().GetAllMemberRewards(ctx, memberId)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make(map[string]models.MemberReward)
+	for _, memberReward := range *memberRewards {
+		result[memberReward.RewardRuleID] = memberReward
 	}
 
 	return result, nil

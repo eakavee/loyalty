@@ -91,6 +91,11 @@ export default function Admin() {
                 title: 'Rewards',
                 route: '/admin/rewards',
               },
+              {
+                id: 'engagement',
+                title: 'Engagement',
+                route: '/admin/engagement',
+              },
             ],
           },
           {

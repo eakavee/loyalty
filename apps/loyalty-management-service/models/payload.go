@@ -27,7 +27,7 @@ type UnlockRewardsPayload struct {
 
 type RewardForSummary struct {
 	Name     string   `json:"name"`
-	Points   int32    `json:"points"`
+	Points   *int32   `json:"points"`
 	Location []string `json:"location"`
 }
 

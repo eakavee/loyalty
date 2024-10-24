@@ -1,5 +1,5 @@
 import * as yup from 'yup';
-import { AmountType, RewardType } from '~/models/reward-rules';
+import { AmountType, EventType, RewardType } from '~/models/reward-rules';
 
 const schema = yup.object({
   name: yup.string().required('Name is required'),
@@ -7,10 +7,14 @@ const schema = yup.object({
   rewardType: yup.string().required('Reward type is required'),
   pointsRequired: yup
     .number()
-    .integer()
-    .min(1, 'Must be greater than zero')
-    .required('Points is required')
-    .typeError('Enter a valid redemption value'),
+    .when('eventType', (eventType: EventType, schema) => {
+      if (eventType === EventType.NONE) {
+        return schema
+          .required('Points are required')
+          .min(1, 'Must be greater than zero');
+      }
+      return schema.notRequired();
+    }),
   maximumDiscount: yup.number().notRequired().typeError(''),
   payload: yup.object().when('rewardType', (rewardType, schema) => {
     if (rewardType.includes(RewardType.DISCOUNT_ENTIRE_SALE)) {
@@ -103,6 +107,13 @@ const schema = yup.object({
       });
     }
   }),
+  description: yup
+    .string()
+    .required('Description is required.')
+    .max(200, 'Must be less than 200 characters'),
+  eventType: yup.string().default('NONE').notRequired(),
+  isActive: yup.boolean(),
+  maxRedemptionPerOrder: yup.number().notRequired(),
 });
 
 export default schema;

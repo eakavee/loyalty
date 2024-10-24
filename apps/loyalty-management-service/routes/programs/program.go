@@ -66,6 +66,7 @@ func createAndEnableProgram(w http.ResponseWriter, r *http.Request) {
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
+		pointsRequired := int32(100)
 		_, err := rewardRuleRepo.CreateRewardRule(ctx, orgId, inputs.CreateRewardRuleInput{
 			Name:       "$10.00 Discount Off Entire Sale",
 			RewardType: "DISCOUNT_ENTIRE_SALE",
@@ -75,7 +76,7 @@ func createAndEnableProgram(w http.ResponseWriter, r *http.Request) {
 					"amount": 10,
 				},
 			},
-			PointsRequired: 100,
+			PointsRequired: &pointsRequired,
 		})
 		if err != nil {
 			errCh <- err

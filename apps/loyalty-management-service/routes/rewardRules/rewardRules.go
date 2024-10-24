@@ -2,6 +2,7 @@ package rewardrules
 
 import (
 	"log"
+	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
@@ -18,6 +19,7 @@ func Routes(router chi.Router) {
 	router.Post("/", createRewardRules)
 	router.Patch("/{ruleId}", updateRewardRules)
 	router.Delete("/{ruleId}", deleteRewardRules)
+	router.Get("/event-based", getEventBasedRewardRules)
 }
 
 func getRewardRules(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +37,21 @@ func getRewardRules(w http.ResponseWriter, r *http.Request) {
 	rewardRules, err := repo.GetRewardRules(ctx, orgId, cursor, limit)
 	if err != nil {
 		log.Printf("Error getting reward rules: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	render.JSON(w, r, rewardRules)
+}
+
+func getEventBasedRewardRules(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+
+	repo := repositories.GetRewardRuleRepository()
+	rewardRules, err := repo.GetEventBasedRewardRules(ctx, orgId)
+	if err != nil {
+		slog.Error("Error getting event based reward rule", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}

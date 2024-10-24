@@ -6,6 +6,7 @@ import (
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/google/uuid"
 	"github.com/oolio-group/dynago"
 	"github.com/oolio-group/dynago/pagination"
@@ -27,8 +28,10 @@ func GetRewardRuleRepository() *RewardRuleRepository {
 func (r RewardRuleRepository) GetRewardRules(ctx context.Context, orgId, cursor string, limit int32) (*models.CursorPage[models.RewardRule], error) {
 	condition := "pk = :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{
-		":pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":sk": dynago.StringValue("rewardrule#"),
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("rewardrule#"),
+		":isDeleted": dynago.BoolValue(true),
+		":zero":      dynago.NumberValue(0),
 	}
 
 	type RewardRuleCursor struct {
@@ -39,8 +42,7 @@ func (r RewardRuleRepository) GetRewardRules(ctx context.Context, orgId, cursor 
 	var out []models.RewardRule
 
 	// <> checks if isDeleted is not equal to TRUE
-	var filterExp string = "isDeleted <> :isDeleted"
-	values[":isDeleted"] = dynago.BoolValue(bool(true))
+	var filterExp string = "isDeleted <> :isDeleted AND pointsRequired > :zero"
 
 	opts := []dynago.QueryOptions{
 		dynago.WithFilter(filterExp),
@@ -82,6 +84,45 @@ func (r RewardRuleRepository) GetAllRewardRules(ctx context.Context, orgId strin
 	return out, nil
 }
 
+func (r RewardRuleRepository) GetEventBasedRewardRules(ctx context.Context, orgId string) ([]models.RewardRule, error) {
+	conditions := "pk = :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("rewardrule#"),
+		":isDeleted": dynago.BoolValue(true),
+		":nullval":   &types.AttributeValueMemberNULL{Value: true},
+	}
+	filter := "isDeleted <> :isDeleted AND pointsRequired = :nullval"
+	var out []models.RewardRule
+	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (r RewardRuleRepository) GetAllNonPointBasedRewardRules(ctx context.Context, orgId string) ([]models.RewardRule, error) {
+	conditions := "pk= :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":       dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":       dynago.StringValue("rewardrule#"),
+		":nullval":  &types.AttributeValueMemberNULL{Value: true},
+		":isActive": dynago.BoolValue(false),
+	}
+
+	filterExp := "isDeleted <> :isDeleted AND pointsRequired = :nullval AND isActive <> :isActive"
+	values[":isDeleted"] = dynago.BoolValue(bool(true))
+
+	var out []models.RewardRule
+	opts := []dynago.QueryOptions{
+		dynago.WithFilter(filterExp),
+	}
+	if _, err := db.Query(ctx, conditions, values, &out, opts...); err != nil {
+		return nil, err
+	}
+
+	return out, nil
+}
+
 func (r RewardRuleRepository) GetRewardRuleById(ctx context.Context, orgId string, id string) (*models.RewardRule, error) {
 	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))
 	sk := dynago.StringValue(fmt.Sprintf("rewardrule#%s", id))
@@ -104,13 +145,17 @@ func (r RewardRuleRepository) CreateRewardRule(ctx context.Context, orgId string
 	sk := dynago.StringValue(fmt.Sprintf("rewardrule#%s", id.String()))
 
 	rewardRule := &models.RewardRule{
-		ID:              id.String(),
-		Name:            input.Name,
-		RewardType:      input.RewardType,
-		Locations:       input.Locations,
-		MaximumDiscount: input.MaximumDiscount,
-		Payload:         input.Payload,
-		PointsRequired:  input.PointsRequired,
+		ID:                    id.String(),
+		Name:                  input.Name,
+		RewardType:            input.RewardType,
+		Locations:             input.Locations,
+		MaximumDiscount:       input.MaximumDiscount,
+		Payload:               input.Payload,
+		PointsRequired:        input.PointsRequired,
+		Description:           input.Description,
+		EventType:             input.EventType,
+		IsActive:              input.IsActive,
+		MaxRedemptionPerOrder: input.MaxRedemptionPerOrder,
 	}
 
 	if err := db.PutItem(ctx, pk, sk, rewardRule); err != nil {
@@ -132,6 +177,10 @@ func (r RewardRuleRepository) UpdateRewardRule(ctx context.Context, rewardRule *
 
 	rewardRule.MaximumDiscount = input.MaximumDiscount
 	rewardRule.PointsRequired = input.PointsRequired
+	rewardRule.EventType = &input.EventType
+	rewardRule.Description = input.Description
+	rewardRule.IsActive = input.IsActive
+	rewardRule.MaxRedemptionPerOrder = input.MaxRedemptionPerOrder
 
 	if input.Payload != nil {
 		rewardRule.Payload = input.Payload

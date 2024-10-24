@@ -8,6 +8,7 @@ import SelectProducts from './SelectProducts';
 import { redemptionTypeMap } from '~/constants/rewardRule';
 import {
   AmountType,
+  EventType,
   Location,
   Program,
   RedemptionType,
@@ -24,6 +25,8 @@ interface Props {
   showModal: boolean;
   onHide: () => void;
   orgId: string;
+  isEventBased?: boolean;
+  disableEdit?: boolean;
 }
 
 export default function RewardRuleModal(props: Props) {
@@ -35,6 +38,8 @@ export default function RewardRuleModal(props: Props) {
     onHide,
     program,
     orgId,
+    isEventBased = false,
+    disableEdit = false,
   } = props;
   const [showSelectionModal, setShowSelectionModal] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -62,14 +67,19 @@ export default function RewardRuleModal(props: Props) {
   }, [allLocations, locations]);
 
   useEffect(() => {
+    const defaultValues = {
+      isActive: true,
+      eventType: isEventBased ? EventType.SIGN_UP : EventType.NONE,
+      maxRedemptionPerOrder: isEventBased ? 1 : undefined,
+      locations: allLocations.map(location => location.posLocationId),
+    };
+
     if (selectedRule) {
-      methods.reset(selectedRule || {});
+      methods.reset(selectedRule);
     } else {
-      methods.reset({
-        locations: allLocations.map(location => location.posLocationId),
-      });
+      methods.reset(defaultValues);
     }
-  }, [methods, selectedRule, showModal, allLocations]);
+  }, [methods, selectedRule, isEventBased, allLocations]);
 
   const onHandleDismiss = () => {
     if (!showSelectionModal) {
@@ -160,6 +170,7 @@ export default function RewardRuleModal(props: Props) {
       onConfirm={{
         label: getConfirmButtonLabel(),
         action: onHandleConfirm,
+        disabled: disableEdit,
       }}
     >
       <FormProvider {...methods}>
@@ -170,9 +181,14 @@ export default function RewardRuleModal(props: Props) {
             reference={formRef}
             ruleType={rewardType}
             program={program}
+            isEventBased={isEventBased}
           />
         ) : (
-          <SelectProducts locations={locationOOMIds} orgId={orgId} />
+          <SelectProducts
+            locations={locationOOMIds}
+            orgId={orgId}
+            isEventBased={isEventBased}
+          />
         )}
       </FormProvider>
     </Modal>

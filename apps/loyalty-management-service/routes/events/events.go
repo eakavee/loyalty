@@ -12,6 +12,7 @@ import (
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/routes/members"
 	"oolio/loyalty-management-service/services"
+	"oolio/loyalty-management-service/utils"
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -49,6 +50,8 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	programRepo := repositories.GetProgramRepository()
+	memberRewardRepo := repositories.GetMemberRewardRepository()
+
 	program, err := programRepo.GetProgram(ctx, member.GetOrgId())
 	if err != nil {
 		render.Status(r, http.StatusInternalServerError)
@@ -98,6 +101,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 	for points := range pointChannel {
 		totalPoints += points
 	}
+
 	if totalPoints != 0 {
 		prevAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
@@ -135,10 +139,13 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if newAvailableRewards != nil && prevAvailableRewards != nil {
-			newReward := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+			newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 
-			if len(newReward) > 0 {
-				go members.SendUnlockRewardNotifications(context.Background(), member.GetOrgId(), *member, newReward)
+			if len(newRewards) > 0 {
+				go members.CreateRewardsForMember(context.Background(), memberRewardRepo, memberId, newRewards)
+
+				rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
+				go members.SendUnlockRewardNotifications(context.Background(), member.GetOrgId(), *member, rewardNames)
 			}
 		}
 	}

@@ -1,21 +1,31 @@
 package inputs
 
+import "oolio/loyalty-management-service/constants"
+
 type CreateRewardRuleInput struct {
-	Name            string   `json:"name" dynamodbav:"name" validate:"required"`
-	RewardType      string   `json:"rewardType" dynamodbav:"rewardType" validate:"required,oneof=DISCOUNT_ENTIRE_SALE DISCOUNT_PRODUCT DISCOUNT_CATEGORY FREE_ITEM"`
-	Payload         any      `json:"payload" dynamodbav:"payload" validate:"required"`
-	Locations       []string `json:"locations" dynamodbav:"locations" validate:"required,min=1,dive,min=1"`
-	MaximumDiscount *float32 `json:"maximumDiscount" dynamodbav:"maximumDiscount" validate:"omitempty,min=0"`
-	PointsRequired  int32    `json:"pointsRequired" dynamodbav:"pointsRequired" validate:"required,min=1"`
+	Name                  string                  `json:"name" dynamodbav:"name" validate:"required"`
+	RewardType            string                  `json:"rewardType" dynamodbav:"rewardType" validate:"required,oneof=DISCOUNT_ENTIRE_SALE DISCOUNT_PRODUCT DISCOUNT_CATEGORY FREE_ITEM"`
+	Payload               any                     `json:"payload" dynamodbav:"payload" validate:"required"`
+	Locations             []string                `json:"locations" dynamodbav:"locations" validate:"required,min=1,dive,min=1"`
+	MaximumDiscount       *float32                `json:"maximumDiscount" dynamodbav:"maximumDiscount" validate:"omitempty,min=0"`
+	PointsRequired        *int32                  `json:"pointsRequired" dynamodbav:"pointsRequired" validate:"required_if=EventType NONE"`
+	Description           string                  `json:"description,omitempty" dynamodbav:"description" validate:"required"`
+	EventType             *constants.MemberReward `json:"eventType" dynamodbav:"eventType" validate:"required,oneof=SIGN_UP NONE"`
+	IsActive              bool                    `json:"isActive" dynamodbav:"isActive" validate:"required"`
+	MaxRedemptionPerOrder *int16                  `json:"maxRedemptionPerOrder,omitempty" dynamodbav:"maxRedemptionPerOrder" validate:"omitempty"`
 }
 
 type UpdateRewardRuleInput struct {
-	Name            string   `json:"name,omitempty" dynamodbav:"name"`
-	RewardType      string   `json:"rewardType,omitempty" dynamodbav:"rewardType" validate:"oneof=DISCOUNT_ENTIRE_SALE DISCOUNT_PRODUCT DISCOUNT_CATEGORY FREE_ITEM"`
-	Payload         any      `json:"payload,omitempty" dynamodbav:"payload"`
-	Locations       []string `json:"locations" dynamodbav:"locations" validate:"omitempty,dive,min=1"`
-	MaximumDiscount *float32 `json:"maximumDiscount,omitempty" dynamodbav:"maximumDiscount" validate:"omitempty,min=0"`
-	PointsRequired  int32    `json:"pointsRequired" dynamodbav:"pointsRequired" validate:"omitempty,min=1"`
+	Name                  string                 `json:"name,omitempty" dynamodbav:"name"`
+	RewardType            string                 `json:"rewardType,omitempty" dynamodbav:"rewardType" validate:"oneof=DISCOUNT_ENTIRE_SALE DISCOUNT_PRODUCT DISCOUNT_CATEGORY FREE_ITEM"`
+	Payload               any                    `json:"payload,omitempty" dynamodbav:"payload"`
+	Locations             []string               `json:"locations" dynamodbav:"locations" validate:"omitempty,dive,min=1"`
+	MaximumDiscount       *float32               `json:"maximumDiscount,omitempty" dynamodbav:"maximumDiscount" validate:"omitempty,min=0"`
+	PointsRequired        *int32                 `json:"pointsRequired" dynamodbav:"pointsRequired" validate:"required_if=EventType NONE"`
+	Description           string                 `json:"description,omitempty" dynamodbav:"description" validate:"required"`
+	EventType             constants.MemberReward `json:"eventType" dynamodbav:"eventType"`
+	IsActive              bool                   `json:"isActive" dynamodbav:"isActive"`
+	MaxRedemptionPerOrder *int16                 `json:"maxRedemptionPerOrder,omitempty" dynamodbav:"maxRedemptionPerOrder" validate:"omitempty"`
 }
 
 type DiscountAmount struct {

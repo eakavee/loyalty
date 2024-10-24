@@ -207,6 +207,74 @@ func SendUnlockRewardNotifications(ctx context.Context, orgId string, member mod
 	}
 }
 
+func CreateRewardsForMember(ctx context.Context, memberRewardRepo *repositories.MemberRewardRepository, memberId string, rewards []models.RewardRule) {
+	// Early return if no rewards to process
+	if len(rewards) == 0 {
+		slog.Info("Successfully created rewards for member", "memberId", memberId)
+		return
+	}
+
+	// Create error channel to collect errors from goroutines
+	errChan := make(chan error, len(rewards))
+	var wg sync.WaitGroup
+
+	// Process each reward
+	for _, reward := range rewards {
+		wg.Add(1)
+		go func(reward models.RewardRule) {
+			defer wg.Done()
+
+			select {
+			case <-ctx.Done():
+				errChan <- fmt.Errorf("context cancelled for reward %s: %w", reward.ID, ctx.Err())
+				return
+			default:
+				// Check if reward already exists
+				existingMap, err := memberRewardRepo.GetMemberRewardsById(ctx, memberId, reward.ID)
+				if err != nil {
+					errChan <- fmt.Errorf("failed to check existing reward for member %s: %w", memberId, err)
+					return
+				}
+
+				// Only create if reward doesn't exist
+				if existingMap == nil {
+					input := inputs.CreateMemberReward{
+						MemberID:     memberId,
+						RewardRuleID: reward.ID,
+					}
+
+					if _, err := memberRewardRepo.CreateMemberReward(ctx, input); err != nil {
+						errChan <- fmt.Errorf("failed to create reward %s for member %s: %w",
+							reward.ID, memberId, err)
+						return
+					}
+				}
+			}
+		}(reward)
+	}
+
+	wg.Wait()
+	close(errChan)
+
+	// Collect and log errors
+	var errors []error
+	for err := range errChan {
+		errors = append(errors, err)
+	}
+
+	// Log results
+	if len(errors) > 0 {
+		errMsg := fmt.Sprintf("Encountered %d errors while creating rewards for member %s:",
+			len(errors), memberId)
+		for _, err := range errors {
+			errMsg += "\n" + err.Error()
+		}
+		slog.Error(errMsg)
+	} else {
+		slog.Info("Successfully created rewards for member", "memberId", memberId)
+	}
+}
+
 func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	var input inputs.CreateCustomerInput
 	validationError := utils.ValidateRequestBody(r, &input)
@@ -219,6 +287,8 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	orgId := chi.URLParam(r, "orgId")
 	locationId := r.URL.Query().Get("locationId")
 	repo := repositories.GetMemberRepository()
+	rewardRuleRepo := repositories.GetRewardRuleRepository()
+	memberRewardRepo := repositories.GetMemberRewardRepository()
 
 	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, input.Email, input.Phone, input.Code)
 	if err != nil {
@@ -268,8 +338,25 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 			log.Printf("Error creating member enroll activity: %s", err.Error())
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		}
+
+		//create associations with only event based rules when creating member.
+		rewardRules, err := rewardRuleRepo.GetAllNonPointBasedRewardRules(
+			ctx, orgId)
+
+		if err != nil {
+			slog.Error("Error getting rewards when creating and enrolling member", err)
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+
 		// send notification in non-blocking fashion
 		go sendWelcomeNotifications(context.Background(), orgId, *member)
+		if len(rewardRules) > 0 {
+			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
+
+			rewardNames := utils.Map(rewardRules, func(reward models.RewardRule) string { return reward.Name })
+			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
+		}
 	}
 
 	render.JSON(w, r, member)
@@ -281,6 +368,9 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	memberId := chi.URLParam(r, "memberId")
 
 	repo := repositories.GetMemberRepository()
+	rewardRuleRepo := repositories.GetRewardRuleRepository()
+	memberRewardRepo := repositories.GetMemberRewardRepository()
+
 	member, err := repo.GetMemberById(ctx, orgId, memberId)
 	var input inputs.EnrollCustomerInput
 	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
@@ -365,8 +455,26 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 
 	if input.Enrolled {
 		member.Balance = balance
+		//create associations with only event based rules when creating member.
+		rewardRules, err := rewardRuleRepo.GetAllNonPointBasedRewardRules(
+			ctx, orgId)
+
+		if err != nil {
+			slog.Error("", err)
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+
+		go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
+
 		// send notification in non-blocking fashion
 		go sendWelcomeNotifications(context.Background(), orgId, *member)
+		if len(rewardRules) > 0 {
+			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
+
+			rewardNames := utils.Map(rewardRules, func(reward models.RewardRule) string { return reward.Name })
+			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
+		}
 	}
 
 	render.JSON(w, r, member)
@@ -928,7 +1036,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
 	locationId := r.URL.Query().Get("locationId")
-
+	memberRepo := repositories.GetMemberRepository()
 	var input inputs.UpdatePoints
 	validationError := utils.ValidateRequestBody(r, &input)
 	if validationError != nil {
@@ -954,7 +1062,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	memberRepo := repositories.GetMemberRepository()
+	memberRewardRepo := repositories.GetMemberRewardRepository()
 	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
 	if err != nil {
 		log.Printf("Error getting member: %s", err.Error())
@@ -1036,10 +1144,13 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if newAvailableRewards != nil && prevAvailableRewards != nil {
-		newReward := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 
-		if len(newReward) > 0 {
-			go SendUnlockRewardNotifications(context.Background(), orgId, *member, newReward)
+		if len(newRewards) > 0 {
+			go CreateRewardsForMember(context.Background(), memberRewardRepo, memberId, newRewards)
+
+			rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
+			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
 		}
 	}
 
@@ -1130,7 +1241,7 @@ func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	snapshot, err := core.EstimateSnapshot(ctx, orgId, estimateRequest)
+	snapshot, err := core.EstimateSnapshot(ctx, orgId, estimateRequest, memberId)
 	if err != nil {
 		slog.Error("Error estimating snapshot:", err)
 		render.JSON(w, r, models.ErrorMessageResponse{

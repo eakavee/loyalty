@@ -1747,6 +1747,53 @@
         }
       }
     },
+    "/organization/{orgId}/reward-rule/event-based": {
+      "get": {
+        "summary": "Get Event-Based Reward Rules",
+        "tags": ["Loyalty Program"],
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CursorPage"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "$ref": "#/components/schemas/RewardRule"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
     "/organization/{orgId}/reward-rule/{ruleId}": {
       "patch": {
         "tags": ["Loyalty Program"],
@@ -2306,6 +2353,10 @@
           "DISCOUNT_CATEGORY"
         ]
       },
+      "EventType": {
+        "type": "string",
+        "enum": ["NONE", "SIGN_UP"]
+      },
       "DiscountAmountType": {
         "type": "string",
         "enum": ["PERCENTAGE", "FLAT"]
@@ -2367,6 +2418,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "maxRedemptionPerOrder": {
+            "type": "number"
+          },
+          "eventType": {
+            "$ref": "#/components/schemas/EventType"
           }
         },
         "required": ["id", "name", "rewardType", "payload", "pointsRequired"]

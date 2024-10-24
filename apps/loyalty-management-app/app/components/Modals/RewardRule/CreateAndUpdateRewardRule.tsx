@@ -30,11 +30,18 @@ interface Props {
   program: Program;
   reference: React.RefObject<HTMLFormElement>;
   ruleType?: RewardType;
+  isEventBased: boolean;
 }
 
 export default function CreateAndUpdateRewardRule(props: Props) {
-  const { allLocations, onCreateAndUpdate, reference, ruleType, program } =
-    props;
+  const {
+    allLocations,
+    onCreateAndUpdate,
+    reference,
+    ruleType,
+    program,
+    isEventBased,
+  } = props;
   const {
     control,
     handleSubmit,
@@ -87,6 +94,21 @@ export default function CreateAndUpdateRewardRule(props: Props) {
         </div>
         <div className="formRow">
           <Controller
+            name="description"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputText
+                {...field}
+                id="description"
+                title="Description"
+                errorMessage={fieldState.error?.message}
+                containerStyles="inputFluid"
+              />
+            )}
+          />
+        </div>
+        <div className="formRow">
+          <Controller
             name="rewardType"
             control={control}
             render={({ field, fieldState }) => (
@@ -101,26 +123,28 @@ export default function CreateAndUpdateRewardRule(props: Props) {
               />
             )}
           />
-          <Controller
-            name={'pointsRequired'}
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputText
-                {...field}
-                value={isNaN(field.value) ? '' : field.value?.toString()}
-                numericOnly
-                title="Redemption Value"
-                label={program.pluralTerm}
-                errorMessage={fieldState.error?.message}
-                containerStyles="inputHalf"
-                onChange={e => {
-                  field.onChange(parseInt(e.target.value));
-                }}
-                data-test-id="input-points-required"
-                maxLength={8}
-              />
-            )}
-          />
+          {!isEventBased && (
+            <Controller
+              name={'pointsRequired'}
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputText
+                  {...field}
+                  value={isNaN(field.value) ? '' : field.value?.toString()}
+                  numericOnly
+                  title="Redemption Value"
+                  label={program.pluralTerm}
+                  errorMessage={fieldState.error?.message}
+                  containerStyles="inputHalf"
+                  onChange={e => {
+                    field.onChange(parseInt(e.target.value));
+                  }}
+                  data-test-id="input-points-required"
+                  maxLength={8}
+                />
+              )}
+            />
+          )}
         </div>
         {ruleType !== RewardType.DISCOUNT_FREE_ITEM && (
           <div className="formRow">

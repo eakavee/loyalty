@@ -1,0 +1,35 @@
+.container {
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  column-gap: 20px;
+  border: var(--border);
+  border-radius: var(--radius);
+  background-color: var(--elevation0);
+  margin-top: 10px;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  row-gap: 4px;
+}
+
+.text h1 {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.text p {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-light);
+}
+
+.icon {
+  display: grid;
+  place-content: center;
+}

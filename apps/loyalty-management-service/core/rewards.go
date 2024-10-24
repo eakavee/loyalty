@@ -2,8 +2,9 @@ package core
 
 import (
 	"context"
-	"fmt"
 	"log"
+	"log/slog"
+	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/repositories"
 	"slices"
@@ -20,7 +21,7 @@ func GetAvailableRewards(ctx context.Context, orgId string, memberId string, loc
 		return nil, err
 	}
 
-	availableRewards, err := CalculateAvailableRewards(ctx, orgId, balance.AvailableBalance, locationId)
+	availableRewards, err := CalculateAvailableRewards(ctx, orgId, balance.AvailableBalance, locationId, memberId)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +47,9 @@ func EstimatePointsRedeemed(ctx context.Context, orgId string, order models.Orde
 	for _, reward := range order.Loyalty.RedeemedRewards {
 		ruleIndex := findRuleIndex(allRules, reward.RewardId)
 		if ruleIndex != -1 {
-			pointsRedeemed += allRules[ruleIndex].PointsRequired * int32(reward.Quantity)
+			if allRules[ruleIndex].PointsRequired != nil {
+				pointsRedeemed += *allRules[ruleIndex].PointsRequired * int32(reward.Quantity)
+			}
 		}
 	}
 
@@ -60,22 +63,35 @@ func findRuleIndex(allRules []models.RewardRule, rewardId string) int {
 	})
 }
 
-func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32, locationId string) ([]models.RewardRule, error) {
-	if balance == 0 {
-		return make([]models.RewardRule, 0), nil
-	}
-
+func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32, locationId string, memberId string) ([]models.RewardRule, error) {
 	rewardRepo := repositories.GetRewardRuleRepository()
 	rewardRules, err := rewardRepo.GetAllRewardRules(ctx, orgId)
 	if err != nil {
-		fmt.Printf("Error getting reward rules: %s", err.Error())
+		slog.Error("Error getting reward rules:", err)
 		return make([]models.RewardRule, 0), err
+	}
+
+	memberRewardMap, err := GetMemberRewardMap(ctx, memberId)
+
+	if err != nil {
+		return nil, err
 	}
 
 	filteredRewardRules := make([]models.RewardRule, 0)
 
 	for _, reward := range rewardRules {
-		if reward.PointsRequired <= balance && (len(locationId) == 0 || slices.Contains(reward.Locations, locationId)) {
+		_, found := memberRewardMap[reward.ID]
+		if reward.EventType != nil && *reward.EventType != constants.NONE && !found {
+			continue // Skip if association not found
+		}
+		if reward.EventType == nil || *reward.EventType == constants.NONE {
+			if reward.PointsRequired != nil && *reward.PointsRequired > balance {
+				continue // Skip if points are insufficient
+			}
+		}
+
+		// Check if the reward applies to the given location
+		if len(locationId) == 0 || slices.Contains(reward.Locations, locationId) {
 			filteredRewardRules = append(filteredRewardRules, reward)
 		}
 	}
@@ -83,19 +99,16 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32,
 	return filteredRewardRules, nil
 }
 
-func GetNewlyAvailableRewards(prevAvailableReward []models.RewardRule, newlyAvailableRewards []models.RewardRule) []string {
-	ruleSet := make(map[string]bool)
-	if len(newlyAvailableRewards) == 0 {
-		return make([]string, 0)
-	}
-	for _, rule := range prevAvailableReward {
-		ruleSet[rule.Name] = true
+func GetNewlyAvailableRewards(prevAvailableRewards, newlyAvailableRewards []models.RewardRule) []models.RewardRule {
+	prevRewardMap := make(map[string]struct{})
+	for _, rule := range prevAvailableRewards {
+		prevRewardMap[rule.Name] = struct{}{}
 	}
 
-	var result []string
+	var result []models.RewardRule
 	for _, rule := range newlyAvailableRewards {
-		if !ruleSet[rule.Name] {
-			result = append(result, rule.Name)
+		if _, found := prevRewardMap[rule.Name]; !found {
+			result = append(result, rule)
 		}
 	}
 

@@ -8,6 +8,11 @@ export enum RewardType {
   DISCOUNT_CATEGORY = 'DISCOUNT_CATEGORY',
 }
 
+export enum EventType {
+  SIGN_UP = 'SIGN_UP',
+  NONE = 'NONE',
+}
+
 export enum RedemptionType {
   PRODUCT = 'PRODUCT',
   CATEGORY = 'CATEGORY',
@@ -46,6 +51,10 @@ export type RewardRule = BaseModel & {
   pointsRequired: number;
   maximumDiscount: number;
   payload: DiscountEntireSalePayload | ApplicableItemPayload;
+  description?: string;
+  eventType: string;
+  isActive: boolean;
+  maxRedemptionPerOrder?: number;
 };
 
 export type RewardRules = Pageable<RewardRule>;

@@ -21,9 +21,14 @@ const COLUMN_WIDTH = '1fr 34px';
 interface Props {
   orgId: string;
   locations: Array<string>;
+  isEventBased: boolean;
 }
 
-export default function SelectProducts({ orgId, locations }: Props) {
+export default function SelectProducts({
+  orgId,
+  locations,
+  isEventBased,
+}: Props) {
   const { control, getValues } = useFormContext<RewardRule>();
   const { fields, remove, replace } = useFieldArray({
     control,
@@ -98,9 +103,11 @@ export default function SelectProducts({ orgId, locations }: Props) {
               style={{ gridTemplateColumns: COLUMN_WIDTH }}
             >
               <p className="tableHeaderText">{capitalCase(redemptionType)}</p>
-              <p className="tableHeaderText" style={{ textAlign: 'center' }}>
-                Points
-              </p>
+              {!isEventBased && (
+                <p className="tableHeaderText" style={{ textAlign: 'center' }}>
+                  Points
+                </p>
+              )}
               <p></p>
             </div>
             {fields?.length > 0 ? (

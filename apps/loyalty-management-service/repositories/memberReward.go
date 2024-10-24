@@ -1,0 +1,88 @@
+package repositories
+
+import (
+	"context"
+	"fmt"
+	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/models/inputs"
+	"time"
+
+	"github.com/oolio-group/dynago"
+)
+
+type MemberRewardRepository struct {
+}
+
+var memberRewardInstance *MemberRewardRepository
+
+func GetMemberRewardRepository() *MemberRewardRepository {
+	if memberRewardInstance == nil {
+		memberRewardInstance = &MemberRewardRepository{}
+	}
+
+	return memberRewardInstance
+}
+
+func (r MemberRewardRepository) GetAllMemberRewards(ctx context.Context, memberId string) (*[]models.MemberReward, error) {
+	conditions := "pk = :pk AND begins_with(sk, :sk)"
+	values := map[string]dynago.Attribute{
+		":pk": dynago.StringValue(fmt.Sprintf("loyaltymember#%s", memberId)),
+		":sk": dynago.StringValue("rewardrule#"),
+	}
+
+	filter := "isClaimed = :isClaimed"
+	values[":isClaimed"] = dynago.BoolValue(false)
+
+	var out []models.MemberReward
+
+	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
+func (r MemberRewardRepository) GetMemberRewardsById(ctx context.Context, memberId string, rewardId string) (*models.MemberReward, error) {
+	pk := dynago.StringValue(fmt.Sprintf("loyaltymember#%s", memberId))
+	sk := dynago.StringValue(fmt.Sprintf("rewardrule#%s", rewardId))
+	var out models.MemberReward
+	err, found := db.GetItem(ctx, pk, sk, &out)
+	if err != nil || !found {
+		return nil, err
+	}
+
+	return &out, nil
+}
+
+func (r MemberRewardRepository) CreateMemberReward(ctx context.Context, input inputs.CreateMemberReward) (*models.MemberReward, error) {
+	pk := dynago.StringValue(fmt.Sprintf("loyaltymember#%s", input.MemberID))
+	sk := dynago.StringValue(fmt.Sprintf("rewardrule#%s", input.RewardRuleID))
+	now := time.Now().UnixMilli()
+
+	memberReward := &models.MemberReward{
+		MemberID:     input.MemberID,
+		RewardRuleID: input.RewardRuleID,
+		AwardedAt:    now,
+		IsClaimed:    false,
+		IsActive:     true,
+	}
+
+	if err := db.PutItem(ctx, pk, sk, memberReward); err != nil {
+		return nil, err
+	}
+
+	return memberReward, nil
+}
+
+func (r MemberRewardRepository) UpdateMemberReward(ctx context.Context, memberReward models.MemberReward, input inputs.UpdateMemberReward) (*models.MemberReward, error) {
+	memberReward.IsClaimed = input.IsClaimed
+
+	pk := dynago.StringValue(memberReward.Pk)
+	sk := dynago.StringValue(memberReward.Sk)
+
+	if err := db.PutItem(ctx, pk, sk, memberReward); err != nil {
+		return nil, err
+	}
+
+	return &memberReward, nil
+}

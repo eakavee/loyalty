@@ -14,7 +14,7 @@ func TransformOOMResponse(body []byte) (data *[]oomResponse.Data) {
 	var response oomResponse.Response
 	err := json.Unmarshal(body, &response)
 	if err != nil {
-		fmt.Println("Error unmarshalling JSON:", err)
+		slog.Error("Error unmarshalling JSON:", err)
 		return nil
 	}
 
