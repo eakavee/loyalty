@@ -44,15 +44,17 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 export default function EngagementSettings() {
   const { orgId, rewardRule } = useLoaderData<typeof loader>();
   const [showRuleModal, setShowRuleModal] = useState(false);
-  const [enableSignUp, setEnableSignUp] = useState<boolean>(
-    rewardRule?.[EventType.SIGN_UP]?.isActive ?? false,
-  );
+  const [enableSignUp, setEnableSignUp] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
   const { data, ...fetcher } = useFetcher();
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.locations as Location[];
   const program = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.program as Program;
+
+  useEffect(() => {
+    setEnableSignUp(rewardRule?.[EventType.SIGN_UP]?.isActive ?? false);
+  }, [rewardRule]);
 
   useEffect(() => {
     if ((data as ApiResponse)?.status === Status.BAD_REQUEST) {

@@ -204,7 +204,15 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                     placeholder="Enter amount..."
                     defaultValue={0}
                     onChange={e => {
-                      field.onChange(parseInt(e.target.value));
+                      const value = e.target.value;
+                      if (value === '') {
+                        field.onChange(null); // Set to null if the input is empty
+                      } else {
+                        const parsedValue = parseInt(value);
+                        if (!isNaN(parsedValue)) {
+                          field.onChange(parsedValue); // Update if valid number
+                        }
+                      }
                     }}
                     data-test-id="input-maximum-discount"
                     maxLength={8}

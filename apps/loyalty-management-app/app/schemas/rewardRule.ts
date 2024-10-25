@@ -15,7 +15,12 @@ const schema = yup.object({
       }
       return schema.notRequired();
     }),
-  maximumDiscount: yup.number().notRequired().typeError(''),
+  maximumDiscount: yup
+    .number()
+    .transform((value, originalValue) => (originalValue === '' ? null : value))
+    .nullable()
+    .notRequired()
+    .typeError('Maximum discount must be a number'),
   payload: yup.object().when('rewardType', (rewardType, schema) => {
     if (rewardType.includes(RewardType.DISCOUNT_ENTIRE_SALE)) {
       return schema.shape({
