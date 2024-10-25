@@ -8,7 +8,7 @@
     "docker-build": {
       "outputs": [],
       "cache": false,
-      "env": ["GITHUB_TOKEN"]
+      "env": ["GITHUB_TOKEN", "IS_LATEST_TAG"]
     },
     "test": {
       "dependsOn": ["^build"],
