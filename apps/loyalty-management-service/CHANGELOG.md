@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.74
+
+### Patch Changes
+
+- [#300](https://github.com/oolio-group/loyalty/pull/300) [`ac79257`](https://github.com/oolio-group/loyalty/commit/ac79257ddfd47fac9883b33657cd64230c691387) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix: nil pointer reference when reading event type
+
 ## 0.1.73
 
 ### Patch Changes

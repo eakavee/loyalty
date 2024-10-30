@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.29
+
+### Patch Changes
+
+- [#296](https://github.com/oolio-group/loyalty/pull/296) [`da86672`](https://github.com/oolio-group/loyalty/commit/da86672a24db5c60e00bc04914e0022d87637fdb) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: upgrade sso-sdk
+
 ## 0.0.28
 
 ### Patch Changes
