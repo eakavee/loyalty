@@ -41,7 +41,7 @@ func EstimateSnapshot(ctx context.Context, orgId string, input inputs.EstimateSn
 	if len(input.Order.Loyalty.RedeemedRewards) > 0 {
 		for i := 0; i < len(availableRewards); i++ {
 			availableReward := availableRewards[i]
-			if availableReward.EventType == nil || *availableReward.EventType != constants.NONE {
+			if availableReward.EventType != nil && *availableReward.EventType != constants.NONE {
 				if isRedeemed(availableReward.ID, input.Order.Loyalty.RedeemedRewards) {
 					availableRewards = append(availableRewards[:i], availableRewards[i+1:]...)
 					i--
