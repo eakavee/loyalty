@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.1.75
+
+### Patch Changes
+
+- [#301](https://github.com/oolio-group/loyalty/pull/301) [`19e5c5e`](https://github.com/oolio-group/loyalty/commit/19e5c5e6cadabeb1e84e60aa75bd326814e579f1) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service) : reward goes missing from snapshot after order placement
+
 ## 0.1.74
 
 ### Patch Changes
