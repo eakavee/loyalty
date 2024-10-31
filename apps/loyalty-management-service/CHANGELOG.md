@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.0
+
+### Minor Changes
+
+- [#303](https://github.com/oolio-group/loyalty/pull/303) [`9caa250`](https://github.com/oolio-group/loyalty/commit/9caa2509ad9eba28bfdd4a2e71f423fc035319eb) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: empty "Reward.EventType" causes incorrect filtering behavior
+
 ## 0.1.75
 
 ### Patch Changes
