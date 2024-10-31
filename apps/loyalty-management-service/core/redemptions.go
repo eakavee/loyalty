@@ -29,7 +29,7 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 	var totalPoints int32 = 0
 	for _, reward := range order.Loyalty.RedeemedRewards {
 
-		isEventBased := rulesMap[reward.RewardId].EventType != nil && *rulesMap[reward.RewardId].EventType != constants.NONE
+		isEventBased := rulesMap[reward.RewardId].EventType != nil && *rulesMap[reward.RewardId].EventType != "" && *rulesMap[reward.RewardId].EventType != constants.NONE
 
 		memberReward, found := memberRewardMap[reward.RewardId]
 		if !found && isEventBased {

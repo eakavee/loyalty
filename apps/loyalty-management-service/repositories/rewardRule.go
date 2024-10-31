@@ -177,7 +177,7 @@ func (r RewardRuleRepository) UpdateRewardRule(ctx context.Context, rewardRule *
 
 	rewardRule.MaximumDiscount = input.MaximumDiscount
 	rewardRule.PointsRequired = input.PointsRequired
-	rewardRule.EventType = &input.EventType
+	rewardRule.EventType = input.EventType
 	rewardRule.Description = input.Description
 	rewardRule.IsActive = input.IsActive
 	rewardRule.MaxRedemptionPerOrder = input.MaxRedemptionPerOrder

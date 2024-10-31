@@ -81,10 +81,10 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32,
 
 	for _, reward := range rewardRules {
 		_, found := memberRewardMap[reward.ID]
-		if reward.EventType != nil && *reward.EventType != constants.NONE && !found {
+		if reward.EventType != nil && *reward.EventType != "" && *reward.EventType != constants.NONE && !found {
 			continue // Skip if association not found
 		}
-		if reward.EventType == nil || *reward.EventType == constants.NONE {
+		if reward.EventType == nil || *reward.EventType == "" || *reward.EventType == constants.NONE {
 			if reward.PointsRequired != nil && *reward.PointsRequired > balance {
 				continue // Skip if points are insufficient
 			}
