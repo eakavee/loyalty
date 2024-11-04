@@ -13,6 +13,11 @@ export type ErrorResponse = {
   data?: unknown;
 };
 
+export interface DateRange {
+  startDate?: number;
+  endDate?: number;
+}
+
 export type Member = {
   id: string;
   firstName: string;
@@ -102,6 +107,9 @@ interface BaseRewardRule {
   isActive: boolean;
   eventType: EventType;
   maxRedemptionPerOrder?: number;
+  minimumSpend?: number;
+  expiry?: DateRange;
+  salesChannel?: Array<string>;
 }
 
 interface DiscountEntireSaleRule extends BaseRewardRule {
