@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.3
+
+### Patch Changes
+
+- [#298](https://github.com/oolio-group/loyalty/pull/298) [`08a8e27`](https://github.com/oolio-group/loyalty/commit/08a8e2786c3aaa62d2e7267b444d9702d1a87fe5) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: update reward rule model to include new limits
+
 ## 0.1.2
 
 ### Patch Changes
