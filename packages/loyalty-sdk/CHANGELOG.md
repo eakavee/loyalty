@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.4
+
+### Patch Changes
+
+- [#306](https://github.com/oolio-group/loyalty/pull/306) [`611e5ba`](https://github.com/oolio-group/loyalty/commit/611e5ba4978e08d1aad32305c9e51a5e3d5d4f28) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-sdk): add new type for unlock reward activity
+
 ## 0.1.3
 
 ### Patch Changes
