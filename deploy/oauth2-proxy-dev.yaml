@@ -1,0 +1,71 @@
+injectRequestHeaders:
+  - name: X-Auth-Request-Groups
+    values:
+      - claim: groups
+  - name: X-Auth-Request-User
+    values:
+      - claim: user
+  - name: X-Auth-Request-Email
+    values:
+      - claim: email
+  - name: X-Auth-Request-Preferred-Username
+    values:
+      - claim: preferred_username
+  - name: X-Auth-Request-Access-Token
+    values:
+      - claim: access_token
+injectResponseHeaders:
+  - name: X-Auth-Request-User
+    values:
+      - claim: user
+  - name: X-Auth-Request-Email
+    values:
+      - claim: email
+  - name: X-Auth-Request-Preferred-Username
+    values:
+      - claim: preferred_username
+  - name: X-Auth-Request-Groups
+    values:
+      - claim: groups
+  - name: X-Auth-Request-Access-Token
+    values:
+      - claim: access_token
+providers:
+  - id: oidc=oolio-oauth2-proxy
+    clientID: ${OAUTH2_CLIENT_ID}
+    clientSecret: ${OAUTH2_CLIENT_SECRET}
+    code_challenge_method: S256
+    loginURL: ${OAUTH2_LOGIN_URL}
+    loginURLParameters:
+      - name: connector_id
+        allow:
+          - value: email
+          - value: microsoft
+    oidcConfig:
+      audienceClaims:
+        - aud
+      emailClaim: email
+      groupsClaim: groups
+      insecureAllowUnverifiedEmail: true
+      insecureSkipIssuerVerification: true
+      insecureSkipNonce: false
+      skipDiscovery: true
+      issuerURL: ${OAUTH2_ISSUER_URL}
+      jwksURL: ${OAUTH2_JWKS_URL}
+      extraAudiences:
+        - https://staging.tillpos.xyz/api/gateway
+    provider: oidc
+    redeemURL: ${OAUTH2_REDEEM_URL}
+    profileURL: ${OAUTH2_USERINFO_URL}
+    scope: openid email profile groups federated:id
+server:
+  BindAddress: 0.0.0.0:4180
+  SecureBindAddress: ''
+  TLS: null
+# Required for traefik with ForwardAuth and static upstream configuration
+upstreamConfig:
+  upstreams:
+    - id: static://202
+      path: /
+      static: true
+      staticCode: 202

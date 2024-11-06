@@ -1,0 +1,95 @@
+name: loyalty
+services:
+  management_app:
+    image: loyalty/management-app
+    environment:
+      LOYALTY_SERVICE_HOST: http://host.docker.internal:8088
+      OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
+      USERINFO_SERVICE_HOST: https://oolio.dev/userinfo
+      OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
+      LOYALTY_MEMBER_APP_URL: http://localhost:3000/rewards # Changed to http and port 3000
+      SSO_LOGOUT_URL: http://localhost:3000/oauth2/sign_out
+    networks:
+      - loyalty-network
+
+  member_app:
+    image: loyalty/member-app
+    environment:
+      LOYALTY_SERVICE_HOST: http://management_service:5000
+      OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
+      OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
+      NOVU_SECRET_KEY: ${NOVU_SECRET_KEY}
+    networks:
+      - loyalty-network
+
+  management_service:
+    image: loyalty/management-service
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ap-southeast-2
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
+      DYNAMODB_TABLE: oolio-loyalty-dev
+      LOYALTY_MEMBER_APP_URL: https://rewards.oolio.dev
+      LOYALTY_SERVICE_API_URL: https://loyalty.oolio.dev/api/v0
+      STORAGE_BUCKET: oolio-loyalty-storage-test
+      OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
+      APPLE_PASS_TYPE_ID: pass.io.oolio.loyalty.test
+      APPLE_TEAM_ID: 5BRLH95UCS
+      APPLE_KEY_ID: LF54PB9LZT
+      APPLE_AUTH_TOKEN: ${APPLE_AUTH_TOKEN}
+      GOOGLE_ISSUER_ID: '3388000000022131872'
+    command:
+      - --listen=:5000
+    ports:
+      - 8088:5000/tcp # Changed to 8088
+    networks:
+      - loyalty-network
+
+  oauth2_proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.6.0
+    command:
+      - '--alpha-config=/oauth2-proxy.yaml'
+      - '--reverse-proxy=true'
+      - '--redirect-url=http://localhost:3000/oauth2/callback'
+      - '--email-domain=*'
+      - '--skip-provider-button=true'
+      - '--skip-jwt-bearer-tokens=true'
+      - '--whitelist-domain=.localhost'
+      - '--cookie-domain=.localhost'
+      - '--cookie-secret=dYoNnMKeQh9_u-USRO_QaI5_OSDmBS-D3mG4tA4Bn-Q='
+    hostname: oauth2-proxy
+    environment:
+      OAUTH2_CLIENT_ID: ${AUTH0_CLIENT_ID}
+      OAUTH2_CLIENT_SECRET: ${AUTH0_CLIENT_SECRET}
+      OAUTH2_LOGIN_URL: https://auth.oolio.dev/authorize
+      OAUTH2_ISSUER_URL: https://auth.oolio.dev/
+      OAUTH2_JWKS_URL: https://auth.oolio.dev/.well-known/jwks.json
+      OAUTH2_USERINFO_URL: https://auth.oolio.dev/userinfo
+      OAUTH2_REDEEM_URL: https://auth.oolio.dev/oauth/token
+    volumes:
+      - './oauth2-proxy-dev.yaml:/oauth2-proxy.yaml'
+    restart: unless-stopped
+    networks:
+      - loyalty-network
+
+  traefik:
+    image: traefik:3.0
+    volumes:
+      - './/traefik-dev.yml:/etc/traefik/dynamic.yaml'
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+    command:
+      - '--providers.file.filename=/etc/traefik/dynamic.yaml'
+      - '--providers.docker=true'
+      - '--providers.docker.exposedbydefault=false'
+      - '--experimental.plugins.redirectErrors.modulename=github.com/indivisible/redirecterrors'
+      - '--experimental.plugins.redirectErrors.version=v0.1.0'
+      - '--entrypoints.web.address=:80'
+    ports:
+      - '3000:80'
+    networks:
+      - loyalty-network
+
+networks:
+  loyalty-network:
+    driver: bridge

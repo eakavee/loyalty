@@ -13,10 +13,8 @@ RUN go mod download
 
 WORKDIR /work
 COPY ./${DIRECTORY} ./${DIRECTORY}
-COPY ./packages ./packages
 
 RUN go work init
-RUN go work use packages/*
 RUN go work use ${DIRECTORY}
 
 RUN make -C ${DIRECTORY}

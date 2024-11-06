@@ -37,6 +37,7 @@
 
               # infrastructure tools
               awscli2
+              tilt
             ];
             shellHook = "echo setting up loyalty env";
           };
