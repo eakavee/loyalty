@@ -177,6 +177,7 @@ export enum MemberActivityAction {
   REFUNDED_POINTS = 'REFUNDED_POINTS',
   REDEEMED_REWARDS = 'REDEEMED_REWARDS',
   REFUNDED_REWARDS = 'REFUNDED_REWARDS',
+  UNLOCK_REWARD = 'UNLOCK_REWARD',
 }
 
 export type AppliedReward = {
@@ -184,7 +185,7 @@ export type AppliedReward = {
   appliedRewardQuantity: number;
 };
 
-export type RedeemedRewardPayload = {
+export type RewardPayload = {
   appliedReward: AppliedReward;
 };
 
@@ -204,9 +205,10 @@ interface BalanceAdjustmentActivity extends BaseActivity {
 interface RewardActivity extends BaseActivity {
   action:
     | MemberActivityAction.REDEEMED_REWARDS
-    | MemberActivityAction.REFUNDED_REWARDS;
+    | MemberActivityAction.REFUNDED_REWARDS
+    | MemberActivityAction.UNLOCK_REWARD;
   balanceChange: number;
-  payload: RedeemedRewardPayload;
+  payload: RewardPayload;
 }
 
 interface PointsActivity extends BaseActivity {
@@ -224,6 +226,7 @@ interface CommonActivity extends BaseActivity {
     | MemberActivityAction.EARNED_POINTS
     | MemberActivityAction.REFUNDED_POINTS
     | MemberActivityAction.REFUNDED_REWARDS
+    | MemberActivityAction.UNLOCK_REWARD
   >;
 }
 
