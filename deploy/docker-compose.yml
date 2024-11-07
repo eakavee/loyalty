@@ -1,4 +1,9 @@
 name: loyalty
+secrets:
+  aws_creds:
+    file: ~/.aws
+  be_assets:
+    file: ../apps/loyalty-management-service/assets
 services:
   management_app:
     image: loyalty/management-app
@@ -25,10 +30,9 @@ services:
   management_service:
     image: loyalty/management-service
     environment:
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_CONFIG_FILE: ${AWS_CONFIG_FILE}
+      AWS_PROFILE: ${AWS_PROFILE}
       AWS_REGION: ap-southeast-2
-      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
       DYNAMODB_TABLE: oolio-loyalty-dev
       LOYALTY_MEMBER_APP_URL: https://rewards.oolio.dev
       LOYALTY_SERVICE_API_URL: https://loyalty.oolio.dev/api/v0
@@ -43,6 +47,13 @@ services:
       - --listen=:5000
     ports:
       - 8088:5000/tcp # Changed to 8088
+    volumes:
+      - ${AWS_CONFIG_FILE}:${AWS_CONFIG_FILE}
+    secrets:
+      - source: aws_creds
+        target: /home/oolio/.aws
+      - source: be_assets
+        target: /app/assets
     networks:
       - loyalty-network
 
