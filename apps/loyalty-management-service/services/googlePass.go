@@ -60,10 +60,8 @@ func (pass *googleGenericPass) auth() (*googleGenericPass, error) {
 // [START createClass]
 // Create a class.
 func (pass *googleGenericPass) createOrUpdateClass(issuerId, classSuffix string, program *models.Program) (*walletobjects.GenericClass, error) {
-	genericClass := new(walletobjects.GenericClass)
-	genericClass.Id = fmt.Sprintf("%s.%s", issuerId, classSuffix)
-
-	existClass, err := pass.service.Genericclass.Get(genericClass.Id).Do()
+	classId := fmt.Sprintf("%s.%s", issuerId, classSuffix)
+	existClass, err := pass.service.Genericclass.Get(classId).Do()
 	if err != nil {
 		// Pass is not found (not exist)
 		if gErr, ok := err.(*googleapi.Error); ok && gErr.Code == http.StatusNotFound {
@@ -71,6 +69,14 @@ func (pass *googleGenericPass) createOrUpdateClass(issuerId, classSuffix string,
 		} else {
 			return nil, err
 		}
+	}
+
+	var genericClass *walletobjects.GenericClass
+	if existClass != nil {
+		genericClass = existClass
+	} else {
+		genericClass = new(walletobjects.GenericClass)
+		genericClass.Id = classId
 	}
 
 	genericClass.CallbackOptions = &walletobjects.CallbackOptions{
@@ -137,19 +143,28 @@ func (pass *googleGenericPass) createOrUpdateClass(issuerId, classSuffix string,
 
 // [START createObject]
 // Create an object.
-func (pass *googleGenericPass) createOrUpdateObject(ctx context.Context, issuerId, classSuffix, objectSuffix string, program *models.Program, member *models.Member) (*walletobjects.GenericObject, error) {
-	existObject, err := pass.service.Genericobject.Get(fmt.Sprintf("%s.%s", issuerId, objectSuffix)).Do()
+func (pass *googleGenericPass) createOrUpdateObject(ctx context.Context, issuerId, classSuffix, objectSuffix string, program *models.Program, member *models.Member, sendMessage bool) (*walletobjects.GenericObject, error) {
+	objectId := fmt.Sprintf("%s.%s", issuerId, objectSuffix)
+	existObject, err := pass.service.Genericobject.Get(objectId).Do()
 	if err != nil {
 		if gErr, ok := err.(*googleapi.Error); ok && gErr.Code == http.StatusNotFound {
 			//
 		} else {
+			slog.Error("Error during get Pass Object", "error", err)
 			return nil, err
 		}
 	}
 
-	genericObject := new(walletobjects.GenericObject)
-	genericObject.Id = fmt.Sprintf("%s.%s", issuerId, objectSuffix)
-	genericObject.ClassId = fmt.Sprintf("%s.%s", issuerId, classSuffix)
+	var genericObject *walletobjects.GenericObject
+
+	if existObject != nil {
+		genericObject = existObject
+	} else {
+		genericObject = new(walletobjects.GenericObject)
+		genericObject.Id = objectId
+		genericObject.ClassId = fmt.Sprintf("%s.%s", issuerId, classSuffix)
+	}
+
 	genericObject.State = "ACTIVE"
 	genericObject.Barcode = &walletobjects.Barcode{
 		Type:          "CODE_128",
@@ -230,6 +245,14 @@ func (pass *googleGenericPass) createOrUpdateObject(ctx context.Context, issuerI
 	}
 
 	if existObject == nil {
+		// Very first message with program description
+		genericObject.Messages = []*walletobjects.Message{
+			{
+				Header:      program.Name,
+				Body:        *program.Description,
+				MessageType: "TEXT_AND_NOTIFY",
+			},
+		}
 		object, err := pass.service.Genericobject.Insert(genericObject).Do()
 		if err != nil {
 			slog.Error("Insert Generic object failed", "error", err)
@@ -238,14 +261,27 @@ func (pass *googleGenericPass) createOrUpdateObject(ctx context.Context, issuerI
 			return object, nil
 		}
 	} else {
-		genericObject.Messages = []*walletobjects.Message{
-			{
-				Id:          fmt.Sprintf("message_id_%d", time.Now().UnixMilli()),
-				Header:      program.Name,
-				Body:        fmt.Sprintf("Hi %s, Your %s are now at %d. Check your Google Wallet to view your balance and see if you've unlocked any rewards!", member.GetName(), strings.ToLower(program.PluralTerm), rewardList.AvailableBalance),
-				MessageType: "TEXT_AND_NOTIFY",
-			},
+		if sendMessage {
+			if len(existObject.Messages) > 0 {
+				// Reset existing messages
+				existObject.Messages = []*walletobjects.Message{}
+				_, err2 := pass.service.Genericobject.Update(existObject.Id, existObject).Do()
+				if err2 != nil {
+					slog.Error("Update Generic object failed", "error", err2)
+					return nil, err
+				}
+			}
+
+			genericObject.Messages = []*walletobjects.Message{
+				{
+					Id:          fmt.Sprintf("message_id_%d", time.Now().UnixMilli()),
+					Header:      program.Name,
+					Body:        fmt.Sprintf("Hi %s, Your %s are now at %d. Check your Google Wallet to view your balance and see if you've unlocked any rewards!", member.GetName(), strings.ToLower(program.PluralTerm), rewardList.AvailableBalance),
+					MessageType: "TEXT_AND_NOTIFY",
+				},
+			}
 		}
+
 		object, err := pass.service.Genericobject.Update(genericObject.Id, genericObject).Do()
 		if err != nil {
 			slog.Error("Update Generic object failed", "error", err)
@@ -350,7 +386,7 @@ func UpdateExistingGooglePass(ctx context.Context, program models.Program, membe
 		return err
 	}
 
-	_, error := pass.createOrUpdateObject(ctx, issuerId, classSuffix, objectSuffix, &program, &member)
+	_, error := pass.createOrUpdateObject(ctx, issuerId, classSuffix, objectSuffix, &program, &member, true)
 	if error != nil {
 		return err
 	}
@@ -376,7 +412,7 @@ func GenerateGooglePass(ctx context.Context, program *models.Program, member *mo
 		return nil, err
 	}
 
-	_, error := pass.createOrUpdateObject(ctx, issuerId, classSuffix, objectSuffix, program, member)
+	_, error := pass.createOrUpdateObject(ctx, issuerId, classSuffix, objectSuffix, program, member, false)
 	if error != nil {
 		return nil, err
 	}
