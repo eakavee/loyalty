@@ -10,7 +10,6 @@
       "request": "launch",
       "mode": "auto",
       "program": "${fileDirname}",
-      "envFile": "${fileDirname}/.env",
       "console": "integratedTerminal"
     }
   ]
