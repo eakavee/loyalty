@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.1
+
+### Patch Changes
+
+- [#311](https://github.com/oolio-group/loyalty/pull/311) [`371592d`](https://github.com/oolio-group/loyalty/commit/371592daa714217d1cf86aabf897adea2d42c203) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: did not receive notification when point updated
+
 ## 0.2.0
 
 ### Minor Changes
