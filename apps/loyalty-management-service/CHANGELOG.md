@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.2
+
+### Patch Changes
+
+- [#314](https://github.com/oolio-group/loyalty/pull/314) [`1cc3765`](https://github.com/oolio-group/loyalty/commit/1cc3765fe16ca179107f5ea5b25b116fa2ca3e59) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix(google-wallet): handle nil program description
+
 ## 0.2.1
 
 ### Patch Changes

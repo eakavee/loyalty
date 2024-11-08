@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.50
+
+### Patch Changes
+
+- [#316](https://github.com/oolio-group/loyalty/pull/316) [`2a6b759`](https://github.com/oolio-group/loyalty/commit/2a6b7591ad01acd33c92488d389cb3d335e68dd9) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: new announcement sms workflow
+
 ## 0.0.49
 
 ### Patch Changes
