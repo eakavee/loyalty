@@ -245,13 +245,15 @@ func (pass *googleGenericPass) createOrUpdateObject(ctx context.Context, issuerI
 	}
 
 	if existObject == nil {
-		// Very first message with program description
-		genericObject.Messages = []*walletobjects.Message{
-			{
-				Header:      program.Name,
-				Body:        *program.Description,
-				MessageType: "TEXT_AND_NOTIFY",
-			},
+		if program.Description != nil && *program.Description != "" {
+			// Very first message with program description
+			genericObject.Messages = []*walletobjects.Message{
+				{
+					Header:      program.Name,
+					Body:        *program.Description,
+					MessageType: "TEXT_AND_NOTIFY",
+				},
+			}
 		}
 		object, err := pass.service.Genericobject.Insert(genericObject).Do()
 		if err != nil {
