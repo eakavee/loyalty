@@ -17,7 +17,9 @@ interface Props {
 }
 
 export const ActivityRow: React.FC<Props> = ({ activity, program }) => {
-  const activityActionMap = {
+  const activityActionMap: Partial<
+    Record<keyof typeof MemberActivityAction, string>
+  > = {
     [MemberActivityAction.EARNED_POINTS]: 'Earned points',
     [MemberActivityAction.REDEEMED_REWARDS]: 'Redeemed Reward',
     [MemberActivityAction.ENROLLED]: 'Enrolled',
