@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"oolio/loyalty-management-service/handlers"
+	"oolio/loyalty-management-service/middlewares"
 	applewallets "oolio/loyalty-management-service/routes/appleWallets"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
 	"oolio/loyalty-management-service/routes/events"
@@ -30,6 +31,7 @@ func main() {
 	r.Use(middleware.Heartbeat("/health"))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.StripSlashes)
+	r.Use(middlewares.ActivitiesCtx)
 
 	r.Get("/metrics", handlers.Metrics)
 	// Note: split different routes into separate files for route management

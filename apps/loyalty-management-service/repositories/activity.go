@@ -24,14 +24,26 @@ func GetActivityRepository() *ActivityRepository {
 }
 
 func (r ActivityRepository) CreateMemberActivities(ctx context.Context, orgId string, memberId string, locationId string, input models.Activity) (*models.Activity, error) {
+	activity := r.NewActivity(orgId, memberId, input, locationId)
+	pk := dynago.StringValue(activity.Pk)
+	sk := dynago.StringValue(activity.Sk)
+	if err := db.PutItem(ctx, pk, sk, activity); err != nil {
+		return nil, err
+	}
+	return activity, nil
+}
+
+func (ActivityRepository) NewActivity(orgId string, memberId string, input models.Activity, locationId string) *models.Activity {
 	id := uuid.New().String()
 	now := time.Now().UnixMilli()
-	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))
-	sk := dynago.StringValue(fmt.Sprintf("activity#%d#%s", now, id))
 	gs1pk := fmt.Sprintf("org#%s#member#%s", orgId, memberId)
 	gs1sk := fmt.Sprintf("activity#%d#%s", now, id)
 
 	activity := &models.Activity{
+		BaseModel: models.BaseModel{
+			Pk: fmt.Sprintf("org#%s", orgId),
+			Sk: fmt.Sprintf("activity#%d#%s", now, id),
+		},
 		ID:            id,
 		Action:        string(input.Action),
 		OrgId:         orgId,
@@ -44,10 +56,21 @@ func (r ActivityRepository) CreateMemberActivities(ctx context.Context, orgId st
 
 	activity.Gs1pk = &gs1pk
 	activity.Gs1sk = &gs1sk
-	if err := db.PutItem(ctx, pk, sk, activity); err != nil {
-		return nil, err
+	return activity
+}
+
+func (ActivityRepository) TransactionPutActivities(ctx context.Context, activities []*models.Activity) error {
+	putItems := make([]*dynago.TransactPutItemsInput, len(activities))
+
+	for idx, activity := range activities {
+		putItems[idx] = &dynago.TransactPutItemsInput{
+			PartitionKeyValue: dynago.StringValue(activity.Pk),
+			SortKeyValue:      dynago.StringValue(activity.Sk),
+			Item:              activity,
+		}
 	}
-	return activity, nil
+
+	return db.TransactPutItems(ctx, putItems)
 }
 
 func (r ActivityRepository) GetMemberActivities(ctx context.Context, orgId string, memberId string, cursor string, limit int32) (*models.CursorPage[models.Activity], error) {

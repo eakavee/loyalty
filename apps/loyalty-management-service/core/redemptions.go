@@ -12,17 +12,17 @@ import (
 
 func RedeemRewards(ctx context.Context, orgId string, memberId string, order models.Order) (int32, error) {
 	location := order.PosLocationId
-	slog.Info("Handling redemptions for location: %s, order ID: %s", location, order.Id)
+	slog.Info("Handling redemptions", "location", location, "order ID", order.Id)
 
 	memberRewardMap, err := GetMemberRewardMap(ctx, memberId)
 
 	if err != nil {
-		slog.Error("Error getting reward rules: %s", err)
+		slog.Error("Error getting reward rules: %s", "error", err)
 	}
 
 	rulesMap, err := GetRewardRulesMap(ctx, orgId)
 	if err != nil {
-		slog.Error("Error getting reward rules: %s", err)
+		slog.Error("Error getting reward rules: %s", "error", err)
 		return 0, err
 	}
 	var redemptions []models.Redemption
@@ -46,9 +46,9 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 				},
 			},
 		}
-		err := MemberActivities(ctx, orgId, memberId, order.PosLocationId, memberActivity)
+		err := BatchActivityToCtx(ctx, orgId, memberId, order.PosLocationId, memberActivity)
 		if err != nil {
-			slog.Error("Error creating activity: %s", err)
+			slog.Error("Error creating activity:", "error", err)
 		}
 		redemptions = append(redemptions, redemption)
 

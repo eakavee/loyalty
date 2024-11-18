@@ -3,7 +3,8 @@ package core
 import (
 	"context"
 	"encoding/json"
-	"log"
+	"errors"
+	"log/slog"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/repositories"
 )
@@ -13,16 +14,48 @@ func MemberActivities(ctx context.Context, orgId string, memberId string, locati
 	activity, err := activityRepo.CreateMemberActivities(ctx, orgId, memberId, locationId, memberActivity)
 
 	if err != nil {
-		log.Printf("Error creating member activity: %s", err.Error())
+		slog.Info("Error creating member activity:", "error", err.Error())
 		return err
 	}
 
 	activityJSON, err := json.Marshal(activity)
 	if err != nil {
-		log.Printf("Error marshalling activity to JSON: %s", err.Error())
+		slog.Info("Error marshalling activity to JSON:", "error", err.Error())
 		return err
 	}
-	log.Printf("Member Activity: %s", string(activityJSON))
+	slog.Info("Member Activity: ", "Activity", string(activityJSON))
 
+	return nil
+}
+
+func BatchActivityToCtx(ctx context.Context, orgId string, memberId string, locationId string, memberActivity models.Activity) error {
+	activityRepo := repositories.GetActivityRepository()
+	activity := activityRepo.NewActivity(orgId, memberId, memberActivity, locationId)
+
+	activitiesChan, ok := ctx.Value("activities").(chan *models.Activity)
+	if !ok {
+		return errors.New("failed to retrieve activity channel")
+	}
+	activitiesChan <- activity
+
+	return nil
+}
+
+func PersistActivitiesFromCtx(ctx context.Context) error {
+	activitiesChan := ctx.Value("activities").(chan *models.Activity)
+	if len(activitiesChan) > 0 {
+		slog.Info("Flushing activities from context", "length", len(activitiesChan))
+		activityRepo := repositories.GetActivityRepository()
+		activities := make([]*models.Activity, 0)
+
+		for activity := range activitiesChan {
+			activities = append(activities, activity)
+		}
+		err := activityRepo.TransactionPutActivities(context.TODO(), activities)
+
+		if err != nil {
+			slog.Error("Error persisting activities", "error", err)
+		}
+	}
 	return nil
 }

@@ -50,7 +50,6 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	programRepo := repositories.GetProgramRepository()
-	memberRewardRepo := repositories.GetMemberRewardRepository()
 
 	program, err := programRepo.GetProgram(ctx, member.GetOrgId())
 	if err != nil {
@@ -88,7 +87,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 
 	if len(errorChannel) > 0 {
 		for err := range errorChannel {
-			slog.Error("Error processing points:", err)
+			slog.Error("Error processing points:", "error", err)
 		}
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
@@ -106,7 +105,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		prevAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
 		if err != nil {
-			slog.Error("Error fetching old rewards:", err)
+			slog.Error("Error fetching old rewards:", "error", err)
 			render.Status(r, http.StatusInternalServerError)
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Message: "Error fetching old rewards",
@@ -116,7 +115,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 
 		_, err = memberRepo.IncreaseMemberBalance(ctx, memberId, totalPoints)
 		if err != nil {
-			slog.Error("Error updating balance:", err)
+			slog.Error("Error updating balance:", "error", err)
 			render.Status(r, http.StatusInternalServerError)
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Message: "Error updating balance",
@@ -124,33 +123,36 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+
 		go services.PushPassUpdates(context.Background(), *member)
 		go services.UpdateExistingGooglePass(context.Background(), *program, *member)
-
-		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
-
-		if err != nil {
-			slog.Error("Error fetching newly available rewards:", err)
-			render.Status(r, http.StatusInternalServerError)
-			render.JSON(w, r, models.ErrorMessageResponse{
-				Message: "Error fetching newly available rewards",
-				Status:  http.StatusText(http.StatusInternalServerError),
-			})
-		}
-
-		if newAvailableRewards != nil && prevAvailableRewards != nil {
-			newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
-
-			if len(newRewards) > 0 {
-				go members.CreateRewardsForMember(context.Background(), memberRewardRepo, memberId, newRewards)
-
-				rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
-				go members.SendUnlockRewardNotifications(context.Background(), member.GetOrgId(), *member, rewardNames)
-			}
-		}
+		go handleRewardUnlocks(context.Background(), *member, *prevAvailableRewards)
 	}
+	go core.PersistActivitiesFromCtx(ctx)
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailableRewards models.RewardList) {
+	memberRewardRepo := repositories.GetMemberRewardRepository()
+	memberId := member.ID
+	newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
+
+	if err != nil {
+		slog.Error("Error fetching newly available rewards:", "error", err)
+		return
+	}
+
+	if newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
+		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+
+		if len(newRewards) > 0 {
+			members.CreateRewardsForMember(ctx, memberRewardRepo, memberId, newRewards)
+
+			rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
+			members.SendUnlockRewardNotifications(ctx, member.GetOrgId(), member, rewardNames)
+		}
+	}
 }
 
 func handlePointOperation(fn func() (int32, error), pointChannel chan int32, errorChannel chan error, wg *sync.WaitGroup) {

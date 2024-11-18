@@ -96,9 +96,9 @@ func ClaimEarnedPoints(ctx context.Context, orgId string, order models.Order, me
 		Action:        string(constants.Action(constants.EARNED_POINTS)),
 		BalanceChange: &points,
 	}
-	err = MemberActivities(ctx, orgId, memberId, order.PosLocationId, memberActivity)
+	err = BatchActivityToCtx(ctx, orgId, memberId, order.PosLocationId, memberActivity)
 	if err != nil {
-		log.Printf("Error creating activity: %s", err.Error())
+		slog.Error("Error creating activity: ", "error", err.Error())
 	}
 	return points, nil
 }
