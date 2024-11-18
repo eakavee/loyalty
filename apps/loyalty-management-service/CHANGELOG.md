@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.2.3
+
+### Patch Changes
+
+- [#317](https://github.com/oolio-group/loyalty/pull/317) [`cabd6a3`](https://github.com/oolio-group/loyalty/commit/cabd6a35f5d625b9dd253f39d813596c8c7ed81d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: integrate with OPA for authZ
+
+- [#310](https://github.com/oolio-group/loyalty/pull/310) [`eb1cd05`](https://github.com/oolio-group/loyalty/commit/eb1cd05a3cd0ccfa044661ea007e6e30ce4973fd) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: batch activities to single transaction using context
+
 ## 0.2.2
 
 ### Patch Changes
