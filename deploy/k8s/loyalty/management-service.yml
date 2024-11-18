@@ -65,6 +65,9 @@ spec:
                 configMapKeyRef:
                   name: default-env
                   key: AWS_REGION
+            - name: OPA_SERVICE_HOST
+              value: http://localhost:8181/v1/data/httpapi/authz/allow
+
           volumeMounts:
             - name: apple-cert-secrets
               mountPath: /app/assets/apple-wallet
@@ -72,6 +75,16 @@ spec:
             - name: google-cert-secrets
               mountPath: /app/assets/google-wallet
               readOnly: true
+        - image: loyalty-management-authz
+          name: loyalty-management-authz
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+
 ---
 apiVersion: v1
 kind: Service

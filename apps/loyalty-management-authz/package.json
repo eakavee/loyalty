@@ -1,0 +1,9 @@
+{
+  "name": "@oolio/loyalty-management-authz",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "test": "make test",
+    "docker-build": "../../common/scripts/docker-build.sh opa loyalty management-authz"
+  }
+}

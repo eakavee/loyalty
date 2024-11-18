@@ -43,6 +43,7 @@ services:
       APPLE_KEY_ID: LF54PB9LZT
       APPLE_AUTH_TOKEN: ${APPLE_AUTH_TOKEN}
       GOOGLE_ISSUER_ID: '3388000000022131872'
+      OPA_SERVICE_HOST: http://management_authz:8181/v1/data/httpapi/authz/allow
     command:
       - --listen=:5000
     ports:
@@ -54,6 +55,13 @@ services:
         target: /home/oolio/.aws
       - source: be_assets
         target: /app/assets
+    networks:
+      - loyalty-network
+
+  management_authz:
+    image: loyalty/management-authz
+    ports:
+      - 8181:8181
     networks:
       - loyalty-network
 

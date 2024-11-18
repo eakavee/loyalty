@@ -1,6 +1,6 @@
 module oolio/loyalty-management-service
 
-go 1.21
+go 1.22
 
 require (
 	github.com/go-chi/chi/v5 v5.0.12
@@ -24,6 +24,7 @@ require (
 	github.com/google/s2a-go v0.1.8 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.4 // indirect
 	github.com/leodido/go-urn v1.4.0 // indirect
+	github.com/oolio-group/pkg/authz v0.0.0-20240821051602-05efb5dcb863 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	golang.org/x/crypto v0.28.0 // indirect
 	golang.org/x/net v0.30.0 // indirect

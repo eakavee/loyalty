@@ -1,11 +1,15 @@
-FROM golang:1.21-alpine as builder
+FROM golang:1.22-alpine as builder
 ARG PACKAGE
 ARG CATEGORY=apps
 ARG DIRECTORY=${CATEGORY}/${PACKAGE}
+ARG GITHUB_TOKEN
 
-RUN apk add --no-cache make
+RUN apk add --no-cache make git
 
 WORKDIR /work/${DIRECTORY}
+
+RUN echo "machine github.com login oolio-bot password ${GITHUB_TOKEN}" > ~/.netrc
+RUN export GOPRIVATE=github.com/oolio-group/pkg
 
 COPY ./${DIRECTORY}/go.mod ./go.mod
 COPY ./${DIRECTORY}/go.sum ./go.sum

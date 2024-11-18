@@ -38,6 +38,9 @@
               # infrastructure tools
               awscli2
               tilt
+
+              #OPA
+              open-policy-agent
             ];
             shellHook = "echo setting up loyalty env";
           };

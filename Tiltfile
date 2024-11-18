@@ -39,11 +39,24 @@ docker_build(
   dockerfile = './common/docker/go.Dockerfile',
   build_args = {
     'PACKAGE': 'loyalty-management-service',
+    'GITHUB_TOKEN': os.getenv('GITHUB_TOKEN')
   },
   only = [
     './apps/loyalty-management-service',
     'go.mod',
     'go.sum',
+  ],
+)
+
+docker_build(
+  'loyalty/management-authz',
+  context = '.',
+  dockerfile = './common/docker/opa.Dockerfile',
+  build_args = {
+    'PACKAGE': 'loyalty-management-authz',
+  },
+  only = [
+    './apps/loyalty-management-authz',
   ],
 )
 

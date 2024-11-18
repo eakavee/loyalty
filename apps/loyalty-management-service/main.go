@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/handlers"
+	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/middlewares"
 	applewallets "oolio/loyalty-management-service/routes/appleWallets"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
@@ -20,10 +22,15 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/render"
+
+	"github.com/oolio-group/pkg/authz/enforcer/opa"
+	authzware "github.com/oolio-group/pkg/authz/middlewares"
 )
 
 func main() {
 	port := os.Getenv("PORT")
+	opaService := os.Getenv("OPA_SERVICE_HOST")
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -32,6 +39,26 @@ func main() {
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.StripSlashes)
 	r.Use(middlewares.ActivitiesCtx)
+
+	enforcer := opa.NewEngine(opaService, nil)
+	r.Use(authzware.NewHTTP(
+		enforcer,
+		authzware.WithLogger(slog.Default()),
+		authzware.WithResponse(func(code int, w http.ResponseWriter, r *http.Request) {
+			switch code {
+			case http.StatusForbidden:
+				render.Render(w, r, models.ErrorMessageResponse{
+					StatusCode: http.StatusForbidden,
+					Status:     http.StatusText(http.StatusForbidden),
+					Message:    "Insufficient permissions"})
+			case http.StatusInternalServerError:
+				render.Render(w, r, models.ErrorMessageResponse{
+					StatusCode: http.StatusInternalServerError,
+					Status:     http.StatusText(http.StatusInternalServerError),
+					Message:    "Something went wrong"})
+			}
+		}),
+	))
 
 	r.Get("/metrics", handlers.Metrics)
 	// Note: split different routes into separate files for route management

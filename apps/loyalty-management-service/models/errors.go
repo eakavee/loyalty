@@ -1,9 +1,27 @@
 package models
 
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/go-chi/render"
+)
+
 type ErrorMessageResponse struct {
-	Status  string `json:"status"`
-	Message string `json:"message"`
-	Code    string `json:"code,omitempty"`
+	StatusCode int    `json:"-"`
+	Status     string `json:"status"`
+	Message    string `json:"message"`
+	Code       string `json:"code,omitempty"`
+}
+
+func (err ErrorMessageResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	render.Status(r, err.StatusCode)
+	return nil
+}
+
+func (err ErrorMessageResponse) String() string {
+	out, _ := json.Marshal(err)
+	return string(out)
 }
 
 type ErrorMessageResponseWithData struct {
