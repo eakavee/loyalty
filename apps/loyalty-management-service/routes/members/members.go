@@ -480,29 +480,20 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, member)
 }
 
-func populateMemberBalance(wg *sync.WaitGroup, ctx context.Context, member *models.Member) {
-	defer wg.Done()
-
-	repo := repositories.GetMemberRepository()
-	balance, err := repo.GetMemberBalance(ctx, member.ID)
-	if err != nil {
-		slog.Error(fmt.Sprintf("Error getting member balance: %s", err.Error()))
-	}
-	if balance == nil {
-		// fallback in-case of get failure
-		balance = &models.Balance{}
-	}
-	member.Balance = balance
-}
-
 func bulkGetMembersBalance(ctx context.Context, members []models.Member) {
-	var wg sync.WaitGroup
-	for i := 0; i < len(members); i++ {
-		wg.Add(1)
-		member := &members[i]
-		go populateMemberBalance(&wg, ctx, member)
+	repo := repositories.GetMemberRepository()
+	balances, err := repo.BulkGetMemberBalances(ctx, utils.Map(members, func(member models.Member) string { return member.ID }))
+	if err != nil {
+		slog.Error("Error getting members' balances", slog.Any("err", err))
+		return
 	}
-	wg.Wait()
+
+	balanceMap := utils.MapBy(balances, func(v models.Balance) string { return v.MemberId })
+	for i := 0; i < len(members); i++ {
+		member := &members[i]
+		balance := balanceMap[member.ID]
+		member.Balance = &balance
+	}
 }
 
 func getMemberList(w http.ResponseWriter, r *http.Request) {
