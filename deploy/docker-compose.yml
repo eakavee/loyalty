@@ -14,6 +14,8 @@ services:
       OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
       LOYALTY_MEMBER_APP_URL: http://localhost:3000/rewards # Changed to http and port 3000
       SSO_LOGOUT_URL: http://localhost:3000/oauth2/sign_out
+    command:
+      - --host
     networks:
       - loyalty-network
 

@@ -1,36 +1,43 @@
 docker_compose('./deploy/docker-compose.yml', project_name='loyalty')
 
-# TODO: apply live_update
 docker_build(
   'loyalty/management-app',
   context = '.',
-  dockerfile = './common/docker/node.Dockerfile',
+  dockerfile = './common/docker/node-dev.Dockerfile',
   build_args = {
     'GITHUB_TOKEN': os.getenv('GITHUB_TOKEN'),
     'PACKAGE': 'loyalty-management-app',
   },
   only = [
     './apps/loyalty-management-app',
+    'packages',
     'bun.lockb',
     'bunfig.toml',
     'package.json',
   ],
+  live_update=[
+    sync('./apps/loyalty-management-app', '/usr/src/app/apps/loyalty-management-app')
+  ]
 )
 
 docker_build(
   'loyalty/member-app',
   context = '.',
-  dockerfile = './common/docker/node.Dockerfile',
+  dockerfile = './common/docker/node-dev.Dockerfile',
   build_args = {
     'GITHUB_TOKEN': os.getenv('GITHUB_TOKEN'),
     'PACKAGE': 'loyalty-member-app',
   },
   only = [
     './apps/loyalty-member-app',
+    'packages',
     'bun.lockb',
     'bunfig.toml',
     'package.json',
   ],
+  live_update=[
+    sync('./apps/loyalty-member-app', '/usr/src/app/apps/loyalty-member-app')
+  ]
 )
 
 docker_build(
