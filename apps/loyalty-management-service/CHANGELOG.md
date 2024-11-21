@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.4
+
+### Patch Changes
+
+- [#320](https://github.com/oolio-group/loyalty/pull/320) [`a2fcace`](https://github.com/oolio-group/loyalty/commit/a2fcace8921e5cd627406e5889966671e4e1e3cc) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: enhance bulk members balance get
+
 ## 0.2.3
 
 ### Patch Changes
