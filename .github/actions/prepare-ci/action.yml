@@ -21,7 +21,7 @@ runs:
         nix_path: nixpkgs=channel:nixos-unstable
     - name: Get node modules cached data
       id: node_modules_cache
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: '**/node_modules'
         key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lockb') }}

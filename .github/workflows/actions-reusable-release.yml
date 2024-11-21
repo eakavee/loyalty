@@ -78,18 +78,18 @@ jobs:
         run: |
           images=$(docker image ls --format "{{.Repository}}:{{.Tag}}" "oolio-*/*")
           semver_imgs=$(docker image ls --format "{{.Repository}}:{{.Tag}}" "oolio-*/*:*.*.*")
-          echo "::set-output name=images::$(echo $images)"
-          echo "::set-output name=semver_imgs::$(echo $semver_imgs)"
+          echo "images=$(echo $images)" >> $GITHUB_OUTPUT
+          echo "semver_imgs=$(echo $semver_imgs)" >> $GITHUB_OUTPUT
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.aws_access_key }}
           aws-secret-access-key: ${{ secrets.aws_access_secret }}
           aws-region: ${{ inputs.aws_region }}
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v1
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Tag and push images to ECR in parallel
         run: echo "$IMAGE_TAGS" | xargs -n1 | parallel ./common/scripts/docker-push-ecr.sh $ECR_REGISTRY {}
@@ -113,14 +113,14 @@ jobs:
           persist-credentials: false
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.aws_access_key }}
           aws-secret-access-key: ${{ secrets.aws_access_secret }}
           aws-region: ${{ inputs.aws_region }}
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v1
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: For each image do kustomize edit image tag
         run: ./common/scripts/update-gitops.sh ${{ inputs.environment }} $ECR_REGISTRY "${{ needs.build_images.outputs['images'] }}"
