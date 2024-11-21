@@ -1,12 +1,46 @@
 import { CustomerModel } from '@oolio-group/dal';
 
-const getSearchableString = (customer: CustomerModel) => {
+type PhoneData = {
+  phone?: string;
+  phoneNumber?: string;
+};
+
+function extractPhoneComponents(data: PhoneData): [string, string] {
+  if (!data.phoneNumber || !data.phone) {
+    return ['', ''];
+  }
+  // Remove any non-digit characters from both phone numbers
+  const fullPhone = data.phone.replace(/\D/g, '');
+  const localPhone = data.phoneNumber.replace(/\D/g, '');
+
+  // Check if the full phone number ends with the local phone number
+  if (fullPhone.endsWith(localPhone)) {
+    // Extract the country code
+    const countryCode = fullPhone.slice(
+      0,
+      fullPhone.length - localPhone.length,
+    );
+
+    // Return the country code with a '+' prefix and the local phone number
+    return [`+${countryCode}`, localPhone];
+  } else {
+    return ['', ''];
+  }
+}
+
+const getSearchableString = (
+  customer: CustomerModel,
+  code: string,
+  countryCode: string,
+  phoneNumber: string,
+) => {
   const firstName = customer.firstName.toLowerCase();
   const lastName = customer.lastName.toLowerCase();
   const email = customer.email?.toLowerCase();
-  const phoneNumber = customer.phone ? ` ${customer.phone}` : '';
+  const phone =
+    countryCode && phoneNumber ? `${countryCode}${phoneNumber}` : '';
 
-  return `${firstName}${lastName} ${lastName}${firstName} ${email} ${phoneNumber}`;
+  return `${firstName}${lastName} ${lastName}${firstName} ${email} ${phone} ${code.toLowerCase()}`;
 };
 
 const generateUniqueCode = (): string => {
@@ -16,8 +50,16 @@ const generateUniqueCode = (): string => {
   return `LY${code.toString().padStart(10, '0')}`;
 };
 
+const code = generateUniqueCode();
+
 export const mapCustomerToLoyaltyMember = (customer: CustomerModel) => {
-  const COUNTRY_CODE = '+61';
+  const phoneData: PhoneData = {
+    phone: customer.phone,
+    phoneNumber: customer.phoneNumber,
+  };
+  const result = extractPhoneComponents(phoneData);
+  const [countryCode, phoneNumber] = result;
+
   let member = {
     pk: `org#${customer.organization}`,
     sk: `loyaltymember#${customer.id}`,
@@ -35,18 +77,19 @@ export const mapCustomerToLoyaltyMember = (customer: CustomerModel) => {
     enrolledAt: customer.enrolledAt,
     enrolled: customer.loyaltyMember ?? false,
     isDeleted: customer.isDeleted,
-    searchable: getSearchableString(customer),
-    code: generateUniqueCode(),
+    searchable: getSearchableString(customer, code, countryCode, phoneNumber),
+    code: code,
     dob: null,
     ...(customer.email && {
       gs1pk: `email#${customer.email}`,
       gs1sk: `loyaltymember#${customer.id}`,
     }),
-    ...(customer.phoneNumber && {
-      gs2pk: `phoneno#${customer.phone.replace(/\s/g, '')}`,
-      gs2sk: `loyaltymember#${customer.id}`,
-      phone: `${COUNTRY_CODE} ${customer.phoneNumber}`,
-    }),
+    ...(countryCode &&
+      phoneNumber && {
+        gs2pk: `phoneno#${countryCode}${phoneNumber}`,
+        gs2sk: `loyaltymember#${customer.id}`,
+        phone: `${countryCode} ${phoneNumber}`,
+      }),
   };
 
   return member;
