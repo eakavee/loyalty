@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/google/uuid"
@@ -42,7 +43,7 @@ func (r RewardRuleRepository) GetRewardRules(ctx context.Context, orgId, cursor 
 	var out []models.RewardRule
 
 	// <> checks if isDeleted is not equal to TRUE
-	var filterExp string = "isDeleted <> :isDeleted AND pointsRequired > :zero"
+	var filterExp = "isDeleted <> :isDeleted AND pointsRequired > :zero"
 
 	opts := []dynago.QueryOptions{
 		dynago.WithFilter(filterExp),
@@ -72,11 +73,14 @@ func (r RewardRuleRepository) GetRewardRules(ctx context.Context, orgId, cursor 
 func (r RewardRuleRepository) GetAllRewardRules(ctx context.Context, orgId string) ([]models.RewardRule, error) {
 	conditions := "pk = :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{
-		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":sk":        dynago.StringValue("rewardrule#"),
-		":isDeleted": dynago.BoolValue(true),
+		":pk":          dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":          dynago.StringValue("rewardrule#"),
+		":isDeleted":   dynago.BoolValue(true),
+		":currentTime": dynago.NumberValue(time.Now().UnixMilli()),
 	}
-	filter := "isDeleted <> :isDeleted"
+
+	filter := "isDeleted <> :isDeleted AND (attribute_not_exists(expiry) OR (attribute_not_exists(expiry.endDate) AND attribute_not_exists(expiry.startDate)) OR attribute_not_exists(expiry.startDate) AND (expiry.endDate >= :currentTime) OR (expiry.endDate >= :currentTime AND expiry.startDate <= :currentTime))"
+
 	var out []models.RewardRule
 	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {
 		return nil, err
@@ -156,6 +160,18 @@ func (r RewardRuleRepository) CreateRewardRule(ctx context.Context, orgId string
 		EventType:             input.EventType,
 		IsActive:              input.IsActive,
 		MaxRedemptionPerOrder: input.MaxRedemptionPerOrder,
+		MinimumSpend:          input.MinimumSpend,
+	}
+
+	if input.Expiry == nil || (input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
+		rewardRule.Expiry = nil
+	} else if input.Expiry.StartDate == nil && input.Expiry.EndDate != nil {
+		rewardRule.Expiry = &models.DateRange{
+			EndDate: input.Expiry.EndDate,
+			// Don't include StartDate at all, rather than setting it to nil
+		}
+	} else {
+		rewardRule.Expiry = input.Expiry
 	}
 
 	if err := db.PutItem(ctx, pk, sk, rewardRule); err != nil {
@@ -181,6 +197,12 @@ func (r RewardRuleRepository) UpdateRewardRule(ctx context.Context, rewardRule *
 	rewardRule.Description = input.Description
 	rewardRule.IsActive = input.IsActive
 	rewardRule.MaxRedemptionPerOrder = input.MaxRedemptionPerOrder
+	rewardRule.MinimumSpend = input.MinimumSpend
+	if input.Expiry == nil || (input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
+		rewardRule.Expiry = nil
+	} else {
+		rewardRule.Expiry = input.Expiry
+	}
 
 	if input.Payload != nil {
 		rewardRule.Payload = input.Payload

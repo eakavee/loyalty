@@ -24,3 +24,8 @@ export interface Pageable<T> {
   items: Array<T>;
   nextCursor: string;
 }
+
+export interface DateRange {
+  startDate?: number;
+  endDate?: number;
+}

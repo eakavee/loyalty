@@ -167,6 +167,7 @@ func updateRewardRules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	input.Payload = payload
+
 	rewardRule, err = repo.UpdateRewardRule(ctx, rewardRule, input)
 
 	if err != nil {

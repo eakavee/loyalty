@@ -21,6 +21,12 @@ const schema = yup.object({
     .nullable()
     .notRequired()
     .typeError('Maximum discount must be a number'),
+  minimumSpend: yup
+    .number()
+    .transform((value, originalValue) => (originalValue === '' ? null : value))
+    .nullable()
+    .notRequired()
+    .typeError('Minimum spend must be a number'),
   payload: yup.object().when('rewardType', (rewardType, schema) => {
     if (rewardType.includes(RewardType.DISCOUNT_ENTIRE_SALE)) {
       return schema.shape({
@@ -118,7 +124,31 @@ const schema = yup.object({
     .max(200, 'Must be less than 200 characters'),
   eventType: yup.string().default('NONE').notRequired(),
   isActive: yup.boolean(),
-  maxRedemptionPerOrder: yup.number().notRequired(),
+  maxRedemptionPerOrder: yup
+    .number()
+    .transform((value, originalValue) => (originalValue === '' ? null : value))
+    .nullable()
+    .notRequired()
+    .typeError('Redeemable Quantity per order must be a number'),
+  expiry: yup
+    .object()
+    .shape({
+      startDate: yup.number().notRequired().nullable(),
+      endDate: yup
+        .number()
+        .nullable()
+        .when('startDate', {
+          is: (startDate: number | null | undefined) =>
+            startDate !== null && startDate !== undefined,
+          then: schema =>
+            schema.min(
+              yup.ref('startDate'),
+              'End date must be after the start date',
+            ),
+          otherwise: schema => schema,
+        }),
+    })
+    .notRequired(),
 });
 
 export default schema;

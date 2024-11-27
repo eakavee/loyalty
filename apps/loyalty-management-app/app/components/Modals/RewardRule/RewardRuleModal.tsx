@@ -72,6 +72,7 @@ export default function RewardRuleModal(props: Props) {
       eventType: isEventBased ? EventType.SIGN_UP : EventType.NONE,
       maxRedemptionPerOrder: isEventBased ? 1 : undefined,
       locations: allLocations.map(location => location.posLocationId),
+      expiry: selectedRule?.expiry,
     };
 
     if (selectedRule) {

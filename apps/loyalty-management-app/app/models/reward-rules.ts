@@ -1,5 +1,5 @@
 import { BaseModel } from './base';
-import { Pageable } from './common';
+import { DateRange, Pageable } from './common';
 
 export enum RewardType {
   DISCOUNT_ENTIRE_SALE = 'DISCOUNT_ENTIRE_SALE',
@@ -55,6 +55,8 @@ export type RewardRule = BaseModel & {
   eventType: string;
   isActive: boolean;
   maxRedemptionPerOrder?: number;
+  minimumSpend?: number;
+  expiry?: DateRange;
 };
 
 export type RewardRules = Pageable<RewardRule>;

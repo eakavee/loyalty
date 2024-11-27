@@ -2077,6 +2077,23 @@
           "pointsRequired": {
             "type": "number"
           },
+          "minimumSpend": {
+            "type": "number"
+          },
+          "maxRedemptionPerOrder": {
+            "type": "number"
+          },
+          "expiry": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "number"
+              },
+              "endDate": {
+                "type": "number"
+              }
+            }
+          },
           "locations": {
             "type": "array",
             "items": {

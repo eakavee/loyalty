@@ -30,6 +30,7 @@ export const RewardsList: React.FC<Props> = async ({ program, memberId }) => {
                     )}`
                   : undefined
               }
+              expiryDate={reward?.expiry?.endDate}
             />
           );
         })
