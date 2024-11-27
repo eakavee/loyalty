@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.30
+
+### Patch Changes
+
+- [#299](https://github.com/oolio-group/loyalty/pull/299) [`07813a4`](https://github.com/oolio-group/loyalty/commit/07813a4c15caa8a9fa38e3b3166efb74908886e2) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: limits for rewards
+
 ## 0.0.29
 
 ### Patch Changes

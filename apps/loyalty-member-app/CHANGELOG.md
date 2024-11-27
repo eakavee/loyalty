@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.51
+
+### Patch Changes
+
+- [#299](https://github.com/oolio-group/loyalty/pull/299) [`07813a4`](https://github.com/oolio-group/loyalty/commit/07813a4c15caa8a9fa38e3b3166efb74908886e2) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: show reward expiry in the UI
+
 ## 0.0.50
 
 ### Patch Changes
