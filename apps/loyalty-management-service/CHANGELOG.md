@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.6
+
+### Patch Changes
+
+- [#309](https://github.com/oolio-group/loyalty/pull/309) [`6b703fa`](https://github.com/oolio-group/loyalty/commit/6b703fa2b7e6a3986cf237db3015f9c8c71465eb) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add unlocked reward in activity log
+
 ## 0.2.5
 
 ### Patch Changes
