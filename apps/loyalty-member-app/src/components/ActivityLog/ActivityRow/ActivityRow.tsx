@@ -27,6 +27,7 @@ export const ActivityRow: React.FC<Props> = ({ activity, program }) => {
     [MemberActivityAction.ADJUSTED]: 'Adjustment',
     [MemberActivityAction.REFUNDED_POINTS]: 'Refunded points',
     [MemberActivityAction.REFUNDED_REWARDS]: 'Refunded reward',
+    [MemberActivityAction.UNLOCK_REWARD]: 'Unlocked Reward',
   };
 
   const formatActivityDetail = useCallback((activity: Activity) => {
@@ -40,6 +41,7 @@ export const ActivityRow: React.FC<Props> = ({ activity, program }) => {
           getProgramUnit(activity.balanceChange!, program)
         );
       case MemberActivityAction.REDEEMED_REWARDS:
+      case MemberActivityAction.UNLOCK_REWARD:
         return activity.payload.appliedReward.reward.name;
     }
   }, []);

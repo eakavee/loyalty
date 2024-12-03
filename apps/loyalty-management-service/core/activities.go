@@ -59,3 +59,17 @@ func PersistActivitiesFromCtx(ctx context.Context) error {
 	}
 	return nil
 }
+
+func EnsureActivitiesCtx(ctx context.Context) context.Context {
+	// Check if activities channel already exists using the typed key
+	if _, ok := ctx.Value("activities").(chan *models.Activity); ok {
+		return ctx // Already has activities channel
+	}
+	//TODO: buffer the channel just as many as we need
+	activities := make(chan *models.Activity, 100)
+	ctx = context.WithValue(ctx, "activities", activities)
+	context.AfterFunc(ctx, func() {
+		close(activities)
+	})
+	return ctx
+}

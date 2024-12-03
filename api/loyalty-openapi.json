@@ -2185,7 +2185,8 @@
               "EARNED_POINTS",
               "REFUNDED_POINTS",
               "REDEEMED_REWARDS",
-              "REFUNDED_REWARDS"
+              "REFUNDED_REWARDS",
+              "UNLOCK_REWARD"
             ]
           },
           "orgId": {

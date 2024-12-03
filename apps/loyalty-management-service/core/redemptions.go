@@ -39,7 +39,7 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 		memberActivity := models.Activity{
 			Action:        string(constants.Action(constants.REDEEMED_REWARDS)),
 			BalanceChange: &redemption.BalanceConsumed,
-			Payload: &models.RedeemedRewardPayload{
+			Payload: &models.RewardPayload{
 				AppliedReward: models.AppliedReward{
 					Reward:                rulesMap[reward.RewardId],
 					AppliedRewardQuantity: int16(reward.Quantity),

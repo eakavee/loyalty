@@ -354,10 +354,28 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 		if len(rewardRules) > 0 {
 			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
 
+			for _, reward := range rewardRules {
+				activity := models.Activity{
+					Action: string(constants.UNLOCK_REWARD),
+					Payload: &models.RewardPayload{
+						AppliedReward: models.AppliedReward{
+							Reward: reward,
+						},
+					},
+				}
+
+				err := core.BatchActivityToCtx(ctx, orgId, member.ID, locationId, activity)
+				if err != nil {
+					slog.Error("Error creating unlock reward activity when creating and enrolling member:", "error", err)
+				}
+			}
+
 			rewardNames := utils.Map(rewardRules, func(reward models.RewardRule) string { return reward.Name })
 			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
 		}
 	}
+
+	go core.PersistActivitiesFromCtx(ctx)
 
 	render.JSON(w, r, member)
 }
@@ -472,10 +490,28 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		if len(rewardRules) > 0 {
 			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
 
+			for _, reward := range rewardRules {
+				activity := models.Activity{
+					Action: string(constants.UNLOCK_REWARD),
+					Payload: &models.RewardPayload{
+						AppliedReward: models.AppliedReward{
+							Reward: reward,
+						},
+					},
+				}
+
+				err := core.BatchActivityToCtx(ctx, orgId, memberId, "", activity)
+				if err != nil {
+					slog.Error("Error creating unlock reward activity when enrolling:", "error", err)
+				}
+			}
+
 			rewardNames := utils.Map(rewardRules, func(reward models.RewardRule) string { return reward.Name })
 			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
 		}
 	}
+
+	go core.PersistActivitiesFromCtx(ctx)
 
 	render.JSON(w, r, member)
 }
@@ -1140,10 +1176,27 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		if len(newRewards) > 0 {
 			go CreateRewardsForMember(context.Background(), memberRewardRepo, memberId, newRewards)
 
+			for _, reward := range newRewards {
+				activity := models.Activity{
+					Action: string(constants.UNLOCK_REWARD),
+					Payload: &models.RewardPayload{
+						AppliedReward: models.AppliedReward{
+							Reward: reward,
+						},
+					},
+				}
+				err := core.BatchActivityToCtx(ctx, orgId, memberId, locationId, activity)
+				if err != nil {
+					slog.Error("Error creating unlock reward activity when updating balance:", "error", err)
+				}
+			}
+
 			rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
 			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
 		}
 	}
+
+	go core.PersistActivitiesFromCtx(ctx)
 
 	render.JSON(w, r, balance)
 }

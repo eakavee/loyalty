@@ -134,6 +134,9 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailableRewards models.RewardList) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
 	memberRewardRepo := repositories.GetMemberRewardRepository()
 	memberId := member.ID
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
@@ -150,7 +153,27 @@ func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailabl
 			members.CreateRewardsForMember(ctx, memberRewardRepo, memberId, newRewards)
 
 			rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
+
+			ctx = core.EnsureActivitiesCtx(ctx)
+
+			for _, reward := range newRewards {
+				activity := models.Activity{
+					Action: string(constants.UNLOCK_REWARD),
+					Payload: &models.RewardPayload{
+						AppliedReward: models.AppliedReward{
+							Reward: reward,
+						},
+					},
+				}
+
+				err := core.BatchActivityToCtx(ctx, member.GetOrgId(), memberId, "", activity)
+				if err != nil {
+					slog.Error("Error creating unlock reward activity when updating balance:", "error", err)
+				}
+			}
+
 			members.SendUnlockRewardNotifications(ctx, member.GetOrgId(), member, rewardNames)
+			go core.PersistActivitiesFromCtx(ctx)
 		}
 	}
 }
