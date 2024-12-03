@@ -16,8 +16,6 @@ services:
       SSO_LOGOUT_URL: http://localhost:3000/oauth2/sign_out
     command:
       - --host
-    networks:
-      - loyalty-network
 
   member_app:
     image: loyalty/member-app
@@ -26,8 +24,6 @@ services:
       OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
       OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
       NOVU_SECRET_KEY: ${NOVU_SECRET_KEY}
-    networks:
-      - loyalty-network
 
   management_service:
     image: loyalty/management-service
@@ -57,15 +53,11 @@ services:
         target: /home/oolio/.aws
       - source: be_assets
         target: /app/assets
-    networks:
-      - loyalty-network
 
   management_authz:
     image: loyalty/management-authz
     ports:
       - 8181:8181
-    networks:
-      - loyalty-network
 
   oauth2_proxy:
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.6.0
@@ -91,26 +83,12 @@ services:
     volumes:
       - './oauth2-proxy-dev.yaml:/oauth2-proxy.yaml'
     restart: unless-stopped
-    networks:
-      - loyalty-network
 
   traefik:
     image: traefik:3.0
     volumes:
       - './/traefik-dev.yml:/etc/traefik/dynamic.yaml'
-      - '/var/run/docker.sock:/var/run/docker.sock:ro'
     command:
       - '--providers.file.filename=/etc/traefik/dynamic.yaml'
-      - '--providers.docker=true'
-      - '--providers.docker.exposedbydefault=false'
-      - '--experimental.plugins.redirectErrors.modulename=github.com/indivisible/redirecterrors'
-      - '--experimental.plugins.redirectErrors.version=v0.1.0'
-      - '--entrypoints.web.address=:80'
     ports:
       - '3000:80'
-    networks:
-      - loyalty-network
-
-networks:
-  loyalty-network:
-    driver: bridge
