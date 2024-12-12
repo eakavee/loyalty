@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.7
+
+### Patch Changes
+
+- [#322](https://github.com/oolio-group/loyalty/pull/322) [`f6d7d53`](https://github.com/oolio-group/loyalty/commit/f6d7d53a2b07a3589b26777124e43ff9f6f8e530) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix(apple-wallet): can not unregister device when member was deleted
+
 ## 0.2.6
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.53
+
+### Patch Changes
+
+- [#334](https://github.com/oolio-group/loyalty/pull/334) [`329d767`](https://github.com/oolio-group/loyalty/commit/329d767f20bde1cad5b94060d27f94947d94d508) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: fix linting
+
 ## 0.0.52
 
 ### Patch Changes
