@@ -6,7 +6,7 @@ type Props = InputToggleProps & {
   name: string;
 };
 
-export function ToggleField({ name, type, ...other }: Props) {
+export function ToggleField({ name, ...other }: Props) {
   const { control } = useFormContext();
 
   return (

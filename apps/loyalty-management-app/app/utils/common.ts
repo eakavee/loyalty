@@ -40,7 +40,7 @@ export const filterNullableToSubmit = <T extends { [key: string]: unknown }>(
  * @param valueKey is the value key
  * @returns final array of object with label and value keys
  */
-export const transformData = <T extends Record<string, any>, K extends keyof T>(
+export const transformData = <T, K extends keyof T>(
   data: T[],
   labelKey: K,
   valueKey: K,

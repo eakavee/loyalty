@@ -122,7 +122,7 @@ export default function ProfileForm({ member }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [setLoading, router]);
+  }, [setLoading, router, member.id, program.orgId, slug]);
 
   return (
     <div>

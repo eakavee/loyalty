@@ -48,3 +48,19 @@ jobs:
           name: coverage
           path: '**/coverage/'
           retention-days: 30
+
+  linting:
+    runs-on: ubuntu-latest-4-cores
+    name: Test linting
+    needs: [setup]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install dependencies
+        uses: ./.github/actions/prepare-ci
+        with:
+          npm_token: ${{ secrets.NPM_TOKEN }}
+          repo_filter: '[origin/main]'
+      - name: Run linting
+        run: nix develop --command bun run lint -- --filter=[origin/main]

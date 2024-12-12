@@ -29,10 +29,7 @@ export const ViewSummary = () => {
     mode: 'all',
   });
 
-  const {
-    handleSubmit,
-    formState: { errors },
-  } = methods;
+  const { handleSubmit } = methods;
 
   const onSubmit = handleSubmit(async data => {
     try {

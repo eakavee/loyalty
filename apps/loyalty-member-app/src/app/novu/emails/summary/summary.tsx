@@ -83,13 +83,14 @@ export const Summary = ({
                     Points
                   </Column>
                 </Row>
-                {program.rewards.map(reward => (
+                {program.rewards.map((reward, index) => (
                   <Row
                     style={{
                       borderBottomWidth: 1,
                       borderBottomStyle: 'solid',
                       borderBottomColor: '#e5e5e5',
                     }}
+                    key={index}
                   >
                     <Column
                       style={{

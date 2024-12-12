@@ -30,7 +30,7 @@ export const TabControl = ({ id, children }: Props) => {
 
   const TabContent = useMemo(() => {
     return allTabs.find(tab => tab.props.id === activeTab);
-  }, [activeTab]);
+  }, [allTabs, activeTab]);
 
   return (
     <div>

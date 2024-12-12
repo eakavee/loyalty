@@ -57,7 +57,7 @@ export default function PreEnrolled({ orgId, memberEmail }: Props) {
     } finally {
       setSending(false);
     }
-  }, []);
+  }, [memberEmail, orgId]);
 
   return (
     <main className={styles.screen}>
@@ -65,7 +65,7 @@ export default function PreEnrolled({ orgId, memberEmail }: Props) {
       <div className={styles.content}>
         <div className={styles.header}>
           <IconStatus name="success" />
-          <h2>You're already a member!</h2>
+          <h2>You&apos;re already a member!</h2>
         </div>
         <div className={styles.body}>
           <p>

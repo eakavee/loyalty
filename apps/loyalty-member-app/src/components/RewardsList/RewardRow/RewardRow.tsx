@@ -1,4 +1,3 @@
-import { Icon } from '@oolio-group/design-ui-react';
 import styles from './RewardRow.module.css';
 
 interface Props {

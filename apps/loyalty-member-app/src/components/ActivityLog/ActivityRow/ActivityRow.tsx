@@ -30,21 +30,24 @@ export const ActivityRow: React.FC<Props> = ({ activity, program }) => {
     [MemberActivityAction.UNLOCK_REWARD]: 'Unlocked Reward',
   };
 
-  const formatActivityDetail = useCallback((activity: Activity) => {
-    switch (activity.action) {
-      case MemberActivityAction.ADJUSTED:
-      case MemberActivityAction.EARNED_POINTS:
-      case MemberActivityAction.REFUNDED_POINTS:
-        return (
-          formatPoints(activity.balanceChange) +
-          ' ' +
-          getProgramUnit(activity.balanceChange!, program)
-        );
-      case MemberActivityAction.REDEEMED_REWARDS:
-      case MemberActivityAction.UNLOCK_REWARD:
-        return activity.payload.appliedReward.reward.name;
-    }
-  }, []);
+  const formatActivityDetail = useCallback(
+    (activity: Activity) => {
+      switch (activity.action) {
+        case MemberActivityAction.ADJUSTED:
+        case MemberActivityAction.EARNED_POINTS:
+        case MemberActivityAction.REFUNDED_POINTS:
+          return (
+            formatPoints(activity.balanceChange) +
+            ' ' +
+            getProgramUnit(activity.balanceChange!, program)
+          );
+        case MemberActivityAction.REDEEMED_REWARDS:
+        case MemberActivityAction.UNLOCK_REWARD:
+          return activity.payload.appliedReward.reward.name;
+      }
+    },
+    [program],
+  );
 
   return (
     <div className={styles.container}>

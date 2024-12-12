@@ -40,7 +40,7 @@ export default function Enrolled() {
       <div className={styles.content}>
         <div className={styles.header}>
           <IconStatus name="success" />
-          <h2>You've been enrolled!</h2>
+          <h2>You&apos;ve been enrolled!</h2>
         </div>
         <div className={styles.body}>
           <p>
