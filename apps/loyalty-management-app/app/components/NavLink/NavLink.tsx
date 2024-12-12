@@ -1,4 +1,4 @@
-import { Link, LinkProps, useSearchParams } from '@remix-run/react';
+import { Link, LinkProps, useSearchParams } from 'react-router';
 import { ReactNode } from 'react';
 
 type Props = LinkProps & { children: ReactNode };

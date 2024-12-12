@@ -1,12 +1,7 @@
 import { Navigation } from '@oolio-group/design-ui-react';
-import { type LoaderFunctionArgs, redirect } from '@remix-run/node';
-import {
-  Outlet,
-  ShouldRevalidateFunction,
-  useLoaderData,
-  useLocation,
-  useNavigate,
-} from '@remix-run/react';
+import { type LoaderFunctionArgs } from 'react-router';
+import { redirect } from 'react-router';
+import { Outlet, ShouldRevalidateFunction, useLoaderData, useLocation, useNavigate } from 'react-router';
 import { NavLink } from '~/components/NavLink/NavLink';
 import { SSO_LOGOUT_URL } from '~/config/config.server';
 import { processAuth } from '~/services/authentication.server';

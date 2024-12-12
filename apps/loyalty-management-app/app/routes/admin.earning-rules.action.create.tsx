@@ -1,4 +1,4 @@
-import { ActionFunction } from '@remix-run/node';
+import { ActionFunction } from 'react-router';
 import { processAuth } from '~/services/authentication.server';
 import { createEarningRule } from '~/services/earning-rules.server';
 

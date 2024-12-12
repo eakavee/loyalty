@@ -25,7 +25,7 @@ export interface Pageable<T> {
   nextCursor: string;
 }
 
-export interface DateRange {
+export type DateRange = {
   startDate?: number;
   endDate?: number;
-}
+};

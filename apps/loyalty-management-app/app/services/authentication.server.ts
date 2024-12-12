@@ -1,5 +1,5 @@
 import { authenticate } from '@oolio-group/sso-sdk';
-import { redirect } from '@remix-run/node';
+import { redirect } from 'react-router';
 import { SSO_LOGOUT_URL, USERINFO_SERVICE_HOST } from '~/config/config.server';
 
 export const processAuth = async (req: Request) => {

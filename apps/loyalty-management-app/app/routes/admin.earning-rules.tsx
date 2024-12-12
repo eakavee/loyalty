@@ -6,12 +6,8 @@ import {
   Section,
   showNotification,
 } from '@oolio-group/design-ui-react';
-import { LoaderFunctionArgs, MetaFunction } from '@remix-run/node';
-import {
-  useFetcher,
-  useLoaderData,
-  useRouteLoaderData,
-} from '@remix-run/react';
+import { LoaderFunctionArgs, MetaFunction } from 'react-router';
+import { useFetcher, useLoaderData, useRouteLoaderData } from 'react-router';
 import { useEffect, useState } from 'react';
 import Layout from '~/components/Layout/AdminLayout';
 import { processAuth } from '~/services/authentication.server';

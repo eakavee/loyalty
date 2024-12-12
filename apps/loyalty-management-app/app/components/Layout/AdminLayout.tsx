@@ -1,4 +1,4 @@
-import { useNavigate } from '@remix-run/react';
+import { useNavigate } from 'react-router';
 import styles from './AdminLayout.module.css';
 import { ScreenHeader } from '@oolio-group/design-ui-react';
 import { ReactNode } from 'react';

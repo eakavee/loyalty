@@ -1,4 +1,4 @@
-import { ActionFunction } from '@remix-run/node';
+import { ActionFunction } from 'react-router';
 import { getProductsFromLocation } from '~/services/oom/products.server';
 
 export const loader: ActionFunction = async ({ request }) => {

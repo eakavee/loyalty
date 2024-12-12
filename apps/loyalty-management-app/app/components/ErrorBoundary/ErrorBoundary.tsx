@@ -1,5 +1,5 @@
 import { Icon } from '@oolio-group/design-ui-react';
-import { useRouteError } from '@remix-run/react';
+import { useRouteError } from 'react-router';
 import styles from './ErrorBoundary.module.css';
 
 const FETCH_FAILURE_MSG = 'failed to fetch';

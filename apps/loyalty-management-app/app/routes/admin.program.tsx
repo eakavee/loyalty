@@ -1,14 +1,5 @@
-import {
-  ActionFunction,
-  type LoaderFunctionArgs,
-  type MetaFunction,
-} from '@remix-run/node';
-import {
-  ShouldRevalidateFunction,
-  useFetcher,
-  useLoaderData,
-  useRouteLoaderData,
-} from '@remix-run/react';
+import { ActionFunction, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { ShouldRevalidateFunction, useFetcher, useLoaderData, useRouteLoaderData } from 'react-router';
 import { Controller, ControllerRenderProps, useForm } from 'react-hook-form';
 import Layout from '~/components/Layout/AdminLayout';
 import { processAuth } from '~/services/authentication.server';
@@ -174,7 +165,7 @@ export default function ProgramSettings() {
   };
 
   return (
-    <Layout
+    (<Layout
       data-test-id="layout-program-settings"
       title="Program Settings"
       footer={
@@ -354,6 +345,6 @@ export default function ProgramSettings() {
           </Section>
         </>
       )}
-    </Layout>
+    </Layout>)
   );
 }
