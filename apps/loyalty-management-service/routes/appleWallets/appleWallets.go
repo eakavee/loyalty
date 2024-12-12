@@ -210,7 +210,7 @@ func unregisterPass(w http.ResponseWriter, r *http.Request) {
 
 	memberRepo := repositories.GetMemberRepository()
 
-	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	member, err := memberRepo.GetMemberByIdIncludeDeleted(ctx, orgId, memberId)
 	if err != nil {
 		slog.Error("Error looking up member", "error", err)
 		render.Status(r, http.StatusInternalServerError)
