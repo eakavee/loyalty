@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.31
+
+### Patch Changes
+
+- [#332](https://github.com/oolio-group/loyalty/pull/332) [`b257549`](https://github.com/oolio-group/loyalty/commit/b25754972d85b4f05e7d76da6936468217d88a55) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore(loyalty-management-app): migrate to react-router v7
+
 ## 0.0.30
 
 ### Patch Changes
