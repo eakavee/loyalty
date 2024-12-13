@@ -190,6 +190,7 @@ export type RewardPayload = {
 };
 
 export type BaseActivity = {
+  id: string;
   action: MemberActivityAction;
   orgId: string;
   locationId: string;
