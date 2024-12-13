@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.54
+
+### Patch Changes
+
+- [#337](https://github.com/oolio-group/loyalty/pull/337) [`dda90cb`](https://github.com/oolio-group/loyalty/commit/dda90cbf3411254696937960e12b4076f40b1ba7) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: unable to send summary emails with Sign Up reward
+
 ## 0.0.53
 
 ### Patch Changes
