@@ -14,6 +14,7 @@ on:
       - '.changeset/*'
 
 permissions:
+  pull-requests: write
   packages: write
   contents: write
 
@@ -40,8 +41,13 @@ jobs:
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.CHANGESETS_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
           EOF
+
+      - name: Configure Git User
+        run: |
+          git config --local user.email "oolio-bot@users.noreply.github.com"
+          git config --local user.name "oolio-bot"
 
       - name: Create Release Pull Request or Publish to npm
         id: changesets
@@ -51,7 +57,7 @@ jobs:
           commit: 'chore: version & release packages'
           setupGitUser: false
         env:
-          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish packages if needed
         if: "contains(github.event.head_commit.message, 'chore: version & release packages')"
