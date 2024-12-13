@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint --strict",
     "docker-build": "../../common/scripts/docker-build.sh node loyalty member-app",
-    "novu": "novu dev --port=3000",
+    "novu": "novu dev --port=3000 --route=/rewards/api/novu",
     "clean": "rm -rf .next"
   },
   "dependencies": {

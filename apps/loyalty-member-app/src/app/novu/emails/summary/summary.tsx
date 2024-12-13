@@ -134,7 +134,7 @@ export const Summary = ({
                           margin: '0',
                         }}
                       >
-                        {reward.points}
+                        {reward.points || 'N/A'}
                       </Text>
                     </Column>
                   </Row>
