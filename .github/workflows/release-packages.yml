@@ -41,7 +41,7 @@ jobs:
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.CHANGESETS_TOKEN }}
           EOF
 
       - name: Configure Git User
