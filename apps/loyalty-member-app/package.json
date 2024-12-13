@@ -1,6 +1,6 @@
 {
   "name": "@oolio/loyalty-member-app",
-  "version": "0.0.55",
+  "version": "0.0.56",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -17,7 +17,7 @@
     "@oolio-group/design-common": "0.1.10",
     "@oolio-group/design-ui-react": "0.16.5",
     "@oolio-group/localization": "8.0.30",
-    "@oolio-group/loyalty-sdk": "0.1.4",
+    "@oolio-group/loyalty-sdk": "0.1.5",
     "@react-email/components": "0.0.22",
     "dayjs": "1.11.12",
     "jsbarcode": "3.11.6",

@@ -1,5 +1,14 @@
 # @oolio/loyalty-member-app
 
+## 0.0.56
+
+### Patch Changes
+
+- [#342](https://github.com/oolio-group/loyalty/pull/342) [`38d268c`](https://github.com/oolio-group/loyalty/commit/38d268c5018a756b7894097cabbbda08f490bab7) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: make summary email `rewards.[].points` nullish
+
+- Updated dependencies [[`d1b5b74`](https://github.com/oolio-group/loyalty/commit/d1b5b74ac8a4bb5e7dc2747e644895e04d648d4e)]:
+  - @oolio-group/loyalty-sdk@0.1.5
+
 ## 0.0.55
 
 ### Patch Changes

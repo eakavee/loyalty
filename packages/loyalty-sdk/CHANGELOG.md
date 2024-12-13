@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.5
+
+### Patch Changes
+
+- [#340](https://github.com/oolio-group/loyalty/pull/340) [`d1b5b74`](https://github.com/oolio-group/loyalty/commit/d1b5b74ac8a4bb5e7dc2747e644895e04d648d4e) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: add id for activity types
+
 ## 0.1.4
 
 ### Patch Changes
