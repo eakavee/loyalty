@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.55
+
+### Patch Changes
+
+- [`581d87a`](https://github.com/oolio-group/loyalty/commit/581d87a1303c983075f7ccb0f135e9c052e95e34) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: re-deploy due to CD issues
+
 ## 0.0.54
 
 ### Patch Changes

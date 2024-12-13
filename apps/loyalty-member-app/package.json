@@ -1,6 +1,6 @@
 {
   "name": "@oolio/loyalty-member-app",
-  "version": "0.0.54",
+  "version": "0.0.55",
   "private": true,
   "scripts": {
     "dev": "next dev",
