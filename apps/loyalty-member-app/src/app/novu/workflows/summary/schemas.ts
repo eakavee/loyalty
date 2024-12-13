@@ -9,7 +9,7 @@ export const payloadSchema = z.object({
     rewards: z.array(
       z.object({
         name: z.string(),
-        points: z.number().optional(),
+        points: z.number().nullish(),
         location: z.array(z.string()),
       }),
     ),
