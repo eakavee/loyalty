@@ -1,10 +1,12 @@
+// 'use client';
+
 import { Empty } from '@oolio-group/design-ui-react';
 import { LoyaltyProgram } from '@oolio-group/loyalty-sdk';
 
 import { getMemberRewards } from '@/actions/reward';
 import styles from './RewardsList.module.css';
-import { RewardRow } from './RewardRow/RewardRow';
 import { getProgramUnit } from '@/lib/program';
+import { ClientSideRewardRow } from './ClientSideRewardRows';
 
 interface Props {
   program: LoyaltyProgram;
@@ -19,7 +21,7 @@ export const RewardsList: React.FC<Props> = async ({ program, memberId }) => {
       {rewards && rewards.availableRewards?.length > 0 ? (
         rewards.availableRewards.map(reward => {
           return (
-            <RewardRow
+            <ClientSideRewardRow
               key={reward.id}
               title={reward.name}
               subtitle={
@@ -30,7 +32,8 @@ export const RewardsList: React.FC<Props> = async ({ program, memberId }) => {
                     )}`
                   : undefined
               }
-              expiryDate={reward?.expiry?.endDate}
+              description={reward.description}
+              expiry={reward?.expiry?.endDate}
             />
           );
         })

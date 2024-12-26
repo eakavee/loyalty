@@ -14,20 +14,20 @@ import {
 } from '@oolio-group/design-ui-react';
 import { capitalCase } from 'change-case';
 import { redemptionTypeMap } from '~/constants/rewardRule';
-import { useProducts } from '~/hooks/useProducts';
+import { Option } from '@oolio-group/design-ui-react';
 
 const COLUMN_WIDTH = '1fr 34px';
 
 interface Props {
-  orgId: string;
-  locations: Array<string>;
   isEventBased: boolean;
+  allProducts: Array<Option>;
+  loading: boolean;
 }
 
 export default function SelectProducts({
-  orgId,
-  locations,
   isEventBased,
+  allProducts,
+  loading,
 }: Props) {
   const { control, getValues } = useFormContext<RewardRule>();
   const { fields, remove, replace } = useFieldArray({
@@ -35,8 +35,6 @@ export default function SelectProducts({
     name: 'payload.applicableItems',
   });
   const formData = getValues();
-
-  const { data: allProducts, loading } = useProducts(locations, orgId);
 
   const purchaseType =
     formData.rewardType === RewardType.DISCOUNT_PRODUCT

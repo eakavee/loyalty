@@ -121,3 +121,24 @@ export const convertFileToBase64 = (
     reader.onerror = reject;
   });
 };
+
+/**
+ * Converts an epoch timestamp (in milliseconds) to a formatted date string.
+ *
+ * @param {number} epochMillis - The epoch timestamp in milliseconds.
+ * @returns {string} A formatted date string in the format "MMM DD, YYYY" (e.g., "Dec 31, 2024").
+ *
+ * @example
+ * // returns "Dec 31, 2024"
+ * formatEpochToDateString(1735689600000);
+ */
+export const formatEpochToDateString = (epochMillis: number): string => {
+  const date = new Date(epochMillis); // Convert milliseconds to a Date object
+  // Format the date to "Dec 31, 2024"
+
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  });
+};

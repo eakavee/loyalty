@@ -15,7 +15,7 @@
     "@hookform/resolvers": "3.9.0",
     "@novu/framework": "2.1.1",
     "@oolio-group/design-common": "0.1.10",
-    "@oolio-group/design-ui-react": "0.16.5",
+    "@oolio-group/design-ui-react": "0.16.20",
     "@oolio-group/localization": "8.0.30",
     "@oolio-group/loyalty-sdk": "0.1.5",
     "@react-email/components": "0.0.22",
