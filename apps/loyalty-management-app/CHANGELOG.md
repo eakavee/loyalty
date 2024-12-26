@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.33
+
+### Patch Changes
+
+- [#330](https://github.com/oolio-group/loyalty/pull/330) [`bafe0f8`](https://github.com/oolio-group/loyalty/commit/bafe0f8216e970c504d267486c16ff8a80f3d277) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: auto generate description
+
 ## 0.0.32
 
 ### Patch Changes
