@@ -3,8 +3,10 @@ package repositories
 import (
 	"context"
 	"fmt"
+	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
@@ -104,17 +106,26 @@ func (r RewardRuleRepository) GetEventBasedRewardRules(ctx context.Context, orgI
 	return out, nil
 }
 
-func (r RewardRuleRepository) GetAllNonPointBasedRewardRules(ctx context.Context, orgId string) ([]models.RewardRule, error) {
+func (r RewardRuleRepository) GetAllNonPointBasedRewardRules(ctx context.Context, orgId string, eventType ...constants.MemberReward) ([]models.RewardRule, error) {
 	conditions := "pk= :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{
-		":pk":       dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":sk":       dynago.StringValue("rewardrule#"),
-		":nullval":  &types.AttributeValueMemberNULL{Value: true},
-		":isActive": dynago.BoolValue(false),
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("rewardrule#"),
+		":nullval":   &types.AttributeValueMemberNULL{Value: true},
+		":isActive":  dynago.BoolValue(false),
+		":isDeleted": dynago.BoolValue(true),
 	}
 
 	filterExp := "isDeleted <> :isDeleted AND pointsRequired = :nullval AND isActive <> :isActive"
-	values[":isDeleted"] = dynago.BoolValue(bool(true))
+
+	if len(eventType) > 0 {
+		var eventTypeFilters []string
+		for idx, event := range eventType {
+			eventTypeFilters = append(eventTypeFilters, fmt.Sprintf("eventType = :eventType%d", idx))
+			values[fmt.Sprintf(":eventType%d", idx)] = dynago.StringValue(string(event))
+		}
+		filterExp = fmt.Sprintf("%s AND (%s)", filterExp, strings.Join(eventTypeFilters, " OR "))
+	}
 
 	var out []models.RewardRule
 	opts := []dynago.QueryOptions{

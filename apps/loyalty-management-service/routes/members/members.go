@@ -341,7 +341,7 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 
 		//create associations with only event based rules when creating member.
 		rewardRules, err := rewardRuleRepo.GetAllNonPointBasedRewardRules(
-			ctx, orgId)
+			ctx, orgId, constants.SIGN_UP)
 
 		if err != nil {
 			slog.Error("Error getting rewards when creating and enrolling member", err)
@@ -475,7 +475,7 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		member.Balance = balance
 		//create associations with only event based rules when creating member.
 		rewardRules, err := rewardRuleRepo.GetAllNonPointBasedRewardRules(
-			ctx, orgId)
+			ctx, orgId, constants.SIGN_UP)
 
 		if err != nil {
 			slog.Error("", err)

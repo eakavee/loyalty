@@ -41,6 +41,7 @@ services:
       APPLE_KEY_ID: LF54PB9LZT
       APPLE_AUTH_TOKEN: ${APPLE_AUTH_TOKEN}
       GOOGLE_ISSUER_ID: '3388000000022131872'
+      NOVU_SECRET_KEY: ${NOVU_SECRET_KEY}
       OPA_SERVICE_HOST: http://management_authz:8181/v1/data/httpapi/authz/allow
     command:
       - --listen=:5000
