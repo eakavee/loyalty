@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.8
+
+### Patch Changes
+
+- [#347](https://github.com/oolio-group/loyalty/pull/347) [`bc8f318`](https://github.com/oolio-group/loyalty/commit/bc8f3188d2024cfbbebbde0b455ec3aaf19be243) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: unintentionally unlock other event based rewards on sign up
+
 ## 0.2.7
 
 ### Patch Changes
