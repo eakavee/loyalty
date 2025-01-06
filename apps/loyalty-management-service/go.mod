@@ -26,6 +26,7 @@ require (
 	github.com/leodido/go-urn v1.4.0 // indirect
 	github.com/oolio-group/pkg/authz v0.0.0-20240821051602-05efb5dcb863 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
+	github.com/posthog/posthog-go v1.2.24 // indirect
 	golang.org/x/crypto v0.28.0 // indirect
 	golang.org/x/net v0.30.0 // indirect
 	golang.org/x/text v0.19.0 // indirect

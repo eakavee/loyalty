@@ -43,6 +43,8 @@ services:
       GOOGLE_ISSUER_ID: '3388000000022131872'
       NOVU_SECRET_KEY: ${NOVU_SECRET_KEY}
       OPA_SERVICE_HOST: http://management_authz:8181/v1/data/httpapi/authz/allow
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY}
+      NOVU_SECRET_KEY: ${NOVU_SECRET_KEY}
     command:
       - --listen=:5000
     ports:

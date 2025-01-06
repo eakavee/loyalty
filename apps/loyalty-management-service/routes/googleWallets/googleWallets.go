@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
@@ -125,14 +126,25 @@ func processPassCallback(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+
+		analyticsService, err := analytics.NewAnalyticsService()
+		if err != nil {
+			slog.Error("Analytics unavailable:", "error", err)
+		}
+
+		// Track google wallet pass remove event
+		if err := analyticsService.TrackEvent(memberId, analytics.EVENT_GOOGLE_WALLET_REMOVED, orgId, nil); err != nil {
+			slog.Error("Error tracking google wallet pass remove event", "error", err)
+		}
 	}
 
+	now := time.Now().UnixMilli()
 	if signedMessage.EventType == "save" {
 		_, error := googPassRepo.CreateMemberPass(ctx, orgId, memberId, models.GooglePass{
 			ClassId:   signedMessage.ClassId,
 			ObjectId:  signedMessage.ObjectId,
-			UpdatedAt: time.Now().UnixMilli(),
-			CreatedAt: time.Now().UnixMilli(),
+			UpdatedAt: now,
+			CreatedAt: now,
 		})
 
 		if error != nil {
@@ -143,6 +155,16 @@ func processPassCallback(w http.ResponseWriter, r *http.Request) {
 				Message: "Error adding pass",
 			})
 			return
+		}
+
+		analyticsService, err := analytics.NewAnalyticsService()
+		if err != nil {
+			slog.Error("Analytics unavailable:", "error", err)
+		}
+
+		// Track google wallet pass download event
+		if err := analyticsService.TrackEvent(memberId, analytics.EVENT_GOOGLE_WALLET_DOWNLOAD, orgId, nil); err != nil {
+			slog.Error("Error tracking google wallet pass download event", "error", err)
 		}
 	}
 }

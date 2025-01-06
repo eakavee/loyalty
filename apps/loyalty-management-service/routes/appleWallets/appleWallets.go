@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
@@ -162,12 +163,13 @@ func registerPass(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	now := time.Now().UnixMilli()
 	if pass == nil {
 		// create pass if not exists
 		pass, err = passRepo.CreatePass(ctx, orgId, memberId, models.ApplePass{
 			PassTypeIdentifier: passType,
 			SerialNumber:       serial,
-			UpdatedAt:          time.Now().UnixMilli(),
+			UpdatedAt:          now,
 		})
 		if err != nil {
 			slog.Error("Error creating pass", "error", err)
@@ -199,6 +201,14 @@ func registerPass(w http.ResponseWriter, r *http.Request) {
 			Message: "Error creating device",
 		})
 		return
+	}
+	analyticsService, err := analytics.NewAnalyticsService()
+	if err != nil {
+		slog.Error("Analytics unavailable:", "error", err)
+	}
+	// Track apple wallet pass download event
+	if err := analyticsService.TrackEvent(member, analytics.EVENT_APPLE_WALLET_DOWNLOAD, orgId, nil); err != nil {
+		slog.Error("Error tracking apple wallet pass download event", "error", err)
 	}
 	w.WriteHeader(http.StatusCreated)
 }
@@ -259,6 +269,16 @@ func unregisterPass(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+
+	analyticsService, err := analytics.NewAnalyticsService()
+	if err != nil {
+		slog.Error("Analytics unavailable:", "error", err)
+	}
+	// Track apple wallet pass remove event
+	if err := analyticsService.TrackEvent(member, analytics.EVENT_APPLE_WALLET_REMOVED, orgId, nil); err != nil {
+		slog.Error("Error tracking apple wallet pass remove event", "error", err)
+	}
+
 }
 
 func getUpdatedPasses(w http.ResponseWriter, r *http.Request) {

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
@@ -122,6 +123,15 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 				Status:  http.StatusText(http.StatusInternalServerError),
 			})
 			return
+		}
+
+		analyticsService, err := analytics.NewAnalyticsService()
+		if err != nil {
+			slog.Error("Analytics unavailable:", "error", err)
+		}
+		// Track daily activity event
+		if err := analyticsService.TrackEvent(member, analytics.EVENT_DAILY_ACTIVITY, member.GetOrgId(), nil); err != nil {
+			slog.Error("Error tracking daily loyalty activity", "error", err)
 		}
 
 		go services.PushPassUpdates(context.Background(), *member)

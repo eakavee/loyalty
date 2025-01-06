@@ -6,9 +6,10 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/handlers"
-	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/middlewares"
+	"oolio/loyalty-management-service/models"
 	applewallets "oolio/loyalty-management-service/routes/appleWallets"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
 	"oolio/loyalty-management-service/routes/events"
@@ -59,6 +60,11 @@ func main() {
 			}
 		}),
 	))
+
+	if err := analytics.InitPostHog(); err != nil {
+		slog.Error("Failed to initialize PostHog: ", "error", err)
+	}
+	defer analytics.Close()
 
 	r.Get("/metrics", handlers.Metrics)
 	// Note: split different routes into separate files for route management

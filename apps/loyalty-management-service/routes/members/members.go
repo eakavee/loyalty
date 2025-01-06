@@ -7,6 +7,7 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
@@ -321,6 +322,18 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	analyticsService, err := analytics.NewAnalyticsService()
+	if err != nil {
+		slog.Error("Analytics unavailable:", "error", err)
+	}
+	// Track enrol event
+	if err := analyticsService.TrackEvent(member, analytics.EVENT_ENROLL_TO_LOYALTY, orgId, map[string]interface{}{
+		"source":    member.EnrolledThrough,
+		"timestamp": member.EnrolledAt,
+	}); err != nil {
+		slog.Error("Error tracking enrol event", "error", err)
+	}
+
 	balance, err := repo.CreateNewBalance(ctx, member.ID)
 	if err != nil {
 		log.Printf("Error creating member balance: %s", err.Error())
@@ -433,6 +446,18 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+	}
+
+	analyticsService, err := analytics.NewAnalyticsService()
+	if err != nil {
+		slog.Error("Analytics unavailable:", "error", err)
+	}
+	// Track enrol event
+	if err := analyticsService.TrackEvent(member, analytics.EVENT_ENROLL_TO_LOYALTY, orgId, map[string]interface{}{
+		"source":    member.EnrolledThrough,
+		"timestamp": member.EnrolledAt,
+	}); err != nil {
+		slog.Error("Error tracking enrol event", "error", err)
 	}
 
 	balance, err := repo.GetMemberBalance(ctx, member.ID)
@@ -667,6 +692,17 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error updating member: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
+	}
+
+	analyticsService, err := analytics.NewAnalyticsService()
+	if err != nil {
+		slog.Error("Analytics unavailable:", "error", err)
+	}
+	// Track update member event
+	if err := analyticsService.TrackEvent(member, analytics.EVENT_UPDATE_MEMBER, orgId, map[string]interface{}{
+		"timestamp": member.UpdatedAt,
+	}); err != nil {
+		slog.Error("Error tracking update member event", "error", err)
 	}
 
 	balance, err := repo.GetMemberBalance(ctx, memberId)
@@ -1432,6 +1468,8 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		rewardUrl = fmt.Sprintf("%s/%s/member/%s", memberAppUrl, *program.PageSlug, foundMember.ID)
 	}
 
+	var recipientMedium string
+
 	if len(foundMember.Email) > 0 {
 		payload := models.RewardSummaryPayload{
 			Program: models.ProgramRewardSummary{
@@ -1458,6 +1496,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+		recipientMedium = "EMAIL"
 	} else if len(foundMember.Phone) > 0 {
 		payload := models.RewardSummarySmsPayload{
 			RewardUrl:   rewardUrl,
@@ -1473,12 +1512,24 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+		recipientMedium = "PHONE"
 	} else {
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusBadRequest),
 			Message: "Missing email and phone number!",
 		})
 		return
+	}
+
+	analyticsService, err := analytics.NewAnalyticsService()
+	if err != nil {
+		slog.Error("Analytics unavailable:", "error", err)
+	}
+	// Track enrollment
+	if err := analyticsService.TrackEvent(foundMember, analytics.EVENT_VIEW_REWARD_SUMMARY, orgId, map[string]interface{}{
+		"recipientMedium": recipientMedium,
+	}); err != nil {
+		slog.Error("Error tracking reward summary view", "error", err)
 	}
 
 	render.Status(r, http.StatusOK)
