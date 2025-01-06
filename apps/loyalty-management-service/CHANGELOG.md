@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.9
+
+### Patch Changes
+
+- [#346](https://github.com/oolio-group/loyalty/pull/346) [`b06c89f`](https://github.com/oolio-group/loyalty/commit/b06c89fcbd6d6a1d4a309758e19d9cdac87c0ba7) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add metric tracking using posthog
+
 ## 0.2.8
 
 ### Patch Changes
