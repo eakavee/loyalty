@@ -1,4 +1,5 @@
 import {
+  birthdayWorkflow,
   rewardSummaryWorkflow,
   unlockRewardWorkflow,
   welcomeMemberWorkflow,
@@ -14,5 +15,6 @@ export const { GET, POST, OPTIONS } = serve({
     rewardSummaryWorkflow,
     rewardSummarySmsWorkflow,
     announcementSmsWorkflow,
+    birthdayWorkflow,
   ],
 });
