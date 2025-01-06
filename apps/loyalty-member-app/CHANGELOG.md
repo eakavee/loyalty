@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.58
+
+### Patch Changes
+
+- [#353](https://github.com/oolio-group/loyalty/pull/353) [`dde33c4`](https://github.com/oolio-group/loyalty/commit/dde33c485d9f113e531ae99331c32f34b1dff69e) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add birthday email workflow
+
 ## 0.0.57
 
 ### Patch Changes
