@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/google/uuid"
 	"github.com/oolio-group/dynago"
 	"github.com/oolio-group/dynago/pagination"
@@ -250,6 +251,50 @@ func (r MemberRepository) GetMemberList(ctx context.Context, orgId string, curso
 	}
 	var out []models.Member
 	filter := "isDeleted <> :isDeleted"
+	if strings.ToLower(group) == constants.LOYALTY {
+		values[":enrolled"] = dynago.BoolValue(true)
+		filter = fmt.Sprintf("%s AND enrolled = :enrolled", filter)
+	} else if strings.ToLower(group) == constants.REGULAR {
+		values[":enrolled"] = dynago.BoolValue(true)
+		filter = fmt.Sprintf("%s AND enrolled <> :enrolled", filter)
+	}
+	opts := []dynago.QueryOptions{
+		dynago.WithLimit(limit),
+		dynago.WithFilter(filter),
+	}
+	if len(cursor) > 0 {
+		cursorKey, _ := pagination.Decode[MemberListCursor](cursor)
+		opts = append(opts, dynago.WithCursorKey(cursorKey))
+	}
+	nextCursor, err := db.Query(ctx, condition, values, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	encodedCursor, _ := pagination.Encode[MemberListCursor](nextCursor)
+	result := &models.CursorPage[models.Member]{
+		NextCursor: encodedCursor,
+		Limit:      limit,
+		Items:      out,
+	}
+
+	return result, nil
+}
+
+func (r MemberRepository) GetMemberListWithBirthday(ctx context.Context, orgId string, cursor string, limit int32, group string) (*models.CursorPage[models.Member], error) {
+	condition := "pk = :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("loyaltymember#"),
+		":isDeleted": dynago.BoolValue(true),
+		":nullval":   &types.AttributeValueMemberNULL{Value: true},
+	}
+	type MemberListCursor struct {
+		Pk string `dynamodbav:"pk,omitempty"`
+		Sk string `dynamodbav:"sk,omitempty"`
+	}
+	var out []models.Member
+	filter := "isDeleted <> :isDeleted AND dob <> :nullval"
 	if strings.ToLower(group) == constants.LOYALTY {
 		values[":enrolled"] = dynago.BoolValue(true)
 		filter = fmt.Sprintf("%s AND enrolled = :enrolled", filter)

@@ -17,6 +17,7 @@ import (
 	"oolio/loyalty-management-service/routes/members"
 	"oolio/loyalty-management-service/routes/programs"
 	rewardrules "oolio/loyalty-management-service/routes/rewardRules"
+	"oolio/loyalty-management-service/workers"
 	"os"
 	"os/signal"
 	"syscall"
@@ -27,11 +28,34 @@ import (
 
 	"github.com/oolio-group/pkg/authz/enforcer/opa"
 	authzware "github.com/oolio-group/pkg/authz/middlewares"
+
+	"github.com/oolio-group/pkg/eventstreaming/nats"
 )
 
 func main() {
 	port := os.Getenv("PORT")
 	opaService := os.Getenv("OPA_SERVICE_HOST")
+
+	eventBrokerUrl := os.Getenv("EVENT_BROKER_URL")
+	if eventBrokerUrl != "" {
+		eb := nats.NewBroker(slog.Default(), []string{eventBrokerUrl})
+		err := eb.Init("Loyalty")
+		if err != nil {
+			slog.Error("Could not initialize event broker", "error", err)
+		}
+
+		err = eb.Subscribe("Loyalty.tasks.birthday.birthday_unlock.>", "birthday_unlock", workers.ScanMemberBirthdayWorker)
+
+		if err != nil {
+			slog.Error("Could not subscribe to birthday_unlock event", "error", err)
+		}
+
+		err = eb.Subscribe("Loyalty.tasks.birthday.birthday_notification.>", "birthday_notification", workers.SendBirthdayNotificationWorker)
+
+		if err != nil {
+			slog.Error("Could not subscribe to birthday_notification event", "error", err)
+		}
+	}
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)

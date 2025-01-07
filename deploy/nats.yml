@@ -1,0 +1,26 @@
+services:
+  nats:
+    image: nats:2.10.22
+    ports:
+      - '8222:8222'
+      - '4222:4222'
+    command: >
+      --name nats-main
+      -js
+    restart: unless-stopped
+
+  nats_configure:
+    image: natsio/nats-box
+    restart: on-failure:5
+    volumes:
+      - type: bind
+        source: ./data/jetstream
+        target: /config/jetstream
+    entrypoint: ['/bin/sh', '-c', 'ls | xargs -I {} nats str add --config=./{}']
+    working_dir: /config/jetstream
+    environment:
+      - NATS_URL=nats://nats:4222
+  management_service:
+    depends_on:
+      - nats
+      - nats_configure

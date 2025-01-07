@@ -8,6 +8,7 @@ data:
   LOYALTY_SERVICE_API_URL: https://loyalty.oolio.dev/api/v0
   LOYALTY_SERVICE_HOST: http://loyalty-management-api-svc
   OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
+  # EVENT_BROKER_URL: 'http://nats:4222'
   STORAGE_BUCKET: oolio-loyalty-storage-test
   APPLE_PASS_TYPE_ID: pass.io.oolio.loyalty.test
   APPLE_TEAM_ID: 5BRLH95UCS

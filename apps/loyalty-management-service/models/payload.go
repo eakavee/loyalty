@@ -54,3 +54,17 @@ type RewardSummarySmsPayload struct {
 	ProgramName string  `json:"programName"`
 	Name        *string `json:"name"`
 }
+
+type MemberForBirthday struct {
+	ID        string `json:"id"`
+	Email     string `json:"email"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+}
+
+type BirthdayPayload struct {
+	Program   ProgramRewards    `json:"program"`
+	Member    MemberForBirthday `json:"member"`
+	RewardUrl string            `json:"rewardUrl"`
+	MemberId  string            `json:"memberId"`
+}

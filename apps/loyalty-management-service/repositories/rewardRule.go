@@ -154,6 +154,24 @@ func (r RewardRuleRepository) GetRewardRuleById(ctx context.Context, orgId strin
 	return &out, nil
 }
 
+func (r RewardRuleRepository) GetRewardRuleByType(ctx context.Context, orgId string, eventType constants.MemberReward) ([]models.RewardRule, error) {
+	conditions := "pk = :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":          dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":          dynago.StringValue("rewardrule#"),
+		":isDeleted":   dynago.BoolValue(true),
+		":eventType":   dynago.StringValue(string(eventType)),
+		":currentTime": dynago.NumberValue(time.Now().UnixMilli()),
+	}
+	filter := "eventType = :eventType AND isDeleted <> :isDeleted AND (attribute_not_exists(expiry) OR (attribute_not_exists(expiry.endDate) AND attribute_not_exists(expiry.startDate)) OR attribute_not_exists(expiry.startDate) AND (expiry.endDate >= :currentTime) OR (expiry.endDate >= :currentTime AND expiry.startDate <= :currentTime))"
+
+	var out []models.RewardRule
+	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (r RewardRuleRepository) CreateRewardRule(ctx context.Context, orgId string, input inputs.CreateRewardRuleInput) (*models.RewardRule, error) {
 	id := uuid.New()
 	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))

@@ -13,6 +13,10 @@ RUN export GOPRIVATE=github.com/oolio-group/pkg
 
 COPY ./${DIRECTORY}/go.mod ./go.mod
 COPY ./${DIRECTORY}/go.sum ./go.sum
+COPY ./packages/eventstreaming ./packages/eventstreaming
+RUN go work init
+RUN go work use .
+RUN go work use ./packages/eventstreaming
 RUN go mod download
 
 WORKDIR /work

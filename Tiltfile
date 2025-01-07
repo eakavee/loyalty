@@ -1,4 +1,5 @@
-docker_compose('./deploy/docker-compose.yml', project_name='loyalty')
+docker_compose('./deploy/docker-compose.yml', project_name = 'loyalty')
+docker_compose('./deploy/nats.yml', project_name = 'loyalty')
 
 docker_build(
   'loyalty/management-app',
@@ -15,7 +16,7 @@ docker_build(
     'bunfig.toml',
     'package.json',
   ],
-  live_update=[
+  live_update = [
     sync('./apps/loyalty-management-app', '/usr/src/app/apps/loyalty-management-app')
   ]
 )
@@ -35,7 +36,7 @@ docker_build(
     'bunfig.toml',
     'package.json',
   ],
-  live_update=[
+  live_update = [
     sync('./apps/loyalty-member-app', '/usr/src/app/apps/loyalty-member-app')
   ]
 )
@@ -50,6 +51,7 @@ docker_build(
   },
   only = [
     './apps/loyalty-management-service',
+    './packages/eventstreaming',
     'go.mod',
     'go.sum',
   ],
