@@ -14,6 +14,11 @@ import (
 	"slices"
 )
 
+var deductibleCategories = map[string]bool{
+	string(constants.PAYMENT_SURCHARGE): true,
+	string(constants.SERVICE_FEE):       true,
+}
+
 func CalculatePointsForOrder(ctx context.Context, orgId string, order models.Order) (int32, error) {
 	earningRulesRepo := repositories.GetEarningRuleRepository()
 	allRules, err := earningRulesRepo.GetAllEarningRules(ctx, orgId, order.PosLocationId)
@@ -42,15 +47,23 @@ func CalculatePointsForOrder(ctx context.Context, orgId string, order models.Ord
 		case constants.AMOUNT_SPENT:
 			payload := untypedPayload.(inputs.AmountSpent)
 			var earnableValue float64 = 0
+			netTotal := order.TotalAfterSurcounts
+			for _, surcount := range order.Surcounts {
+				if deductibleCategories[surcount.Category] {
+					netTotal = netTotal - float32(surcount.Value)
+				}
+			}
+			netTotal = netTotal - float32(order.Tip)
+
 			if payload.IncludeTaxInAmountSpent {
-				earnableValue = utils.CentsToDollars(float64(order.TotalAfterSurcounts))
+				earnableValue = utils.CentsToDollars(float64(netTotal))
 			} else {
 				// exclude tax value from total points
 				var totalTax float64 = 0
 				for _, tax := range order.Taxes {
 					totalTax += float64(tax.Value)
 				}
-				earnableValue = utils.CentsToDollars(float64(order.TotalAfterSurcounts) - totalTax)
+				earnableValue = utils.CentsToDollars(float64(netTotal) - totalTax)
 			}
 
 			points += int32(math.Floor((earnableValue / float64(payload.AmountSpent)) * float64(*rule.PointsEarned)))
