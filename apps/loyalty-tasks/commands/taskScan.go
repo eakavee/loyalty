@@ -9,6 +9,7 @@ import (
 	"oolio/loyalty-tasks/models"
 	"oolio/loyalty-tasks/models/messages"
 	"oolio/loyalty-tasks/repositories"
+	"oolio/loyalty-tasks/utils"
 	"os"
 	"strings"
 
@@ -72,7 +73,7 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 							// Publish org task to NATS
 							err = eb.Publish(context.Background(), events.Message{
 								AggregateId:   fmt.Sprintf("org#%s#birthdayreward", orgId),
-								AggregateType: "Loyalty.tasks.birthday.birthday_unlock",
+								AggregateType: utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_unlock"),
 								EventType:     events.EventType(1),
 								Data:          dataBytes,
 							})
@@ -106,7 +107,7 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 							// Publish member task to NATS
 							birthdayRewardErr := eb.Publish(context.Background(), events.Message{
 								AggregateId:   fmt.Sprintf("org#%s#member#%s#birthday", orgId, memberId),
-								AggregateType: "Loyalty.tasks.birthday.birthday_notification",
+								AggregateType: utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_notification"),
 								EventType:     events.EventType(1),
 								Data:          dataBytes,
 							})
