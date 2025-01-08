@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.12
+
+### Patch Changes
+
+- [#359](https://github.com/oolio-group/loyalty/pull/359) [`15bb920`](https://github.com/oolio-group/loyalty/commit/15bb9209dc8e2fa8562b9ff79820e07d2db4a6fc) Thanks [@vishnu-sridharan](https://github.com/vishnu-sridharan)! - feat: generate and validate totp
+
 ## 0.2.11
 
 ### Patch Changes
