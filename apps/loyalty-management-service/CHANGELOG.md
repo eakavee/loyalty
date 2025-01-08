@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.0
+
+### Minor Changes
+
+- [#355](https://github.com/oolio-group/loyalty/pull/355) [`9ac8398`](https://github.com/oolio-group/loyalty/commit/9ac83983c5e19f668454b8b069f4bc949ba116bf) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat(loyalty-management-service): exclude surcharges and tips from points earned calculation
+
 ## 0.2.13
 
 ### Patch Changes
