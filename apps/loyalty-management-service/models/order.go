@@ -12,6 +12,8 @@ type Order struct {
 	TotalBeforeSurcounts float32      `json:"totalBeforeSurcounts"`
 	Taxes                []OrderTax   `json:"taxes"`
 	Loyalty              OrderLoyalty `json:"loyalty"`
+	Tip                  int32        `json:"tip"`
+	Surcounts            []Surcounts  `json:"surcounts"`
 }
 
 type OrderItem struct {
@@ -44,4 +46,9 @@ type OrderLoyalty struct {
 type OrderReward struct {
 	RewardId string `json:"rewardId"`
 	Quantity int    `json:"quantity"`
+}
+
+type Surcounts struct {
+	Category string `json:"category"`
+	Value    int32  `json:"value"`
 }
