@@ -11,6 +11,7 @@ import (
 	"oolio/loyalty-management-service/middlewares"
 	"oolio/loyalty-management-service/models"
 	applewallets "oolio/loyalty-management-service/routes/appleWallets"
+	authotp "oolio/loyalty-management-service/routes/authOtp"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
 	"oolio/loyalty-management-service/routes/events"
 	googlewallets "oolio/loyalty-management-service/routes/googleWallets"
@@ -101,6 +102,7 @@ func main() {
 	r.Route("/events/members", events.Routes)
 	r.Route("/apple-wallet/organization/{orgId}/members/{memberId}/v1", applewallets.Routes)
 	r.Route("/google-wallet/organization/{orgId}", googlewallets.Routes)
+	r.Route("/otp", authotp.Routes)
 
 	httpServer := &http.Server{
 		Addr:    fmt.Sprintf(":%s", port),

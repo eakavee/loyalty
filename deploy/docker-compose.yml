@@ -45,6 +45,9 @@ services:
       NOVU_SECRET_KEY: ${NOVU_SECRET_KEY}
       OPA_SERVICE_HOST: http://management_authz:8181/v1/data/httpapi/authz/allow
       POSTHOG_API_KEY: ${POSTHOG_API_KEY}
+      SINCH_API_URL: https://api.messagemedia.com
+      SINCH_SMS_API_ACCESS_TOKEN: ${SINCH_SMS_API_ACCESS_TOKEN}
+      TOTP_SECRET: ${TOTP_SECRET}
     command:
       - --listen=:5000
     ports:
