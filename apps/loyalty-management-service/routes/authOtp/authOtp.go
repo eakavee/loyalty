@@ -91,6 +91,7 @@ func GenerateOtp(w http.ResponseWriter, req *http.Request) {
 
 	slog.Info("Passcode successfully sent", "response", string(res))
 	render.JSON(w, req, map[string]interface{}{
+		"status":  http.StatusText(http.StatusOK),
 		"message": "OTP successfully sent",
 	})
 }
