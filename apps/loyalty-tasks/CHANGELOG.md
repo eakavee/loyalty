@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.2
+
+### Patch Changes
+
+- [#360](https://github.com/oolio-group/loyalty/pull/360) [`ba413bb`](https://github.com/oolio-group/loyalty/commit/ba413bb940ba68c9d860b62f160d6a88a02d20b4) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add EVENT_PREFIX to differentiate events from different environments
+
 ## 0.0.1
 
 ### Patch Changes
