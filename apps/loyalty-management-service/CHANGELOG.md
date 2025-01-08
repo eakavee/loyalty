@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.2.13
+
+### Patch Changes
+
+- [#363](https://github.com/oolio-group/loyalty/pull/363) [`6fbe0c7`](https://github.com/oolio-group/loyalty/commit/6fbe0c70168af65c243ba4b9ea0133b77d3f67e6) Thanks [@vishnu-sridharan](https://github.com/vishnu-sridharan)! - fix(loyalty-management-service): added status message for otp generation
+
 ## 0.2.12
 
 ### Patch Changes
