@@ -53,17 +53,12 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 	updateTaskError := taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.PENDING, constants.IN_PROGRESS)
 	if updateTaskError != nil {
 		slog.Error("Update member birthday task status failed", "error", updateTaskError)
-		return nil
+		return updateTaskError
 	}
 
 	org, err := orgRepo.GetProgram(ctx, orgId)
 	if err != nil {
 		slog.Error("Get program failed", "error", err)
-		// Re-try if something went wrong during query to get program
-		updateTaskError := taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.IN_PROGRESS, constants.PENDING)
-		if updateTaskError != nil {
-			slog.Error("Re-try PENDING org birthday task status failed", "error", updateTaskError)
-		}
 		return err
 	}
 
@@ -72,24 +67,18 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 		updateTaskError := taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.IN_PROGRESS, constants.FAILED)
 		if updateTaskError != nil {
 			slog.Error("Update FAILED member birthday task status error", "error", updateTaskError)
+			return updateTaskError
 		}
 
-		return updateTaskError
+		return nil
 	}
 
 	rewardRepo := repositories.GetRewardRuleRepository()
 	rewardRules, getRewardError := rewardRepo.GetRewardRuleByType(ctx, orgId, constants.BIRTHDAY)
 	if getRewardError != nil {
 		slog.Error(fmt.Sprintf("Get birthday reward rule of org id %s failed", orgId), "error", getRewardError)
-		// Re-try if something went wrong during query to get reward rule
-		updateTaskError := taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.IN_PROGRESS, constants.PENDING)
-		if updateTaskError != nil {
-			slog.Error("Re-try PENDING org birthday task status failed", "error", updateTaskError)
-		}
-
-		return nil
+		return getRewardError
 	}
-
 	// Enough condition to enable birthday reward, now we can proceed to unlock reward and create birthday tasks for members
 	if len(rewardRules) > 0 {
 		rewardRule := rewardRules[0]
@@ -106,7 +95,8 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 			members, err := memberRepo.GetMemberListWithBirthday(ctx, orgId, nextCursor, 9999, "")
 			if err != nil {
 				slog.Error("Get member list failed", "error", err)
-				break
+				// FIXME: this break is very problematic, it means the rest of the list will not be processed
+				return err
 			}
 
 			if members == nil || len(members.Items) == 0 {
@@ -173,11 +163,15 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 				unlockRewardError := memberRewardRepo.BatchCreateMembersReward(ctx, memberRewards)
 				if unlockRewardError != nil {
 					slog.Error("Unlock reward failed", "error", unlockRewardError)
+					// FIXME: attempt retry should this happen
+					return unlockRewardError
 				} else {
 					slog.Info("Creating member birthday task", "number", len(memberTasks))
 					createMemberTaskError := taskRepo.BatchCreateMemberTasks(ctx, memberTasks) // Task to send birthday email
 					if createMemberTaskError != nil {
 						slog.Error("Create member birthday tasks failed", "error", createMemberTaskError)
+						// FIXME: attempt retry should this happen
+						return createMemberTaskError
 					}
 				}
 			}
