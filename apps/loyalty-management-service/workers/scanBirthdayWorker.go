@@ -145,14 +145,16 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 						time.UTC,
 					)
 
-					// Build list of member tasks
-					memberTasks = append(memberTasks, inputs.CreateMemberTask{
-						OrgID:              orgId,
-						MemberID:           member.ID,
-						Status:             string(constants.PENDING),
-						TaskType:           string(constants.MEMBER_BIRTHDAY),
-						ExecutionTimestamp: birthdayExecutedAt.UnixMilli(),
-					})
+					// Build list of member tasks to Send birthday notifications (only to members with birthdays today or in the future)
+					if dobTime.Day() >= currentTime.Day() {
+						memberTasks = append(memberTasks, inputs.CreateMemberTask{
+							OrgID:      orgId,
+							MemberID:   member.ID,
+							Status:     string(constants.PENDING),
+							TaskType:   string(constants.MEMBER_BIRTHDAY),
+							ExecutedAt: birthdayExecutedAt.UnixMilli(),
+						})
+					}
 				}
 
 			}

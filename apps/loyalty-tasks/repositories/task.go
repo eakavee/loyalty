@@ -37,7 +37,7 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	endOfNextMonth := time.Date(year, month+2, 0, 23, 59, 59, 999, time.UTC).UnixMilli()
 
 	pk := dynago.StringValue("TASKS")
-	sk := dynago.StringValue(fmt.Sprintf("%s#%d", string(status), firstTimeOfToday))
+	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), firstTimeOfToday, orgId))
 
 	task := &models.Task{
 		Status:             status,

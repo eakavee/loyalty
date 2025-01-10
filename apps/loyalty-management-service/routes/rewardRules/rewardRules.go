@@ -4,6 +4,7 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
@@ -102,6 +103,13 @@ func createRewardRules(w http.ResponseWriter, r *http.Request) {
 	input.Payload = payload
 	rewardRules, err := repo.CreateRewardRule(ctx, orgId, input)
 
+	if input.RewardType == string(constants.BIRTHDAY) {
+		// Create org birthday task
+		taskRepo := repositories.GetTaskRepository()
+		taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
+		slog.Info("Create org birthday task to new birthday reward", "org", orgId)
+	}
+
 	if err != nil {
 		log.Printf("Error creating reward rule: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -169,6 +177,20 @@ func updateRewardRules(w http.ResponseWriter, r *http.Request) {
 	input.Payload = payload
 
 	rewardRule, err = repo.UpdateRewardRule(ctx, rewardRule, input)
+
+	if input.RewardType == string(constants.BIRTHDAY) {
+		taskRepo := repositories.GetTaskRepository()
+		if !rewardRule.IsActive && input.IsActive {
+			// Create org birthday task when re-active birthday reward
+			slog.Info("Create org birthday task when enable birthday reward", "org", orgId)
+			taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
+		} else if rewardRule.IsActive && !input.IsActive {
+			// Cancel org birthday task when de-active birthday reward
+			slog.Info("Cancel org birthday task when de-active birthday reward", "org", orgId)
+			taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.PENDING, constants.CANCELLED)
+		}
+
+	}
 
 	if err != nil {
 		log.Printf("Error updating reward rule: %s", err.Error())

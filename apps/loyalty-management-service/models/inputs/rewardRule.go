@@ -13,7 +13,7 @@ type CreateRewardRuleInput struct {
 	MaximumDiscount       *float32                `json:"maximumDiscount" validate:"omitempty,min=0"`
 	PointsRequired        *int32                  `json:"pointsRequired" validate:"required_if=EventType NONE"`
 	Description           string                  `json:"description,omitempty" validate:"required"`
-	EventType             *constants.MemberReward `json:"eventType,omitempty" validate:"omitempty,required,oneof=SIGN_UP NONE"`
+	EventType             *constants.MemberReward `json:"eventType,omitempty" validate:"omitempty,required,oneof=SIGN_UP BIRTHDAY NONE"`
 	IsActive              bool                    `json:"isActive" validate:"required"`
 	MaxRedemptionPerOrder *int16                  `json:"maxRedemptionPerOrder,omitempty" validate:"omitempty"`
 	MinimumSpend          *float32                `json:"minimumSpend,omitempty" validate:"omitempty"`

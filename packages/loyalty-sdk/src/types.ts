@@ -82,6 +82,7 @@ export enum RewardItemType {
 
 export enum EventType {
   SIGN_UP = 'SIGN_UP',
+  BIRTHDAY = 'BIRTHDAY',
   NONE = 'NONE',
 }
 
