@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.1
+
+### Patch Changes
+
+- [#366](https://github.com/oolio-group/loyalty/pull/366) [`9342606`](https://github.com/oolio-group/loyalty/commit/93426067973659062e3def5edd6bf9ee9d169281) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: rely on event streaming for retries
+
 ## 0.3.0
 
 ### Minor Changes
