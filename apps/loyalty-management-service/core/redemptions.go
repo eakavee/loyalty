@@ -121,7 +121,7 @@ func GetMemberRewardMap(ctx context.Context, memberId string) (map[string]models
 
 	result := make(map[string]models.MemberReward)
 	for _, memberReward := range *memberRewards {
-		result[memberReward.RewardRuleID] = memberReward
+		result[memberReward.GetRewardRuleId()] = memberReward
 	}
 
 	return result, nil

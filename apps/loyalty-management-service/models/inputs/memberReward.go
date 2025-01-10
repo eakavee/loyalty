@@ -1,10 +1,11 @@
 package inputs
 
 type CreateMemberReward struct {
-	MemberID     string `json:"memberId" dynamodbav:"memberId" validate:"required"`
-	RewardRuleID string `json:"rewardRuleId" dynamodbav:"rewardRuleId" validate:"required"`
+	MemberID     string `json:"memberId" validate:"required"`
+	RewardRuleID string `json:"rewardRuleId" validate:"required"`
+	ExpiresAt    *int64 `json:"expiresAt"`
 }
 
 type UpdateMemberReward struct {
-	IsClaimed bool `json:"isClaimed" dynamodbav:"isClaimed"`
+	IsClaimed bool `json:"isClaimed"`
 }

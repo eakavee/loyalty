@@ -7,6 +7,7 @@ import (
 	"oolio/loyalty-management-service/models/inputs"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/oolio-group/dynago"
 )
 
@@ -26,12 +27,14 @@ func GetMemberRewardRepository() *MemberRewardRepository {
 func (r MemberRewardRepository) GetAllMemberRewards(ctx context.Context, memberId string) (*[]models.MemberReward, error) {
 	conditions := "pk = :pk AND begins_with(sk, :sk)"
 	values := map[string]dynago.Attribute{
-		":pk": dynago.StringValue(fmt.Sprintf("loyaltymember#%s", memberId)),
-		":sk": dynago.StringValue("rewardrule#"),
+		":pk":        dynago.StringValue(fmt.Sprintf("loyaltymember#%s", memberId)),
+		":sk":        dynago.StringValue("rewardrule#"),
+		":isClaimed": dynago.BoolValue(false),
+		":nullValue": &types.AttributeValueMemberNULL{Value: true},
+		":now":       dynago.NumberValue(time.Now().UnixMilli()),
 	}
 
-	filter := "isClaimed = :isClaimed"
-	values[":isClaimed"] = dynago.BoolValue(false)
+	filter := "isClaimed = :isClaimed AND (attribute_not_exists(expiresAt) OR expiresAt = :nullValue OR expiresAt > :now)"
 
 	var out []models.MemberReward
 
@@ -85,9 +88,12 @@ func (r MemberRewardRepository) BatchCreateMembersReward(ctx context.Context, me
 			"sk":           dynago.StringValue(fmt.Sprintf("rewardrule#%s", mr.RewardRuleID)),
 			"memberId":     dynago.StringValue(mr.MemberID),
 			"awardedAt":    dynago.NumberValue(now),
-			"RewardRuleID": dynago.StringValue(mr.RewardRuleID),
+			"rewardRuleID": dynago.StringValue(mr.RewardRuleID),
 			"isActive":     dynago.BoolValue(true),
 			"isClaimed":    dynago.BoolValue(false),
+		}
+		if mr.ExpiresAt != nil {
+			items[i]["expiresAt"] = dynago.NumberValue(*mr.ExpiresAt)
 		}
 	}
 
