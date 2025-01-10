@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.6
+
+### Patch Changes
+
+- [#368](https://github.com/oolio-group/loyalty/pull/368) [`0588355`](https://github.com/oolio-group/loyalty/commit/0588355f95472fffab766e7fbd8d7e1caa14d1b0) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add birthday reward event type
+
 ## 0.1.5
 
 ### Patch Changes

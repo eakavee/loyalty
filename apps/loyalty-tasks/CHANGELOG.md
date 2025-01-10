@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.3
+
+### Patch Changes
+
+- [#368](https://github.com/oolio-group/loyalty/pull/368) [`0588355`](https://github.com/oolio-group/loyalty/commit/0588355f95472fffab766e7fbd8d7e1caa14d1b0) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: correct organization task entity to prevent duplication key
+
 ## 0.0.2
 
 ### Patch Changes

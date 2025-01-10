@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.2
+
+### Patch Changes
+
+- [#369](https://github.com/oolio-group/loyalty/pull/369) [`40ae545`](https://github.com/oolio-group/loyalty/commit/40ae5451c0cb53b2c739cc3e702ea95deb095efb) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: handle expiration for birthday reward
+
+- [#368](https://github.com/oolio-group/loyalty/pull/368) [`0588355`](https://github.com/oolio-group/loyalty/commit/0588355f95472fffab766e7fbd8d7e1caa14d1b0) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: handle create/update birthday reward rule
+
 ## 0.3.1
 
 ### Patch Changes
