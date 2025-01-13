@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feedback-review-app
+  labels:
+    app.kubernetes.io/name: review-app
+    app.kubernetes.io/part-of: oolio-feedback
+    app.kubernetes.io/version: '0.0.0'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feedback-review-app
+  template:
+    metadata:
+      labels:
+        app: feedback-review-app
+    spec:
+      serviceAccountName: oolio-service-sa
+      containers:
+        - image: feedback-review-app
+          name: feedback-review-app
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          ports:
+            - containerPort: 3000
+              name: http
+          env:
+            - name: PORT
+              value: '3000'
+            - name: FEEDBACK_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: feedback-env
+                  key: FEEDBACK_SERVICE_HOST
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: feedback-review-app-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: feedback-review-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: http 

@@ -1,0 +1,45 @@
+http:
+  routers:
+    feedback-settings-app:
+      rule: 'PathPrefix(`/`)'
+      middlewares:
+        - oauth-auth-redirect
+      service: feedback-settings-app
+
+    oauth2-proxy-route:
+      rule: 'PathPrefix(`/oauth2/`)'
+      service: oauth-backend
+      middlewares:
+        - auth-headers
+
+  services:
+    oauth-backend:
+      loadBalancer:
+        servers:
+          - url: http://oauth2_proxy:4180
+    feedback-settings-app:
+      loadBalancer:
+        servers:
+          - url: http://feedback_settings_app:3000
+
+  middlewares:
+    auth-headers:
+      headers:
+        #sslRedirect: true
+        #sslHost: example.com
+        stsSeconds: 315360000
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        frameDeny: true
+    oauth-auth-redirect:
+      forwardAuth:
+        address: http://oauth2_proxy:4180/
+        trustForwardHeader: true
+        authResponseHeaders:
+          - X-Auth-Request-Access-Token
+          - X-Auth-Request-User
+          - X-Auth-Request-Email
+          - X-Auth-Request-Groups

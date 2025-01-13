@@ -260,3 +260,9 @@ In `package.json` specify dev or prod dependency as follows.
 When using free open source software, carefully check their license and requirements. Make note of it's dependencies and choose wisely. Use FOSSA to analyse dependencies and detect problematic licenses.
 
 Make use of GitHub security vulnarability detection and Pull requests by the dependabot to stay up to date on security of our dependencies.
+
+### Running Feedback Service
+
+```bash
+tilt up feedback
+```

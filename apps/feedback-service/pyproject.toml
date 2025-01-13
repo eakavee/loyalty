@@ -1,0 +1,22 @@
+[project]
+name = "feedback-service"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "boto3>=1.35.83",
+    "datetime>=5.5",
+    "flask-cors>=5.0.0",
+    "flask-log-request-id>=0.10.1",
+    "flask>=3.1.0",
+    "gunicorn>=23.0.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.32.3",
+    "streamlit>=1.41.1",
+    "transformers>=4.47.0",
+    "uuid>=1.30",
+]
+[tool.pyright]
+venvPath = "."
+venv = ".venv"

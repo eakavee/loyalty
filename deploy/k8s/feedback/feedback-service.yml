@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feedback-service
+  labels:
+    app.kubernetes.io/name: feedback-service
+    app.kubernetes.io/part-of: oolio-feedback
+    app.kubernetes.io/version: '0.0.0'
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feedback-service
+  template:
+    metadata:
+      labels:
+        app: feedback-service
+    spec:
+      serviceAccountName: oolio-service-sa
+      containers:
+        - image: feedback-service
+          name: feedback-service
+          resources:
+            requests:
+              cpu: 150m
+              memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          ports:
+            - containerPort: 5000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: feedback-env
+            - secretRef:
+                name: feedback-secrets
+          env:
+            - name: PORT
+              value: '5000'
+            - name: AWS_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: default-env
+                  key: AWS_REGION
+            - name: AWS_REGION
+              valueFrom:
+                configMapKeyRef:
+                  name: default-env
+                  key: AWS_REGION
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: feedback-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: feedback-service
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http 

@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        project: ['loyalty']
+        project: ['loyalty', 'feedback']
     uses: ./.github/workflows/actions-reusable-release.yml
     if: "contains(github.event.head_commit.message, 'chore: version & release packages')"
     needs: [release_packages]

@@ -1,0 +1,72 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  backdrop-filter: blur(2px);
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.panel {
+  width: 400px;
+  padding: 10px;
+  margin-left: auto;
+  height: 100svh;
+  background-color: white;
+  box-shadow: var(--shadow-elevated1);
+}
+
+.header {
+  display: grid;
+  align-items: center;
+  column-gap: 16px;
+  grid-template-columns: auto 1fr;
+  margin-bottom: 16px;
+}
+
+.header button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-content: center;
+  border-radius: var(--radius);
+  background-color: var(--elevation1);
+}
+
+.header p {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+  padding: 16px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  row-gap: 8px;
+  padding-top: 16px;
+  border-top: var(--border);
+}
+
+.row h2 {
+  color: var(--text-light);
+}
+
+.row p {
+  color: var(--text);
+}
+
+.row h2,
+.row p {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}

@@ -1,0 +1,268 @@
+import logging
+from flask import Flask, request, jsonify, g as app_ctx, current_app
+from datetime import datetime
+from dotenv import load_dotenv
+import os
+import time
+from time import perf_counter
+from error_routes import error_handlers
+from services.bedrock import BedrockClient
+from services.oom import OomClient
+from services.dynamodb import DynamoDBClient
+from services.feedback import FeedbackService
+from services.s3 import S3Client
+
+# Load environment variables
+load_dotenv()
+
+
+class Config:
+    """Application configuration"""
+
+    OOM_SERVICE_HOST = os.getenv("OOM_SERVICE_HOST") + "/management"
+    OOM_SERVICE_HOST_API_TOKEN = os.getenv("OOM_SERVICE_HOST_API_TOKEN")
+    AWS_REGION = os.getenv("AWS_REGION")
+    FEEDBACK_BEDROCK_AGENT_ID = os.getenv("FEEDBACK_BEDROCK_AGENT_ID")
+    FEEDBACK_BEDROCK_AGENT_ALIAS_ID = os.getenv("FEEDBACK_BEDROCK_AGENT_ALIAS_ID")
+    # DynamoDB Configuration
+    DYNAMODB_TABLE_NAME = os.getenv("DYNAMODB_TABLE_NAME")
+    S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
+
+
+class APIError(Exception):
+    """Custom exception for API errors"""
+
+    pass
+
+
+def create_app():
+    """Application Factory"""
+    app = Flask(__name__)
+    error_handlers(app)
+
+    # Initialize clients
+    oom_client = OomClient(Config.OOM_SERVICE_HOST, Config.OOM_SERVICE_HOST_API_TOKEN)
+    print(Config.FEEDBACK_BEDROCK_AGENT_ID)
+    bedrock_client = BedrockClient(
+        Config.AWS_REGION,
+        Config.FEEDBACK_BEDROCK_AGENT_ID,
+        Config.FEEDBACK_BEDROCK_AGENT_ALIAS_ID,
+    )
+    dynamodb_client = DynamoDBClient(Config.AWS_REGION, Config.DYNAMODB_TABLE_NAME)
+    s3_client = S3Client(Config.AWS_REGION)
+
+    # Initialize service with DynamoDB client
+    feedback_service = FeedbackService(oom_client, bedrock_client, dynamodb_client)
+
+    @app.before_request
+    def logging_before():
+        # Store the start time for the request
+        app_ctx.start_time = perf_counter()
+
+    @app.after_request
+    def logging_after(response):
+        # Get total time in milliseconds
+        total_time = perf_counter() - app_ctx.start_time
+        time_in_ms = int(total_time * 1000)
+        # Log the time taken for the endpoint
+        app.logger.info(
+            "%s %sms [%s] %s %s",
+            request.method,
+            time_in_ms,
+            request.remote_addr,
+            request.full_path,
+            response.status,
+        )
+        return response
+
+    if __name__ != "__main__":
+        gunicorn_logger = logging.getLogger("gunicorn.error")
+        # Create a custom formatter that includes the request ID
+        formatter = logging.Formatter(
+            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        )
+
+        # Create a RequestID filter to attach request_id to log records
+
+        # Add the custom formatter and request_id filter to each handler
+        for handler in gunicorn_logger.handlers:
+            handler.setFormatter(formatter)
+        app.logger.handlers = gunicorn_logger.handlers
+        app.logger.setLevel(logging.INFO)
+
+    else:
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]",  # Log format
+        )
+
+    # Route handlers
+    @app.route("/order/<order_id>/start", methods=["POST"])
+    def start_feedback_session(order_id):
+        try:
+            current_app.logger.info(f"start chat for order_id {order_id}")
+            feedback = feedback_service.start_session(order_id)
+            organization = feedback.get("organization")
+            setting = dynamodb_client.get_setting(organization)
+            feedback["logo_url"] = setting.get("logo_url") if setting else ""
+            return jsonify(feedback), 200
+        except Exception as e:
+            current_app.logger.error(
+                f"error in start chat for order_id {order_id} error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/order/<order_id>/chat", methods=["POST"])
+    def chat_with_agent(order_id):
+        try:
+            data = request.get_json()
+            return feedback_service.process_chat(
+                order_id, data.get("choices", []), data.get("flow")
+            )
+        except Exception as e:
+            current_app.logger.error(
+                f"error in chat for order_id {order_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/order/<order_id>/review", methods=["POST"])
+    def suggest_feedback_reviews(order_id):
+        try:
+            data = request.get_json()
+            return feedback_service.suggest_reviews(order_id, data.get("choices", []))
+        except Exception as e:
+            current_app.logger.error(
+                f"error in review for order_id {order_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/order/<order_id>/finish", methods=["POST"])
+    def end_feedback_session(order_id):
+        try:
+            data = request.get_json()
+            return feedback_service.end_session(order_id, data.get("feedback_text"))
+        except Exception as e:
+            current_app.logger.error(
+                f"error in end chat for order_id {order_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/feedbacks", methods=["POST"])
+    def get_feedbacks():
+        try:
+            data = request.get_json()
+            return feedback_service.get_feedbacks(data)
+        except Exception as e:
+            current_app.logger.error(f"error in get feedbacks - error: {str(e)}")
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/feedbacksummaries", methods=["POST"])
+    def get_feedback_summary():
+        try:
+            data = request.get_json()
+            return jsonify(
+                feedback_service.get_feedback_summary(
+                    data.get("location_id"), data.get("from"), data.get("to")
+                )
+            )
+        except Exception as e:
+            current_app.logger.error(
+                f"error in get feedback summaries - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/order/<order_id>", methods=["GET"])
+    def get_feedback_state(order_id):
+        try:
+            app.logger.info(f"getting feedback state order_id {order_id}")
+            if not order_id:
+                return jsonify({"error": "order_id is required"}), 400
+
+            feedback = dynamodb_client.get_feedback(order_id)
+
+            if not feedback:
+                print("feedback not found")
+                # return basic data of store
+                order_details = oom_client.get_order(order_id)
+                oom_location_details = oom_client.get_location(
+                    order_details["posLocationId"]
+                )
+                return (
+                    jsonify(
+                        {
+                            "order_id": order_id,
+                            "pos_location_id": order_details["posLocationId"],
+                            "oom_location_name": oom_location_details["name"],
+                        }
+                    ),
+                    200,
+                )
+
+            return jsonify(feedback)
+
+        except Exception as e:
+            app.logger.error(
+                f"error in get feedback state for order_id {order_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/health", methods=["GET"])
+    def health_check():
+        return jsonify({"status": "healthy"}), 200
+
+    @app.route("/organization/<org_id>/setting", methods=["POST"])
+    def save_settings(org_id):
+        try:
+            data = request.get_json()
+            image_data = data.get("image_data")
+            existing_setting = dynamodb_client.get_setting(org_id)
+            logo_url = existing_setting.get("logo_url") if existing_setting else ""
+            if image_data:
+                # Upload the image to S3
+                image_key = f"logos/{org_id}"
+                logo_url = s3_client.upload_image(
+                    Config.S3_BUCKET_NAME, image_data, image_key
+                )
+            # Save the settings to DynamoDB
+            settings_data = {
+                "org_id": org_id,
+                "logo_url": logo_url,
+                "color": data.get("color"),
+            }
+            current_app.logger.info(f"settings data: {settings_data}")
+            dynamodb_client.put_setting(settings_data)
+
+            return (
+                jsonify({"message": "Settings saved successfully"}),
+                200,
+            )
+
+        except Exception as e:
+            current_app.logger.error(
+                f"error in uploading image and saving settings for org_id {org_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/organization/<org_id>/setting", methods=["GET"])
+    def get_settings(org_id):
+        try:
+            existing_setting = dynamodb_client.get_setting(org_id)
+            return (
+                jsonify(existing_setting),
+                200,
+            )
+        except Exception as e:
+            current_app.logger.error(
+                f"error in getting setting of {org_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    return app
+
+
+if __name__ == "__main__":
+    app = create_app()
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
+else:
+    gunicorn_app = create_app()

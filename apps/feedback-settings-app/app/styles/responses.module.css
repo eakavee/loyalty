@@ -1,0 +1,61 @@
+.filters {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 240px repeat(2, 200px) 1fr;
+  column-gap: 10px;
+  margin-bottom: 20px;
+}
+
+.body {
+  margin-top: 8px;
+}
+
+.body[data-rows='true'] {
+  margin-top: 0;
+}
+
+.header > p:last-child {
+  text-align: center;
+}
+
+.row {
+  height: unset;
+  padding: 12px;
+  padding-right: 0;
+  align-items: flex-start;
+}
+
+.row p {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  row-gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.row p > span {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-light);
+}
+
+.cellScore {
+  height: 100%;
+  display: grid;
+  place-content: center;
+}
+
+.cellScore div {
+  width: 100px;
+}
+
+.disclosure {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-content: center;
+}

@@ -1,0 +1,27 @@
+name: Preview Feedback
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/feedback-*/**/*'
+      - 'yarn.lock'
+      - '.github/workflows/preview.yml'
+    types: [opened, ready_for_review, synchronize]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    uses: ./.github/workflows/actions-reusable-preview.yml
+    if: >
+      contains(github.event.pull_request.labels.*.name, 'pr/feedback')
+      &&
+      github.event.pull_request.draft == false
+    with:
+      project: feedback
+      name: pr-${{ github.event.number }}
+    secrets: inherit

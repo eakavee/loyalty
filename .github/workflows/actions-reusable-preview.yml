@@ -21,6 +21,7 @@ on:
         default: loyalty
         options:
           - loyalty
+          - feedback
       name:
         type: string
         required: true

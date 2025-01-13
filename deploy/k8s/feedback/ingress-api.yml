@@ -1,0 +1,37 @@
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-feedback-api
+spec:
+  stripPrefix:
+    prefixes:
+      - /api/v0/management
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    kubernetes.io/tls-acme: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: oolio-sso-dev-oathkeeper@kubernetescrd,oolio-feedback-test-au-strip-feedback-api@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.priority: "10"
+  name: feedback-api-traefik
+spec:
+  tls:
+    - hosts:
+        - feedback.oolio.dev
+      secretName: oolio-dev-wild-cert
+  rules:
+    - host: feedback.oolio.dev
+      http:
+        paths:
+          - path: /api/v0/management
+            pathType: Prefix
+            backend:
+              service:
+                name: feedback-svc
+                port:
+                  number: 80

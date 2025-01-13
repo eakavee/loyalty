@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: feedback-env
+data:
+  OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
+  DYNAMODB_TABLE_NAME: oolio-test-au-feedback
+  FEEDBACK_SERVICE_HOST: http://feedback-svc:80
+  S3_BUCKET_NAME: oolio-feedback-storage-test
