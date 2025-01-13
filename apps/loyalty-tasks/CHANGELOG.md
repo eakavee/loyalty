@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.4
+
+### Patch Changes
+
+- [#374](https://github.com/oolio-group/loyalty/pull/374) [`35bb157`](https://github.com/oolio-group/loyalty/commit/35bb15772c867851ac9ee020b631fd608834ae6b) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: handle re-trying fix failed org tasks
+
 ## 0.0.3
 
 ### Patch Changes
