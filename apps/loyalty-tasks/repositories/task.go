@@ -26,7 +26,6 @@ func GetTaskRepository() *TaskRepository {
 }
 
 func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.TaskStatus, taskType constants.TaskType, orgId string) (*models.Task, error) {
-	// TODO: Handle the case if the task has already COMPLETED
 	now := time.Now()
 	year, month, day := now.Year(), now.Month(), now.Day()
 	// Calculate value for the start of today
@@ -39,9 +38,58 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	pk := dynago.StringValue("TASKS")
 	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), firstTimeOfToday, orgId))
 
+	// Override CANCELLED, FAILED to PENDING, do nothing if task is PENDING, IN_PROGRESS, COMPLETED
+	var existTasks []models.Task
+	input := []dynago.AttributeRecord{
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.PENDING), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.IN_PROGRESS), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.COMPLETED), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.FAILED), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.CANCELLED), firstTimeOfToday, orgId)),
+		},
+	}
+
+	err := db.BatchGetItems(ctx, input, &existTasks)
+	if err != nil {
+		slog.Error("Error getting existing tasks of current org", "error", err)
+		return nil, err
+	}
+
+	if len(existTasks) > 0 {
+		for _, task := range existTasks {
+			switch task.Status {
+			case constants.FAILED, constants.CANCELLED:
+				error := r.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, task.Status, constants.PENDING)
+				if error != nil {
+					slog.Error("Error updating org task", "error", err)
+					return nil, err
+				}
+				return &task, nil
+			case constants.COMPLETED, constants.IN_PROGRESS, constants.PENDING:
+				return &task, nil
+			default:
+				continue
+			}
+		}
+	}
+
 	task := &models.Task{
-		Status:             status,
-		ExecutionTimestamp: firstTimeOfToday,
+		Status:     status,
+		ExecutedAt: firstTimeOfToday,
 		Data: &models.TaskData{
 			StartDate: firstOfNextMonth, // 1st day of next month
 			EndDate:   endOfNextMonth,   // end of the next month
@@ -86,46 +134,6 @@ func (r TaskRepository) GetOrgTask(ctx context.Context, orgId string, taskType c
 	return &out[0], nil
 }
 
-// FIXME: Get single member task by year-month
-func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string, memberId string) (*models.Task, error) {
-	conditions := "gs1pk = :gs1pk AND gs1sk = :gs1sk"
-	values := map[string]dynago.Attribute{
-		":gs1pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":gs1sk": dynago.StringValue(fmt.Sprintf("%s#member#%s", string(constants.BIRTHDAY), memberId)),
-	}
-	var out []models.Task
-	opts := []dynago.QueryOptions{
-		dynago.WithIndex("gsi1"),
-		dynago.WithLimit(1),
-	}
-	_, err := db.Query(ctx, conditions, values, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	if len(out) == 0 {
-		return nil, nil
-	}
-
-	return &out[0], nil
-}
-
-// TODO: Remove the function if not used
-// func (r TaskRepository) UpdateMemberBirthdayTaskStatus(ctx context.Context, orgId string, memberId string, prevStatus constants.TaskStatus, newStatus constants.TaskStatus) error {
-// 	task, err := r.GetMemberBirthdayTask(ctx, orgId, memberId)
-// 	if err != nil {
-// 		slog.Error("Get member task failed", "error", err)
-// 		return err
-// 	}
-
-// 	deleteItem := db.WithDeleteItem(task.Pk, task.Sk)
-
-// 	task.Sk = fmt.Sprintf("%s#%s", string(newStatus), strings.ReplaceAll(task.Sk, fmt.Sprintf("%s#", string(prevStatus)), ""))
-// 	task.Status = newStatus
-// 	putItem := db.WithPutItem(task.Pk, task.Sk, task)
-
-// 	return db.TransactItems(ctx, deleteItem, putItem)
-// }
-
 func (r TaskRepository) UpdateOrgTaskStatus(ctx context.Context, taskType constants.TaskType, orgId string, prevStatus constants.TaskStatus, newStatus constants.TaskStatus) error {
 	task, err := r.GetOrgTask(ctx, orgId, taskType)
 	if err != nil {
@@ -160,7 +168,7 @@ func (r TaskRepository) GetPendingTasks(ctx context.Context, cursor string, limi
 
 	var out []models.Task
 	opts := []dynago.QueryOptions{
-		dynago.WithFilter("executionTimestamp <= :now"),
+		dynago.WithFilter("executedAt <= :now"),
 	}
 
 	if limit != nil {

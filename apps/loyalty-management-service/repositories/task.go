@@ -104,7 +104,54 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	pk := dynago.StringValue("TASKS")
 	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), firstTimeOfToday, orgId))
 
-	// TODO: Handle the case if the task has already COMPLETED,...
+	// Override CANCELLED, FAILED to PENDING, do nothing if task is PENDING, IN_PROGRESS, COMPLETED
+	var existTasks []models.Task
+	input := []dynago.AttributeRecord{
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.PENDING), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.IN_PROGRESS), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.COMPLETED), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.FAILED), firstTimeOfToday, orgId)),
+		},
+		{
+			"pk": dynago.StringValue("TASKS"),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.CANCELLED), firstTimeOfToday, orgId)),
+		},
+	}
+
+	err := db.BatchGetItems(ctx, input, &existTasks)
+	if err != nil {
+		slog.Error("Error getting existing tasks of current org", "error", err)
+		return nil, err
+	}
+
+	if len(existTasks) > 0 {
+		for _, task := range existTasks {
+			switch task.Status {
+			case constants.FAILED, constants.CANCELLED:
+				error := r.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, task.Status, constants.PENDING)
+				if error != nil {
+					slog.Error("Error updating org task", "error", err)
+					return nil, err
+				}
+				return &task, nil
+			case constants.COMPLETED, constants.IN_PROGRESS, constants.PENDING:
+				return &task, nil
+			default:
+				continue
+			}
+		}
+	}
 
 	task := &models.Task{
 		Status:     status,

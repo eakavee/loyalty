@@ -7,9 +7,9 @@ import (
 
 type Task struct {
 	BaseModel
-	Status             constants.TaskStatus `json:"status" dynamodbav:"status"`
-	ExecutionTimestamp int64                `json:"executionTimestamp" dynamodbav:"executionTimestamp"`
-	Data               *TaskData            `json:"data,omitempty" dynamodbav:"data,omitempty"`
+	Status     constants.TaskStatus `json:"status" dynamodbav:"status"`
+	ExecutedAt int64                `json:"executedAt" dynamodbav:"executedAt"`
+	Data       *TaskData            `json:"data,omitempty" dynamodbav:"data,omitempty"`
 }
 
 type TaskData struct {
