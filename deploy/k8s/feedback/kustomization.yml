@@ -8,5 +8,6 @@ resources:
   - feedback-review-app.yml
   - feedback-settings-app.yml
   - feedback-env.yml
+  - feedback-secrets.yml
   - ingress-api.yml
   - ingress-apps.yml
