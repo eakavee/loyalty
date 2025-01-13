@@ -3,12 +3,12 @@ kind: Ingress
 metadata:
   annotations:
     kubernetes.io/ingress.class: traefik
-    kubernetes.io/tls-acme: "true"
+    kubernetes.io/tls-acme: 'true'
     cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.middlewares: oolio-sso-dev-oauth2-proxy@kubernetescrd
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
-    traefik.ingress.kubernetes.io/router.priority: '9'
-    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.priority: '10'
+    traefik.ingress.kubernetes.io/router.tls: 'true'
   name: feedback-settings-app-traefik
 spec:
   tls:
@@ -32,11 +32,11 @@ kind: Ingress
 metadata:
   annotations:
     kubernetes.io/ingress.class: traefik
-    kubernetes.io/tls-acme: "true"
+    kubernetes.io/tls-acme: 'true'
     cert-manager.io/cluster-issuer: letsencrypt-prod
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.priority: '9'
-    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls: 'true'
   name: feedback-review-app-traefik
 spec:
   tls:
@@ -47,7 +47,7 @@ spec:
     - host: feedback.oolio.dev
       http:
         paths:
-          - path: /order
+          - path: /
             pathType: Prefix
             backend:
               service:
