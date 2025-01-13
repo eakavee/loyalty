@@ -36,6 +36,16 @@ spec:
           env:
             - name: PORT
               value: '3000'
+            - name: USERINFO_SERVICE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  key: USERINFO_SERVICE_HOST
+                  name: default-env
+            - name: SSO_LOGOUT_URL
+              valueFrom:
+                configMapKeyRef:
+                  key: SSO_LOGOUT_URL
+                  name: default-env
 ---
 apiVersion: v1
 kind: Service
@@ -48,4 +58,4 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: http 
+      targetPort: http
