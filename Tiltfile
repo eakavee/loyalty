@@ -84,7 +84,7 @@ def feedback_build():
     docker_build(
         "feedback/settings-app",
         context=".",
-        dockerfile="./common/docker/node-dev.Dockerfile",
+        dockerfile="./common/docker/node.Dockerfile",
         build_args={
             "GITHUB_TOKEN": os.getenv("GITHUB_TOKEN"),
             "PACKAGE": "feedback-settings-app",
@@ -96,12 +96,12 @@ def feedback_build():
             "bunfig.toml",
             "package.json",
         ],
-        live_update=[
-            sync(
-                "./apps/feedback-settings-app",
-                "/usr/src/app/apps/feedback-settings-app",
-            ),
-        ],
+        # live_update=[
+        #     sync(
+        #         "./apps/feedback-settings-app",
+        #         "/usr/src/app/apps/feedback-settings-app",
+        #     ),
+        # ],
     )
 
     docker_build(
@@ -118,6 +118,29 @@ def feedback_build():
             sync(
                 "./apps/feedback-service",
                 "/usr/src/app/apps/feedback-service",
+            ),
+        ],
+    )
+
+    docker_build(
+        "feedback/review-app",
+        context=".",
+        dockerfile="./common/docker/node-dev.Dockerfile",
+        build_args={
+            "GITHUB_TOKEN": os.getenv("GITHUB_TOKEN"),
+            "PACKAGE": "feedback-review-app",
+        },
+        only=[
+            "./apps/feedback-review-app",
+            "packages",
+            "bun.lockb",
+            "bunfig.toml",
+            "package.json",
+        ],
+        live_update=[
+            sync(
+                "./apps/feedback-review-app",
+                "/usr/src/app/apps/feedback-review-app",
             ),
         ],
     )

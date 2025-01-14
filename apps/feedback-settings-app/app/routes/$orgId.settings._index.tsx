@@ -1,13 +1,7 @@
 import { useCallback, useState } from 'react';
-import {
-  MetaFunction,
-  useFetcher,
-  useLoaderData,
-  useRouteLoaderData,
-} from '@remix-run/react';
+import { MetaFunction, useFetcher, useLoaderData } from '@remix-run/react';
 import { InputColor, Section, SelectImage } from '@oolio-group/design-ui-react';
 import Layout from '../components/Layout/Layout';
-import { loader as adminLoader } from '~/routes/admin';
 import { json, LoaderFunctionArgs, ActionFunction } from '@remix-run/node';
 import {
   getFeedbackSetting,
@@ -15,6 +9,8 @@ import {
 } from '~/services/feedback.server';
 import { jsonWithError, jsonWithSuccess } from 'remix-toast';
 import { FeedbackSetting } from '~/types/feedback';
+import { processAuth } from '~/services/authentication.server';
+import { SSO_LOGOUT_URL } from '~/config.server';
 
 function encodeImageToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -31,16 +27,29 @@ function encodeImageToBase64(file: File): Promise<string> {
   });
 }
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   const orgId = params.orgId as string;
+  const { org, user } = await processAuth(request);
   const settingRes = await getFeedbackSetting(orgId);
   if (settingRes?.errMes) {
     return jsonWithError(
-      { setting: {} as FeedbackSetting, orgId },
+      {
+        setting: {} as FeedbackSetting,
+        orgId,
+        org,
+        user,
+        logoutUrl: SSO_LOGOUT_URL,
+      },
       settingRes.errMes,
     );
   }
-  return json({ setting: settingRes.data, orgId });
+  return json({
+    setting: settingRes.data,
+    orgId,
+    user,
+    org,
+    logoutUrl: SSO_LOGOUT_URL,
+  });
 }
 
 export const action: ActionFunction = async ({ request, params }) => {
@@ -62,7 +71,7 @@ export const meta: MetaFunction = () => {
 };
 
 export default function Settings() {
-  const { setting } = useLoaderData<typeof loader>();
+  const { setting, org, user, logoutUrl } = useLoaderData<typeof loader>();
   const fetcher = useFetcher();
   const [form, setForm] = useState({
     logoUrl: setting.logo_url,
@@ -77,9 +86,6 @@ export default function Settings() {
       [key]: value,
     }));
   }, []);
-
-  const { org, user, logoutUrl } =
-    useRouteLoaderData<typeof adminLoader>('routes/admin') || {};
 
   const handlerSaveSetting = useCallback(async () => {
     let base64data = '';

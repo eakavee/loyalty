@@ -7,7 +7,7 @@ on:
     paths:
       - 'apps/feedback-*/**/*'
       - 'yarn.lock'
-      - '.github/workflows/preview.yml'
+      - '.github/workflows/preview-feedback.yml'
     types: [opened, ready_for_review, synchronize]
 
 concurrency:

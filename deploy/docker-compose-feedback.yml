@@ -11,8 +11,12 @@ services:
       FEEDBACK_SERVICE_HOST: http://host.docker.internal:5001
       OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
       OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
-    command:
-      - --host
+  feedback_review_app:
+    image: feedback/review-app
+    environment:
+      SSO_LOGOUT_URL: http://localhost:3000/oauth2/sign_out
+      FEEDBACK_SERVICE_HOST: http://feedback_service:5000
+      OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
   feedback_service:
     image: feedback/service
     environment:
@@ -39,12 +43,12 @@ services:
     command:
       - '--alpha-config=/oauth2-proxy.yaml'
       - '--reverse-proxy=true'
-      - '--redirect-url=http://localhost:3000/oauth2/callback'
+      - '--redirect-url=http://oauth2-proxy.oolio.localhost/oauth2/callback'
       - '--email-domain=*'
       - '--skip-provider-button=true'
       - '--skip-jwt-bearer-tokens=true'
-      - '--whitelist-domain=.localhost'
-      - '--cookie-domain=.localhost'
+      - '--whitelist-domain=.oolio.localhost,auth.oolio.dev'
+      - '--cookie-domain=.oolio.localhost'
       - '--cookie-secret=dYoNnMKeQh9_u-USRO_QaI5_OSDmBS-D3mG4tA4Bn-Q='
     hostname: oauth2-proxy
     environment:
@@ -66,4 +70,4 @@ services:
     command:
       - '--providers.file.filename=/etc/traefik/dynamic.yaml'
     ports:
-      - '3000:80'
+      - '80:80'

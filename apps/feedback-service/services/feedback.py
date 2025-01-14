@@ -34,9 +34,11 @@ class FeedbackService:
                 "options": [],
                 "isFeedbackGiven": True,
             }
-        order_details = self.oom.get_order(order_id)
+        order_details = self.oom.get_order(order_id) or {}
         oom_location_details = self.oom.get_location(order_details["posLocationId"])
-        member_id = order_details.get("consumer", {}).get("id")
+        member_id = ""
+        if order_details.get("consumer"):
+            member_id = order_details.get("consumer").get("id")
 
         # Prepare context data
         context = {
@@ -73,8 +75,9 @@ class FeedbackService:
             "status": "started",
         }
 
-        if order_details.get("consumer", {}).get("name"):
-            feedback["customer_name"] = order_details["consumer"]["name"]
+        if order_details.get("consumer"):
+            customer_name = order_details.get("consumer").get("name")
+            feedback["customer_name"] = customer_name
         # Store feedback in dynamodb
         self.dynamodb.put_feedback(feedback)
 

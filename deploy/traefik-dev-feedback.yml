@@ -1,13 +1,16 @@
 http:
   routers:
-    feedback-settings-app:
-      rule: 'PathPrefix(`/`)'
+    feedback-settings-app-route:
+      rule: 'Host(`feedback.oolio.localhost`) && PathPrefix(`/admin`)'
       middlewares:
         - oauth-auth-redirect
       service: feedback-settings-app
+    review-app-route:
+      rule: 'Host(`feedback.oolio.localhost`)'
+      service: review-app
 
     oauth2-proxy-route:
-      rule: 'PathPrefix(`/oauth2/`)'
+      rule: 'Host(`oauth2-proxy.oolio.localhost`)'
       service: oauth-backend
       middlewares:
         - auth-headers
@@ -21,6 +24,10 @@ http:
       loadBalancer:
         servers:
           - url: http://feedback_settings_app:3000
+    review-app:
+      loadBalancer:
+        servers:
+          - url: http://feedback_review_app:3000
 
   middlewares:
     auth-headers:

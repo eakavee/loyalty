@@ -59,3 +59,12 @@
   display: grid;
   place-content: center;
 }
+
+.loadingContainer {
+  height: 150px;
+  margin-top: 8px;
+  display: grid;
+  place-content: center;
+  border-radius: var(--radius);
+  background-color: var(--elevation1);
+}

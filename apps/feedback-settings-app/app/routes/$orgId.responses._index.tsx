@@ -1,11 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
-import {
-  MetaFunction,
-  useFetcher,
-  useLoaderData,
-  useRouteLoaderData,
-} from '@remix-run/react';
+import { MetaFunction, useFetcher, useLoaderData } from '@remix-run/react';
 import {
   DateRange,
   Empty,
@@ -17,7 +12,7 @@ import {
   SelectDateRange,
   SelectMultiple,
   Select,
-  LoadingSkeleton,
+  LoadingIndicator,
 } from '@oolio-group/design-ui-react';
 import styles from '../styles/responses.module.css';
 import Layout from '../components/Layout/Layout';
@@ -27,10 +22,11 @@ import { capitalCase } from 'change-case';
 import { SidePanel } from '../components/SidePanel/SidePanel';
 import { json, LoaderFunctionArgs } from '@remix-run/node';
 import { subDays } from 'date-fns';
-import { loader as adminLoader } from '~/routes/admin';
 import { Feedback } from '~/types/feedback';
 import { getLocationsFromOOM } from '~/services/oom.server';
 import { loader as feedbacksLoader } from '~/routes/resources.feedbacks';
+import { processAuth } from '~/services/authentication.server';
+import { SSO_LOGOUT_URL } from '~/config.server';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Responses | Oolio Feedback' }];
@@ -52,19 +48,25 @@ const getRatingColor = (score: number) => {
   return 'var(--negative)';
 };
 
-export const loader = async ({ params }: LoaderFunctionArgs) => {
+export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   const orgId = params.orgId as string;
+  const { org, user } = await processAuth(request);
+
   const oomLocations = await getLocationsFromOOM(orgId);
-  return json({ locations: oomLocations?.data });
+
+  return json({
+    locations: oomLocations?.data,
+    org,
+    user,
+    logoutUrl: SSO_LOGOUT_URL,
+  });
 };
 
 const COLUMN_WIDTHS = 'repeat(2, 160px) 1fr 100px 34px';
 const pageSize = 10;
 
 export default function Responses() {
-  const { org, user, logoutUrl } =
-    useRouteLoaderData<typeof adminLoader>('routes/admin') || {};
-  const { locations } = useLoaderData<typeof loader>();
+  const { locations, org, user, logoutUrl } = useLoaderData<typeof loader>();
   const [selectedLocation, setSelectedLocation] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [selectedRes, setSelectedRes] = useState<Feedback | null>(null);
@@ -86,7 +88,7 @@ export default function Responses() {
 
   // Use fetcher for the resource route
   const { data, state, load } = useFetcher<typeof feedbacksLoader>();
-  const isLoading = state === 'loading';
+  const isLoading = state == 'loading';
   const loadRef = useRef(load);
 
   const feedbackUrl = useMemo(() => {
@@ -166,7 +168,9 @@ export default function Responses() {
           </div>
 
           {isLoading ? (
-            <LoadingSkeleton width={1024} height={200} />
+            <div className={styles.loadingContainer}>
+              <LoadingIndicator loading size="small" />
+            </div>
           ) : (
             <div
               data-rows={paginatedFeedbacks.length > 0}

@@ -24,7 +24,9 @@ jobs:
       - name: Destroy environment
         shell: bash
         # Delete all environments with pr-xxx in the name eg: payfac-pr-1044 tags-pr-1055
-        run: rm -rf ./resources/envs/loyalty-pr-${{ github.event.number }}
+        run: |
+          rm -rf ./resources/envs/loyalty-pr-${{ github.event.number }}
+          rm -rf ./resources/envs/feedback-pr-${{ github.event.number }}
 
       - name: Commit changes
         continue-on-error: true
@@ -33,7 +35,7 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add resources
-          git commit -m "chore(release): remove loyalty env pr-${{ github.event.number }}"
+          git commit -m "chore(release): remove loyalty/feedback env pr-${{ github.event.number }}"
 
       - name: Push changes
         uses: oolio-group/github-push-action@master

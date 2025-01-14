@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MetaFunction, useRouteLoaderData } from '@remix-run/react';
+import { json, MetaFunction, useLoaderData } from '@remix-run/react';
 import {
   LoadingSkeleton,
   Section,
@@ -8,15 +8,21 @@ import {
 import styles from '../styles/home.module.css';
 import Layout from '../components/Layout/Layout';
 import WordCloud, { Options } from 'react-wordcloud';
-import { loader as adminLoader } from '~/routes/admin';
+import { processAuth } from '~/services/authentication.server';
+import { SSO_LOGOUT_URL } from '~/config.server';
+import { LoaderFunctionArgs } from '@remix-run/node';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Home | Oolio Feedback' }];
 };
 
+export const loader = async ({ request }: LoaderFunctionArgs) => {
+  const { org, user } = await processAuth(request);
+  return json({ org, user, logoutUrl: SSO_LOGOUT_URL });
+};
+
 export default function Home() {
-  const { org, user, logoutUrl } =
-    useRouteLoaderData<typeof adminLoader>('routes/admin') || {};
+  const { org, user, logoutUrl } = useLoaderData<typeof loader>() || {};
   const [loading, setLoading] = useState(true);
   const [data] = useState({
     avg_score: 0,

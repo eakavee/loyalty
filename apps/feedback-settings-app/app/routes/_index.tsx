@@ -1,10 +1,11 @@
 import { LoaderFunctionArgs, redirect } from '@remix-run/node';
+import { SSO_LOGOUT_URL } from '~/config.server';
 import { processAuth } from '~/services/authentication.server';
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const { org } = await processAuth(request);
   if (!org) {
-    return redirect('/login');
+    return redirect(SSO_LOGOUT_URL);
   }
-  return redirect(`/admin/${org.id}/home`);
+  return redirect(`/${org.id}/home`);
 };
