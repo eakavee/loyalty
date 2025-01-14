@@ -3,6 +3,12 @@ name: Teardown PR previews
 on:
   pull_request:
     types: [closed, converted_to_draft]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to teardown'
+        required: true
+        type: number
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref }}
@@ -25,8 +31,8 @@ jobs:
         shell: bash
         # Delete all environments with pr-xxx in the name eg: payfac-pr-1044 tags-pr-1055
         run: |
-          rm -rf ./resources/envs/loyalty-pr-${{ github.event.number }}
-          rm -rf ./resources/envs/feedback-pr-${{ github.event.number }}
+          rm -rf ./resources/envs/loyalty-pr-${{ inputs.pr_number || github.event.number }}
+          rm -rf ./resources/envs/feedback-pr-${{ inputs.pr_number || github.event.number }}
 
       - name: Commit changes
         continue-on-error: true
@@ -35,7 +41,7 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add resources
-          git commit -m "chore(release): remove loyalty/feedback env pr-${{ github.event.number }}"
+          git commit -m "chore(release): remove loyalty/feedback env pr-${{ inputs.pr_number || github.event.number }}"
 
       - name: Push changes
         uses: oolio-group/github-push-action@master
