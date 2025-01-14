@@ -1,5 +1,12 @@
 # @oolio/loyalty-management-service
 
+## 0.3.4
+
+### Patch Changes
+
+- [#381](https://github.com/oolio-group/loyalty/pull/381) [`117c5c3`](https://github.com/oolio-group/loyalty/commit/117c5c367649fe2ceb439c5f4459049bde642507) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: correct unlocking birthday reward eligibility condition
+  - feat: get member task within current month
+
 ## 0.3.3
 
 ### Patch Changes

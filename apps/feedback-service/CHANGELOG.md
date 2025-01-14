@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.3
+
+### Patch Changes
+
+- [#382](https://github.com/oolio-group/loyalty/pull/382) [`4ddd79b`](https://github.com/oolio-group/loyalty/commit/4ddd79bb3cdcdc95681de5fe90c8e18a511aeca6) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - fix: error occur due to customer not exist
+
 ## 0.0.2
 
 ### Patch Changes

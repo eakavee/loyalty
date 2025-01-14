@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.5
+
+### Patch Changes
+
+- [`5b9b3a8`](https://github.com/oolio-group/loyalty/commit/5b9b3a8f4c4c49d5b78d0573eeb1add456f10969) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: get member task within current month
+
 ## 0.0.4
 
 ### Patch Changes
