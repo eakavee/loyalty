@@ -95,37 +95,36 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	now := time.Now()
 	year, month, day := now.Year(), now.Month(), now.Day()
 	// Calculate value for the start of today
-	firstTimeOfToday := time.Date(year, month, day, 0, 0, 0, 0, time.UTC).UnixMilli()
-	// Calculate the first day of the next month
-	firstOfNextMonth := time.Date(year, month+1, 1, 0, 0, 0, 0, time.UTC).UnixMilli()
-	// Calculate the end of the next month by setting day to zero of the month after next
-	endOfNextMonth := time.Date(year, month+2, 0, 23, 59, 59, 999, time.UTC).UnixMilli()
-
-	pk := dynago.StringValue("TASKS")
-	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), firstTimeOfToday, orgId))
+	startOfToday := time.Date(year, month, day, 0, 0, 0, 0, time.UTC).UnixMilli()
+	// Calculate the last day of previous month
+	endOfLastMonth := time.Date(year, month, 0, 0, 0, 0, 0, time.UTC).UnixMilli()
+	// Calculate the first day of the this month
+	firstOfCurrentMonth := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC).UnixMilli()
+	// Calculate the end of the this month by setting day to zero of the month after next
+	endOfCurrentMonth := time.Date(year, month+1, 0, 23, 59, 59, 999, time.UTC).UnixMilli()
 
 	// Override CANCELLED, FAILED to PENDING, do nothing if task is PENDING, IN_PROGRESS, COMPLETED
 	var existTasks []models.Task
 	input := []dynago.AttributeRecord{
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.PENDING), firstTimeOfToday, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.PENDING), endOfLastMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.IN_PROGRESS), firstTimeOfToday, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.IN_PROGRESS), endOfLastMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.COMPLETED), firstTimeOfToday, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.COMPLETED), endOfLastMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.FAILED), firstTimeOfToday, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.FAILED), endOfLastMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.CANCELLED), firstTimeOfToday, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.CANCELLED), endOfLastMonth, orgId)),
 		},
 	}
 
@@ -153,12 +152,16 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 		}
 	}
 
+	// Create a new task
+	pk := dynago.StringValue("TASKS")
+	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), endOfLastMonth, orgId))
+
 	task := &models.Task{
 		Status:     status,
-		ExecutedAt: firstTimeOfToday,
+		ExecutedAt: startOfToday,
 		Data: &models.TaskData{
-			StartDate: firstOfNextMonth, // 1st day of next month
-			EndDate:   endOfNextMonth,   // end of the next month
+			StartDate: firstOfCurrentMonth, // 1st day of current month
+			EndDate:   endOfCurrentMonth,   // end of the current month
 		},
 	}
 
@@ -200,14 +203,20 @@ func (r TaskRepository) UpdateOrgTaskStatus(ctx context.Context, taskType consta
 }
 
 func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string, memberId string, taskType constants.TaskType) (*models.Task, error) {
-	// TODO: Filter by the month
+	now := time.Now()
+	year, month := now.Year(), now.Month()
+	// Calculate value for the start date of month
+	firstDateOfMonth := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
+
 	conditions := "gs1pk = :gs1pk AND gs1sk = :gs1sk"
 	values := map[string]dynago.Attribute{
-		":gs1pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":gs1sk": dynago.StringValue(fmt.Sprintf("%s#member#%s", string(taskType), memberId)),
+		":gs1pk":      dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":gs1sk":      dynago.StringValue(fmt.Sprintf("%s#member#%s", string(taskType), memberId)),
+		":executedAt": dynago.NumberValue(firstDateOfMonth.UnixMilli()),
 	}
 	var out []models.Task
 	opts := []dynago.QueryOptions{
+		dynago.WithFilter("executedAt >= :executedAt"),
 		dynago.WithIndex("gsi1"),
 		dynago.WithLimit(1),
 	}
@@ -222,7 +231,7 @@ func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string,
 	return &out[0], nil
 }
 
-func (r TaskRepository) UpdateMemberTaskStatus(ctx context.Context, taskType constants.TaskType, orgId string, memberId string, prevStatus constants.TaskStatus, newStatus constants.TaskStatus) error {
+func (r TaskRepository) UpdateMemberBirthdayTaskStatus(ctx context.Context, taskType constants.TaskType, orgId string, memberId string, prevStatus constants.TaskStatus, newStatus constants.TaskStatus) error {
 	task, err := r.GetMemberBirthdayTask(ctx, orgId, memberId, taskType)
 	if err != nil {
 		slog.Error("Get org task failed", "error", err)

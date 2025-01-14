@@ -49,7 +49,7 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 	taskRepo := repositories.GetTaskRepository()
 
 	// Update org birthday task status to IN_PROGRESS
-	updateTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.PENDING, constants.IN_PROGRESS)
+	updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.PENDING, constants.IN_PROGRESS)
 	if updateTaskError != nil {
 		slog.Error("Update member birthday task status failed", "error", updateTaskError)
 		return nil
@@ -58,34 +58,25 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 	org, err := orgRepo.GetProgram(ctx, orgId)
 	if err != nil {
 		slog.Error("Get program failed", "error", err)
-		// Re-try if something went wrong during query to get program
-		updateTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.PENDING)
-		if updateTaskError != nil {
-			slog.Error("Re-try PENDING member birthday task status failed", "error", updateTaskError)
-		}
 		return err
 	}
 
 	if org == nil || !org.Enabled {
 		slog.Info("Organization not found or not active", "orgId", orgId)
 		// Update member task status to CANCELLED
-		updateTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.CANCELLED)
+		updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.CANCELLED)
 		if updateTaskError != nil {
 			slog.Error("Update FAILED member birthday task status error", "error", updateTaskError)
+			return updateTaskError
 		}
 
-		return updateTaskError
+		return nil
 	}
 
 	rewardRepo := repositories.GetRewardRuleRepository()
 	rewardRules, err := rewardRepo.GetRewardRuleByType(ctx, orgId, constants.BIRTHDAY)
 	if err != nil {
 		slog.Error(fmt.Sprintf("Get birthday reward rule of org id %s failed", orgId), "error", err)
-		// Re-try if something went wrong during query to get program
-		updateTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.PENDING)
-		if updateTaskError != nil {
-			slog.Error("Re-try PENDING member birthday task status failed", "error", updateTaskError)
-		}
 		return err
 	}
 
@@ -95,23 +86,19 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 		member, err := memberRepo.GetMemberById(ctx, orgId, *memberId)
 		if err != nil {
 			slog.Error("Get member failed", "error", err)
-			// Re-try if something went wrong during query to get member
-			updateTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.PENDING)
-			if updateTaskError != nil {
-				slog.Error("Re-try PENDING member birthday task status failed", "error", updateTaskError)
-			}
 			return err
 		}
 
 		if member == nil || member.Email == "" || member.DOB == nil {
 			slog.Error("Member email or DOB is missing", "memberId", memberId)
 			// Update member task status to CANCELLED
-			updateTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.CANCELLED)
+			updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.CANCELLED)
 			if updateTaskError != nil {
 				slog.Error("Update FAILED member birthday task status error", "error", updateTaskError)
+				return updateTaskError
 			}
 
-			return updateTaskError
+			return nil
 		}
 
 		// Send birthday email to member
@@ -143,15 +130,15 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 		slog.Info("Sending birthday email with ", "payload", payload)
 		if err := notifications.TriggerNovuWorkflow(ctx, notifications.BIRTHDAY, member.ID, member.Email, member.Phone, payload); err != nil {
 			slog.Error("Error triggering Novu For Birthday", "error", err)
+			return err
 		}
 	}
 
 	// Update member task status to COMPLETED
 	slog.Info("COMPLETING member birthday task", "orgId", orgId, "memberId", memberId)
-	updateCompletedTaskError := taskRepo.UpdateMemberTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.COMPLETED)
+	updateCompletedTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.COMPLETED)
 	if updateCompletedTaskError != nil {
 		slog.Error("Update COMPLETED member birthday task status error", "error", updateCompletedTaskError)
-		return updateCompletedTaskError
 	}
 
 	// success

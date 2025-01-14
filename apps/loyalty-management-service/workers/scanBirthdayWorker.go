@@ -123,7 +123,8 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 					time.UTC,
 				)
 
-				if dobTime.Month() == currentTime.Month() && registeredTime.Year() != currentTime.Year() && registeredTime.Month() != currentTime.Month() { // Unlock reward to members have birthday in current month (but not registered in current month)
+				// Unlock reward to members have birthday in current month (but not registered in current month of this year)
+				if dobTime.Month() == currentTime.Month() && (registeredTime.Year() != currentTime.Year() || registeredTime.Month() != currentTime.Month()) {
 					// Get the end of the current month
 					endOfMonth := time.Date(currentTime.Year(), currentTime.Month()+1, 0, 23, 59, 59, 999999999, time.UTC)
 					endOfMonthMillis := endOfMonth.UnixMilli()
