@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.7
+
+### Patch Changes
+
+- [#387](https://github.com/oolio-group/loyalty/pull/387) [`860bed2`](https://github.com/oolio-group/loyalty/commit/860bed2d4bb30c8db9d3bd231bc8057d492998a2) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add api to get event base reward rules
+
 ## 0.1.6
 
 ### Patch Changes
