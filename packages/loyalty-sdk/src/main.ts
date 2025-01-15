@@ -11,6 +11,7 @@ import {
   Activity,
   Pageable,
   EarningRule,
+  RewardRule,
 } from './types';
 
 export class ApiError extends Error {
@@ -196,6 +197,10 @@ export class LoyaltyApi {
 
   public getLoyaltyProgram() {
     return this.request<LoyaltyProgram>('/program');
+  }
+
+  public getEventBaseRewardRules() {
+    return this.request<RewardRule[]>('/reward-rule/event-based');
   }
 
   public estimateSnapshot(

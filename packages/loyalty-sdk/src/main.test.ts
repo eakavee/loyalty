@@ -239,6 +239,16 @@ describe('API integrations - valid endpoints and methods', () => {
     );
   });
 
+  it('should fire a GET to get event base reward rules', async () => {
+    await api.getEventBaseRewardRules();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/reward-rule/event-based',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
   it('should fire a POST to estimate loyalty snapshot', async () => {
     await api.estimateSnapshot(memberId, 100, order);
     expect(fetchMock).toHaveBeenCalledWith(
