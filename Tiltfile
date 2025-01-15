@@ -84,7 +84,7 @@ def feedback_build():
     docker_build(
         "feedback/settings-app",
         context=".",
-        dockerfile="./common/docker/node.Dockerfile",
+        dockerfile="./common/docker/node-dev.Dockerfile",
         build_args={
             "GITHUB_TOKEN": os.getenv("GITHUB_TOKEN"),
             "PACKAGE": "feedback-settings-app",
@@ -96,12 +96,12 @@ def feedback_build():
             "bunfig.toml",
             "package.json",
         ],
-        # live_update=[
-        #     sync(
-        #         "./apps/feedback-settings-app",
-        #         "/usr/src/app/apps/feedback-settings-app",
-        #     ),
-        # ],
+        live_update=[
+            sync(
+                "./apps/feedback-settings-app",
+                "/usr/src/app/apps/feedback-settings-app",
+            ),
+        ],
     )
 
     docker_build(

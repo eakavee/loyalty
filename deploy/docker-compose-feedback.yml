@@ -11,6 +11,8 @@ services:
       FEEDBACK_SERVICE_HOST: http://host.docker.internal:5001
       OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
       OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
+    command:
+      - --host
   feedback_review_app:
     image: feedback/review-app
     environment:
