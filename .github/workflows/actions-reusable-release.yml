@@ -22,6 +22,11 @@ on:
         description: Turborepo filter value. ref https://turbo.build/repo/docs/core-concepts/monorepos/filtering#filter-by-changed-workspaces
         # select all apps and packages changed since main branch's last commit
         default: '[origin/main~1]'
+      build_options:
+        required: false
+        type: string
+        description: Additional build options to pass to the docker build command
+        default: ''
       tag_latest:
         required: false
         default: false
@@ -59,7 +64,6 @@ jobs:
         uses: ./.github/actions/prepare-ci
         with:
           npm_token: ${{ secrets.npm_token }}
-          repo_filter: ${{ inputs.repo_filter }}
 
       - name: Download package.json version updates if available
         uses: actions/download-artifact@v4
@@ -67,7 +71,7 @@ jobs:
           name: ${{ inputs.version }}
 
       - name: Build docker images of changed apps & services
-        run: nix develop --command bun turbo run docker-build --filter="${{ inputs.repo_filter }}"
+        run: nix develop --command bun turbo run docker-build ${{ inputs.build_options != '' && inputs.build_options || format('--filter="{0}"', inputs.repo_filter) }}
         env:
           GITHUB_TOKEN: ${{ secrets.npm_token }}
           IS_LATEST_TAG: ${{ inputs.tag_latest }}

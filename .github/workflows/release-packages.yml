@@ -35,7 +35,6 @@ jobs:
         uses: ./.github/actions/prepare-ci
         with:
           npm_token: ${{ secrets.NPM_TOKEN }}
-          repo_filter: '[origin/main~1]'
 
       - name: Creating .npmrc
         run: |

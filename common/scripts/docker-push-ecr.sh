@@ -7,7 +7,7 @@ for source_tag in $IMAGE_TAGS; do
   repo=$(node -p "\`$source_tag\`.split(':')[0]")
 
   # ignore, An error occured when calling createRepository. Repository with name xx already exists
-  create_repo=$(aws ecr create-repository --repository-name $repo --region $AWS_REGION --image-tag-mutability IMMUTABLE)
+  create_repo=$(aws ecr create-repository --repository-name $repo --region $AWS_REGION)
 
   # Tag image with ecr registry name and push to ecr
   final_tag="$REGISTRY/$source_tag"

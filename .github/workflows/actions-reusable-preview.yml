@@ -35,6 +35,8 @@ jobs:
   release_packages:
     name: Release pre-release packages for the branch
     runs-on: ubuntu-latest
+    outputs:
+      affected_packages: ${{ steps.output_affected_packages.outputs.packages }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,6 +55,12 @@ jobs:
 
       - name: Check for changesets
         run: nix develop --command bun changeset status --since=origin/main
+
+      - name: Output affected packages
+        id: output_affected_packages
+        run: |
+          nix develop --command bun changeset status --since=origin/main --output=versions.json
+          echo "packages=$(jq '.releases | map("--filter=\"\(.name)\"") | join(" ")' -r versions.json)" >> $GITHUB_OUTPUT
 
       - name: Build affected packages
         run: nix develop --command bun build:shared --filter='@oolio-group/*...[origin/main]'
@@ -87,6 +95,7 @@ jobs:
       # All packages under selected stack changed since main branch
       # Example all payfac apps since main branch
       repo_filter: '@oolio/${{ inputs.project }}-*...[origin/main]'
+      build_options: ${{ needs.release_packages.outputs.affected_packages }}
     secrets:
       npm_token: ${{ secrets.NPM_TOKEN }}
       gitops_token: ${{ secrets.NPM_TOKEN }}
