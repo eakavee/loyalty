@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.5
+
+### Patch Changes
+
+- [#391](https://github.com/oolio-group/loyalty/pull/391) [`df905d9`](https://github.com/oolio-group/loyalty/commit/df905d90265e3700dc108820d5b1f888f0bdcc6d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add the ability to look up member by phone or email
+
+- [#393](https://github.com/oolio-group/loyalty/pull/393) [`e63bcf9`](https://github.com/oolio-group/loyalty/commit/e63bcf9c132a9ccd41de865bab09d0177282c22b) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: properly render status code for error responses
+
 ## 0.3.4
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.8
+
+### Patch Changes
+
+- [#391](https://github.com/oolio-group/loyalty/pull/391) [`df905d9`](https://github.com/oolio-group/loyalty/commit/df905d90265e3700dc108820d5b1f888f0bdcc6d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: add the ability to look up member by phone or email
+
+- [#391](https://github.com/oolio-group/loyalty/pull/391) [`df905d9`](https://github.com/oolio-group/loyalty/commit/df905d90265e3700dc108820d5b1f888f0bdcc6d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: properly encode URL params
+
 ## 0.1.7
 
 ### Patch Changes

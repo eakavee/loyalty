@@ -1,5 +1,12 @@
 # @oolio/loyalty-member-app
 
+## 0.0.61
+
+### Patch Changes
+
+- Updated dependencies [[`df905d9`](https://github.com/oolio-group/loyalty/commit/df905d90265e3700dc108820d5b1f888f0bdcc6d), [`df905d9`](https://github.com/oolio-group/loyalty/commit/df905d90265e3700dc108820d5b1f888f0bdcc6d)]:
+  - @oolio-group/loyalty-sdk@0.1.8
+
 ## 0.0.60
 
 ### Patch Changes
