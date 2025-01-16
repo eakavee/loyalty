@@ -57,7 +57,7 @@ func GenerateOtp(w http.ResponseWriter, req *http.Request) {
 
 	if err != nil {
 		slog.Error("Error generating passcode: ", slog.Any("error", err))
-		render.JSON(w, req, models.ErrorMessageResponse{
+		render.Render(w, req, models.ErrorMessageResponse{
 			StatusCode: 500,
 			Status:     http.StatusText(http.StatusInternalServerError),
 			Message:    "Error generating verification code",
@@ -81,7 +81,7 @@ func GenerateOtp(w http.ResponseWriter, req *http.Request) {
 
 	if err != nil {
 		slog.Error("Error sending sms: ", slog.Any("error", err))
-		render.JSON(w, req, models.ErrorMessageResponse{
+		render.Render(w, req, models.ErrorMessageResponse{
 			StatusCode: 500,
 			Status:     http.StatusText(http.StatusInternalServerError),
 			Message:    "Error sending verification code",
@@ -120,7 +120,7 @@ func ValidateOtp(w http.ResponseWriter, req *http.Request) {
 
 	if err != nil {
 		slog.Error("Error validating verification code:", slog.Any("error", err))
-		render.JSON(w, req, models.ErrorMessageResponse{
+		render.Render(w, req, models.ErrorMessageResponse{
 			StatusCode: 500,
 			Status:     http.StatusText(http.StatusInternalServerError),
 			Message:    "Error validating verification code",
@@ -128,7 +128,7 @@ func ValidateOtp(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	if !isValid {
-		render.JSON(w, req, models.ErrorMessageResponse{
+		render.Render(w, req, models.ErrorMessageResponse{
 			StatusCode: 400,
 			Status:     http.StatusText(http.StatusBadRequest),
 			Message:    "Invalid verification code",
