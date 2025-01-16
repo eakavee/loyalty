@@ -116,6 +116,16 @@ describe('Loyalty request URL and headers', () => {
       expect.anything(),
     );
   });
+
+  it('should encode query params if provided', async () => {
+    await api.searchMembers('test+-');
+    expect(fetchMock).toHaveBeenCalledWith(
+      `https://loyalty.oolio.dev/api/v0/organization/${encodeURIComponent(
+        '#org-test',
+      )}/members/search?query=test%2B-`,
+      expect.anything(),
+    );
+  });
 });
 
 describe('API integrations - valid endpoints and methods', () => {
@@ -407,7 +417,7 @@ describe('API integrations - valid endpoints and methods', () => {
     );
   });
 
-  it('should throw errors when getting member without required params', () => {
+  it('should throw errors when sending summary without required params', () => {
     expect(() => api.sendRewardSummary('')).toThrow(
       expect.objectContaining({ message: 'Identifier is required' }),
     );
@@ -420,10 +430,48 @@ describe('API integrations - valid endpoints and methods', () => {
   it('should fire a POST to the correct URL to send reward summary', async () => {
     await api.sendRewardSummary('mem@email.com');
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/reward-summary?identifier=mem@email.com',
+      `https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/reward-summary?identifier=${encodeURIComponent(
+        'mem@email.com',
+      )}`,
       expect.objectContaining({
         method: 'POST',
       }),
+    );
+  });
+
+  it('should fire a GET to lookup member by query params', async () => {
+    await api.lookupMember({ email: 'test@email.com' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/lookup?email=${encodeURIComponent(
+        'test@email.com',
+      )}`,
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+
+    await api.lookupMember({ phone: '+61 2312312' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/lookup?phone=${encodeURIComponent(
+        '+61 2312312',
+      )}`,
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
+
+  it('should throw error when looking up member without query params', () => {
+    expect(() => api.lookupMember({})).toThrow(
+      expect.objectContaining({ message: 'Phone or email is required' }),
+    );
+
+    expect(() => api.lookupMember(undefined as never)).toThrow(
+      expect.objectContaining({ message: 'Phone or email is required' }),
+    );
+
+    expect(() => api.lookupMember({ email: '', phone: '' })).toThrow(
+      expect.objectContaining({ message: 'Phone or email is required' }),
     );
   });
 });

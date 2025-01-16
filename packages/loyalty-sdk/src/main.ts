@@ -52,9 +52,11 @@ const convertToQueryParams = (obj: Params) => {
       return;
     }
     if (Array.isArray(value)) {
-      result = result.concat(value.map(val => `${key}=${val}`));
+      result = result.concat(
+        value.map(val => `${key}=${encodeURIComponent(val)}`),
+      );
     } else {
-      result = result.concat(`${key}=${value}`);
+      result = result.concat(`${key}=${encodeURIComponent(value)}`);
     }
   });
 
@@ -271,6 +273,17 @@ export class LoyaltyApi {
       limit: limit?.toString(),
       cursor,
     });
+  }
+
+  public lookupMember(params: { phone?: string; email?: string }) {
+    if (
+      !params ||
+      (!params.phone && !params.email) ||
+      (params.phone?.trim() === '' && params.email?.trim() === '')
+    ) {
+      throw new Error('Phone or email is required');
+    }
+    return this.request<Member>(`/members/lookup`, 'GET', params);
   }
 
   public createMember(member: Partial<Member>) {

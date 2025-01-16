@@ -550,3 +550,54 @@ func (r MemberRepository) EnrolMember(ctx context.Context, member *models.Member
 
 	return member, nil
 }
+
+func (MemberRepository) GetMemberByPhoneOrEmail(ctx context.Context, orgId string, phone string, email string) (*models.Member, error) {
+	// first try looking up by phone using GSI2
+	if strings.TrimSpace(phone) != "" {
+		phoneCondition := "gs2pk = :gs2pk AND begins_with(gs2sk,:gs2sk)"
+		phoneValues := map[string]dynago.Attribute{
+			":gs2pk":     dynago.StringValue(fmt.Sprintf("phoneno#%s", models.PhoneNumber(phone).Normalize().ToString())),
+			":gs2sk":     dynago.StringValue("loyaltymember#"),
+			":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+			":isDeleted": dynago.BoolValue(true),
+		}
+
+		phoneFilterCondition := "pk = :pk AND isDeleted <> :isDeleted"
+
+		var out []models.Member
+		if _, err := db.Query(ctx, phoneCondition, phoneValues, &out,
+			dynago.WithIndex("gsi2"),
+			dynago.WithFilter(phoneFilterCondition)); err != nil {
+			return nil, err
+		}
+
+		if len(out) > 0 {
+			return &out[0], nil
+		}
+	}
+
+	// if not found, try looking up by email no using GSI1
+	if strings.TrimSpace(email) != "" {
+		emailCondition := "gs1pk = :gs1pk AND begins_with(gs1sk,:gs1sk)"
+		emailValues := map[string]dynago.Attribute{
+			":gs1pk":     dynago.StringValue(fmt.Sprintf("email#%s", strings.ToLower(email))),
+			":gs1sk":     dynago.StringValue("loyaltymember#"),
+			":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+			":isDeleted": dynago.BoolValue(true),
+		}
+		emailFilterCondition := "pk = :pk AND isDeleted <> :isDeleted"
+
+		var out []models.Member
+		if _, err := db.Query(ctx, emailCondition, emailValues, &out,
+			dynago.WithIndex("gsi1"),
+			dynago.WithFilter(emailFilterCondition)); err != nil {
+			return nil, err
+		}
+
+		if len(out) > 0 {
+			return &out[0], nil
+		}
+	}
+
+	return nil, nil
+}

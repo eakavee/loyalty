@@ -29,6 +29,7 @@ func Routes(router chi.Router) {
 	router.Group(func(r chi.Router) {
 		r.Get("/", getMemberList)
 		r.Get("/search", searchMembers)
+		r.Get("/lookup", lookupMember)
 		r.Get("/{memberId}", getMember)
 		r.Get("/get-all", getAllMembers)
 		r.Get("/{memberId}/balance", getMemberBalance)
@@ -632,6 +633,35 @@ func searchMembers(w http.ResponseWriter, r *http.Request) {
 	bulkGetMembersBalance(ctx, memberList.Items)
 
 	render.JSON(w, r, memberList)
+}
+
+func lookupMember(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	email := r.URL.Query().Get("email")
+	phone := r.URL.Query().Get("phone")
+
+	repo := repositories.GetMemberRepository()
+	member, err := repo.GetMemberByPhoneOrEmail(ctx, orgId, phone, email)
+	if err != nil {
+		slog.Error("Error looking up member:", slog.Any("err", err))
+		render.Render(w, r, models.ErrorMessageResponse{
+			StatusCode: 500,
+			Status:     http.StatusText(http.StatusInternalServerError),
+			Message:    "Error looking up member",
+		})
+		return
+	}
+	if member == nil {
+		render.Render(w, r, models.ErrorMessageResponse{
+			StatusCode: 404,
+			Status:     http.StatusText(http.StatusNotFound),
+			Message:    "Member not found",
+		})
+		return
+	}
+
+	render.JSON(w, r, member)
 }
 
 func updateMember(w http.ResponseWriter, r *http.Request) {
