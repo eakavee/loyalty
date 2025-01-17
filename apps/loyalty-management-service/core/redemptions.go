@@ -52,7 +52,7 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 		}
 		redemptions = append(redemptions, redemption)
 
-		if rulesMap[reward.RewardId].EventType != nil && *rulesMap[reward.RewardId].EventType == constants.SIGN_UP {
+		if rulesMap[reward.RewardId].EventType != nil && *rulesMap[reward.RewardId].EventType != "" {
 			input := inputs.UpdateMemberReward{
 				IsClaimed: true,
 			}
