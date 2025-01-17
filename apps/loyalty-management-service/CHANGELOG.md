@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.6
+
+### Patch Changes
+
+- [#395](https://github.com/oolio-group/loyalty/pull/395) [`4a87926`](https://github.com/oolio-group/loyalty/commit/4a87926304b98e87adebd22c08d721d1b4a7f00d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: mark birthday reward as claimed on redeemed
+
 ## 0.3.5
 
 ### Patch Changes
