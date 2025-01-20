@@ -33,6 +33,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: feedback-env
+            - secretRef:
+                name: feedback-secrets
           env:
             - name: PORT
               value: '3000'
