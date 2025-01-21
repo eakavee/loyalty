@@ -30,6 +30,7 @@ import (
 	"github.com/oolio-group/pkg/authz/enforcer/opa"
 	authzware "github.com/oolio-group/pkg/authz/middlewares"
 
+	"github.com/oolio-group/pkg/eventstreaming"
 	"github.com/oolio-group/pkg/eventstreaming/nats"
 )
 
@@ -38,8 +39,9 @@ func main() {
 	opaService := os.Getenv("OPA_SERVICE_HOST")
 
 	eventBrokerUrl := os.Getenv("EVENT_BROKER_URL")
+	var eb eventstreaming.EventBroker
 	if eventBrokerUrl != "" {
-		eb := nats.NewBroker(slog.Default(), []string{eventBrokerUrl})
+		eb = nats.NewBroker(slog.Default(), []string{eventBrokerUrl})
 		err := eb.Init("Loyalty")
 		if err != nil {
 			slog.Error("Could not initialize event broker", "error", err)
@@ -118,6 +120,9 @@ func main() {
 		log.Println("SIGTERM received. Gracefully shutting down server")
 		if err := httpServer.Shutdown(ctx); err != nil {
 			log.Fatal(err)
+		}
+		if eb != nil {
+			eb.Shutdown()
 		}
 	}()
 
