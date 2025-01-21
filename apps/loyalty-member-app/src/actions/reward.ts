@@ -1,6 +1,6 @@
 'use server';
 
-import { ApiError, LoyaltyApi } from '@oolio-group/loyalty-sdk';
+import { ApiError, EventType, LoyaltyApi } from '@oolio-group/loyalty-sdk';
 import { ErrorResponse } from '@/lib/errors';
 
 import { CONFIG } from '@/config-global';
@@ -50,5 +50,27 @@ export async function sendRewardSummary(
       message: 'Error',
       code: 500,
     } as ErrorResponse;
+  }
+}
+
+export async function getBirthdayRewardEnablement(orgId: string) {
+  const loyaltyApi = new LoyaltyApi({
+    token: '',
+    baseUrl: CONFIG.site.loyaltyServiceHost,
+    organization: orgId,
+  });
+
+  try {
+    const rewardRules = await loyaltyApi.getEventBaseRewardRules();
+    if (rewardRules) {
+      return (
+        rewardRules.find(r => r.eventType === EventType.BIRTHDAY)?.isActive ??
+        false
+      );
+    }
+    return false;
+  } catch (error) {
+    console.error(error);
+    throw error;
   }
 }

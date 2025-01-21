@@ -10,6 +10,7 @@ import { Member } from '@oolio-group/loyalty-sdk';
 import {
   Alert,
   ButtonText,
+  Message,
   PhoneValue,
   showNotification,
 } from '@oolio-group/design-ui-react';
@@ -21,6 +22,7 @@ import { ProfileSchema } from '@/components/hook-form/schemas/profile.schema';
 import { deleteMembership, updateMember } from '@/actions/member';
 import { useProgramContext } from '@/components/program';
 import styles from './profile.module.css';
+import { MSG_SHARE_BIRTHDAY } from '@/lib/content';
 
 // ----------------------------------------------------------------------
 
@@ -28,9 +30,13 @@ export type ProfileSchemaType = zod.infer<typeof ProfileSchema>;
 
 export type Props = {
   member: Member;
+  birthdayRewardRuleEnabled: boolean;
 };
 
-export default function ProfileForm({ member }: Props) {
+export default function ProfileForm({
+  member,
+  birthdayRewardRuleEnabled,
+}: Props) {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
@@ -150,7 +156,22 @@ export default function ProfileForm({ member }: Props) {
             />
             <Field.Phone name="phone" id="input-phone" title="Phone Number" />
             <Field.Email name="email" id="input-email" title="Email Address" />
-            <Field.PickerDate name="dob" id="pick-birthday" title="Birthday" />
+            <div>
+              <Field.PickerDate
+                name="dob"
+                id="pick-birthday"
+                title="Birthday"
+                disabled={!!member?.dob}
+              />
+              {birthdayRewardRuleEnabled && !member?.dob && (
+                <Message
+                  id="msg-birthday"
+                  message={MSG_SHARE_BIRTHDAY}
+                  type="neutral"
+                  containerStyles={styles.msgBirthday}
+                />
+              )}
+            </div>
             <Field.Text
               name="postalCode"
               id="input-postalCode"

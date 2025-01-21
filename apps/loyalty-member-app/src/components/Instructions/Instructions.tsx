@@ -3,9 +3,13 @@ import { getEarningRule } from '@/actions/earning-rule';
 
 interface Props {
   orgId: string;
+  birthdayRewardRuleEnabled: boolean;
 }
 
-export const Instructions: React.FC<Props> = async ({ orgId }) => {
+export const Instructions: React.FC<Props> = async ({
+  orgId,
+  birthdayRewardRuleEnabled,
+}) => {
   const earningRules = await getEarningRule(orgId);
 
   return (
@@ -32,6 +36,15 @@ export const Instructions: React.FC<Props> = async ({ orgId }) => {
             transaction, and start earning rewards!
           </p>
         </div>
+        {birthdayRewardRuleEnabled && (
+          <div>
+            <h4>Birthday Reward 🎉</h4>
+            <p>
+              Celebrate your special day with us! Enjoy exclusive rewards for
+              your birthday as part of your membership benefits.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

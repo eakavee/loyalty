@@ -7,12 +7,17 @@ import { paths } from '@/routes/paths';
 import { useRouter } from 'next/navigation';
 import { useProgramContext } from '@/components/program';
 import { getButtonTextStyles } from '../../../../../utils/color';
+import { MSG_SHARE_BIRTHDAY } from '@/lib/content';
 
 interface Props {
   member: Member;
+  birthdayRewardRuleEnabled: boolean;
 }
 
-export default function ProfileIntro({ member }: Props) {
+export default function ProfileIntro({
+  member,
+  birthdayRewardRuleEnabled,
+}: Props) {
   const router = useRouter();
   const { program, slug } = useProgramContext();
   const textStyles = getButtonTextStyles(program?.brandColor);
@@ -35,7 +40,11 @@ export default function ProfileIntro({ member }: Props) {
         !member.preferredAddress?.postalCode) && (
         <LoyaltyBanner
           icon="arrow-right"
-          message="Add details to complete your profile!"
+          message={
+            birthdayRewardRuleEnabled && !member.dob
+              ? MSG_SHARE_BIRTHDAY
+              : 'Add details to complete your profile!'
+          }
           onClick={() => router.push(paths.profile(slug, member.id!))}
           containerStyles={styles.banner}
         />

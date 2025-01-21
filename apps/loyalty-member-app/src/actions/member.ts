@@ -127,13 +127,19 @@ export async function updateMember(
   });
 
   try {
+    const member = await loyaltyApi.getMember(memberId);
+
     revalidatePath(`/${slug}/member/${memberId}`);
     return await loyaltyApi.updateMember(memberId, {
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email || undefined,
       phone: `${data.phone.country.callingCode} ${data.phone.phoneNumber}`,
-      dob: data.dob ? dayjs(data.dob).startOf('day').valueOf() : undefined,
+      // Not allow modifying member once set
+      dob:
+        !member.dob && data.dob
+          ? dayjs(data.dob).startOf('day').valueOf()
+          : undefined,
       preferredAddress: {
         line1: '',
         line2: '',

@@ -8,6 +8,7 @@ import styles from './profile.module.css';
 import { Footer } from '@/components/Footer/Footer';
 import ProfileForm from './ProfileForm';
 import HomeLayout from '@/layouts/home/layout';
+import { getBirthdayRewardEnablement } from '@/actions/reward';
 // ----------------------------------------------------------------------
 
 export const metadata = { title: `Profile - ${CONFIG.site.name}` };
@@ -28,6 +29,10 @@ export default async function Profile({ params }: Props) {
     return notFound();
   }
 
+  const birthdayRewardRuleEnabled = await getBirthdayRewardEnablement(
+    program.orgId,
+  );
+
   return (
     <main className={styles.screen}>
       <HomeLayout
@@ -39,7 +44,10 @@ export default async function Profile({ params }: Props) {
           path: paths.member(slug, memberId),
         }}
       >
-        <ProfileForm member={member} />
+        <ProfileForm
+          member={member}
+          birthdayRewardRuleEnabled={birthdayRewardRuleEnabled}
+        />
       </HomeLayout>
       <Footer />
     </main>

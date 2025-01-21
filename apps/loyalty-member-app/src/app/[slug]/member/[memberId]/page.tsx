@@ -17,6 +17,7 @@ import { HomeContent } from '@/lib/enums';
 import { RewardsList } from '@/components/RewardsList/RewardsList';
 import { ActivityLog } from '@/components/ActivityLog/ActivityLog';
 import { Wallets } from '@/components/Wallets/Wallets';
+import { getBirthdayRewardEnablement } from '@/actions/reward';
 
 // ----------------------------------------------------------------------
 
@@ -43,6 +44,10 @@ export default async function Member({
     return notFound();
   }
 
+  const birthdayRewardRuleEnabled = await getBirthdayRewardEnablement(
+    program.orgId,
+  );
+
   return (
     <HomeLayout
       title={program.name}
@@ -59,7 +64,10 @@ export default async function Member({
       }}
     >
       <section>
-        <ProfileIntro member={member} />
+        <ProfileIntro
+          member={member}
+          birthdayRewardRuleEnabled={birthdayRewardRuleEnabled}
+        />
       </section>
       <section>
         <Card name={program.name!} barcode={member.code} logo={program.logo} />
@@ -97,7 +105,10 @@ export default async function Member({
           </Tab>
         </TabControl>
       </section>
-      <Instructions orgId={program.orgId} />
+      <Instructions
+        orgId={program.orgId}
+        birthdayRewardRuleEnabled={birthdayRewardRuleEnabled}
+      />
       <Footer />
     </HomeLayout>
   );
