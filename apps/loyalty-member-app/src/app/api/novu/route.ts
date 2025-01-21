@@ -1,6 +1,7 @@
 import {
   birthdayWorkflow,
   rewardSummaryWorkflow,
+  unlockBirthdayWorkflow,
   unlockRewardWorkflow,
   welcomeMemberWorkflow,
 } from '@/app/novu/workflows';
@@ -16,5 +17,6 @@ export const { GET, POST, OPTIONS } = serve({
     rewardSummarySmsWorkflow,
     announcementSmsWorkflow,
     birthdayWorkflow,
+    unlockBirthdayWorkflow,
   ],
 });
