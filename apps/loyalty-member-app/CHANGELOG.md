@@ -1,5 +1,13 @@
 # @oolio/loyalty-member-app
 
+## 0.0.62
+
+### Patch Changes
+
+- [#392](https://github.com/oolio-group/loyalty/pull/392) [`670f06a`](https://github.com/oolio-group/loyalty/commit/670f06ad867dc6e0004e2eda5757202b78857b57) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat(novu): add unlock birthday reward email workflow
+
+- [#386](https://github.com/oolio-group/loyalty/pull/386) [`7851d61`](https://github.com/oolio-group/loyalty/commit/7851d611204d230c1e88ef2b43f0a1d9c0b15297) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: share birthday to allow claiming birthday reward
+
 ## 0.0.61
 
 ### Patch Changes

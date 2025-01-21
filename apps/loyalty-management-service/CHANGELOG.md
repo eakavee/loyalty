@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.8
+
+### Patch Changes
+
+- [#406](https://github.com/oolio-group/loyalty/pull/406) [`6199c19`](https://github.com/oolio-group/loyalty/commit/6199c19fa22070537f34390a28b3bdd146fc235d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: gracefully shutdown event broker
+
 ## 0.3.7
 
 ### Patch Changes
