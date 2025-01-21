@@ -42,8 +42,8 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 	}
 
 	orgId := eventData.OrgId
-	// start := eventData.BirthdayRange.Start
-	// end := eventData.BirthdayRange.End
+	// start := time.Unix(eventData.BirthdayRange.Start, 0)
+	endDate := time.Unix(eventData.BirthdayRange.End, 0)
 
 	orgRepo := repositories.GetProgramRepository()
 	memberRepo := repositories.GetMemberRepository()
@@ -124,10 +124,8 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 				)
 
 				// Unlock reward to members have birthday in current month (but not registered in current month of this year)
-				if dobTime.Month() == currentTime.Month() && (registeredTime.Year() != currentTime.Year() || registeredTime.Month() != currentTime.Month()) {
-					// Get the end of the current month
-					endOfMonth := time.Date(currentTime.Year(), currentTime.Month()+1, 0, 23, 59, 59, 999999999, time.UTC)
-					endOfMonthMillis := endOfMonth.UnixMilli()
+				if dobTime.Month() == endDate.Month() && (registeredTime.Year() != endDate.Year() || registeredTime.Month() != endDate.Month()) {
+					endOfMonthMillis := endDate.UnixMilli()
 					// Build member rewards
 					memberRewards = append(memberRewards, inputs.CreateMemberReward{
 						MemberID:     member.ID,
@@ -151,7 +149,7 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 					)
 
 					// Build list of member tasks to Send birthday notifications (only to members with birthdays today or in the future)
-					if dobTime.Day() >= currentTime.Day() {
+					if dobTime.Month() > currentTime.Month() || dobTime.Day() >= currentTime.Day() {
 						memberTasks = append(memberTasks, inputs.CreateMemberTask{
 							OrgID:      orgId,
 							MemberID:   member.ID,
