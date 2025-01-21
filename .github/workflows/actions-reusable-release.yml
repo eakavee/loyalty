@@ -112,7 +112,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          repository: oolio-group/oolio-dev-gitops
+          repository: oolio-group/oolio-v2-gitops
           token: ${{ secrets.npm_token }}
           persist-credentials: false
 
@@ -142,5 +142,5 @@ jobs:
         uses: oolio-group/github-push-action@master
         with:
           branch: main
-          repository: oolio-group/oolio-dev-gitops
+          repository: oolio-group/oolio-v2-gitops
           github_token: ${{ secrets.gitops_token }}
