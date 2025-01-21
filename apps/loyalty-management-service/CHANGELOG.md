@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.7
+
+### Patch Changes
+
+- [#401](https://github.com/oolio-group/loyalty/pull/401) [`4388503`](https://github.com/oolio-group/loyalty/commit/4388503ee08606ba4dc8cca4e2ffa8aa716f693d) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: handle the case where birthday is checked by eom cron
+
+- [#402](https://github.com/oolio-group/loyalty/pull/402) [`10140c6`](https://github.com/oolio-group/loyalty/commit/10140c674e0a6dcf4b11bee283f85ce5dae38937) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: exclude EventType.NONE from reward claim procedure
+
 ## 0.3.6
 
 ### Patch Changes
