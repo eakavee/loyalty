@@ -4,7 +4,12 @@ import {
   FEEDBACK_SERVICE_HOST_TOKEN,
 } from '~/config.server';
 
-import type { Feedback, FeedbackSetting } from '~/types/feedback';
+import type {
+  Feedback,
+  FeedbackSetting,
+  FeedbackSummaries,
+  UpdateFeedbackSettingInput,
+} from '~/types/feedback';
 
 export const getFeedbacks = async (input: {
   startTime: string;
@@ -76,7 +81,7 @@ export const getFeedbackSetting = async (
 
 export const updateFeedbackSetting = async (
   orgId: string,
-  input: { image_data: string; color: string },
+  input: UpdateFeedbackSettingInput,
 ): Promise<string> => {
   try {
     const response = await fetch(
@@ -98,5 +103,40 @@ export const updateFeedbackSetting = async (
   } catch (error) {
     console.log('error', error);
     return 'Failed to update feedback setting';
+  }
+};
+
+export const getFeedbackSummaries = async (input: {
+  startTime: string;
+  endTime: string;
+  location: string;
+  organization: string;
+  cursor?: string;
+}): Promise<DataResponse<FeedbackSummaries>> => {
+  try {
+    const response = await fetch(`${FEEDBACK_SERVICE_HOST}/summaries`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + FEEDBACK_SERVICE_HOST_TOKEN,
+      },
+      body: JSON.stringify(input),
+    });
+    const result = await response.json();
+    if (result.error) {
+      return {
+        errMes: result.error,
+        data: {} as FeedbackSummaries,
+      };
+    }
+    return {
+      data: result as FeedbackSummaries,
+    };
+  } catch (error) {
+    console.log('error', error);
+    return {
+      errMes: 'Failed to get feedbacks',
+      data: {} as FeedbackSummaries,
+    };
   }
 };

@@ -156,15 +156,11 @@ def create_app():
             current_app.logger.error(f"error in get feedbacks - error: {str(e)}")
             return jsonify({"error": str(e)}), 500
 
-    @app.route("/feedbacksummaries", methods=["POST"])
+    @app.route("/summaries", methods=["POST"])
     def get_feedback_summary():
         try:
             data = request.get_json()
-            return jsonify(
-                feedback_service.get_feedback_summary(
-                    data.get("location_id"), data.get("from"), data.get("to")
-                )
-            )
+            return jsonify(feedback_service.get_feedback_summaries(data))
         except Exception as e:
             current_app.logger.error(
                 f"error in get feedback summaries - error: {str(e)}"
@@ -211,26 +207,33 @@ def create_app():
         return jsonify({"status": "healthy"}), 200
 
     @app.route("/organization/<org_id>/setting", methods=["POST"])
-    def save_settings(org_id):
+    def update_settings(org_id):
         try:
             data = request.get_json()
-            image_data = data.get("image_data")
+            image_data = data.get("imageData")
+            logoNameInput = data.get("logoName")
+            locations = data.get("locations")
             existing_setting = dynamodb_client.get_setting(org_id)
-            logo_url = existing_setting.get("logo_url") if existing_setting else ""
+            logo_url = existing_setting.get("logoUrl") if existing_setting else ""
             if image_data:
                 # Upload the image to S3
                 image_key = f"logos/{org_id}"
                 logo_url = s3_client.upload_image(
                     Config.S3_BUCKET_NAME, image_data, image_key
                 )
-            # Save the settings to DynamoDB
+
+            # when logoNameInput is empty, set logo_url to empty string
+            if not logoNameInput:
+                logo_url = ""
             settings_data = {
-                "org_id": org_id,
-                "logo_url": logo_url,
+                "orgId": org_id,
+                "logoUrl": logo_url,
                 "color": data.get("color"),
+                "logoName": logoNameInput,
             }
             current_app.logger.info(f"settings data: {settings_data}")
             dynamodb_client.put_setting(settings_data)
+            dynamodb_client.update_location_settings(org_id, locations)
 
             return (
                 jsonify({"message": "Settings saved successfully"}),
@@ -247,6 +250,10 @@ def create_app():
     def get_settings(org_id):
         try:
             existing_setting = dynamodb_client.get_setting(org_id)
+            locations_setting = dynamodb_client.get_setting_location_associations(
+                org_id
+            )
+            existing_setting["locations"] = locations_setting
             return (
                 jsonify(existing_setting),
                 200,

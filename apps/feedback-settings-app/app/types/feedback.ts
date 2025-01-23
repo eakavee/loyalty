@@ -11,13 +11,38 @@ export interface Feedback {
   status: FeedbackStatus;
   summary: string;
   customer_name: string;
+  oom_location_name: string;
   score: string;
 }
 
+export interface FeedbackSummaries {
+  avg_score: number;
+  completed: number;
+  started: number;
+  negative_words: { text: string; value: number }[];
+  positive_words: { text: string; value: number }[];
+}
+
+export interface FeedbackLocationSetting {
+  id: string;
+  name: string;
+  enabled: boolean;
+}
+
 export interface FeedbackSetting {
-  org_Id: string;
-  logo_url: string;
+  orgId: string;
+  logoUrl: string;
+  logoName: string;
   color: string;
+  locations: FeedbackLocationSetting[];
+}
+
+export interface UpdateFeedbackSettingInput {
+  imageData: string;
+  logoName: string;
+  logoUrl: string;
+  color: string;
+  locations: FeedbackLocationSetting[];
 }
 
 export enum FeedbackStatus {

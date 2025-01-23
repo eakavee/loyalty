@@ -1,112 +1,226 @@
-import { useEffect, useState } from 'react';
-import { json, MetaFunction, useLoaderData } from '@remix-run/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  LoadingSkeleton,
+  json,
+  MetaFunction,
+  useFetcher,
+  useLoaderData,
+} from '@remix-run/react';
+import {
+  DateRange,
+  Empty,
   Section,
+  Select,
+  SelectDateRange,
   StatCard,
 } from '@oolio-group/design-ui-react';
 import styles from '../styles/home.module.css';
 import Layout from '../components/Layout/Layout';
 import WordCloud, { Options } from 'react-wordcloud';
+
 import { processAuth } from '~/services/authentication.server';
 import { SSO_LOGOUT_URL } from '~/config.server';
 import { LoaderFunctionArgs } from '@remix-run/node';
+import { getLocationsFromOOM } from '~/services/oom.server';
+import { loader as feedbacksLoader } from '~/routes/resources.summaries';
+import { ORDER_TYPE_OPTIONS } from '~/constants/options';
+import { DatePreset } from '~/types/dateRange';
+import Loading from '~/components/Loading/Loading';
+import { getDateRangePresets } from '~/helpers/dateRangePresets';
+
+const dateRangePreset = [
+  {
+    label: 'Today',
+    value: DatePreset.TODAY,
+  },
+  {
+    label: 'Yesterday',
+    value: DatePreset.YESTERDAY,
+  },
+  {
+    label: 'This Week',
+    value: DatePreset.THIS_WEEK,
+  },
+  {
+    label: 'Last Week',
+    value: DatePreset.LAST_WEEK,
+  },
+  {
+    label: 'This Month',
+    value: DatePreset.THIS_MONTH,
+  },
+  {
+    label: 'Last Month',
+    value: DatePreset.LAST_MONTH,
+  },
+  {
+    label: 'This Year',
+    value: DatePreset.THIS_YEAR,
+  },
+  {
+    label: 'Last Year',
+    value: DatePreset.LAST_YEAR,
+  },
+];
+
+const wcOptions: Partial<Options> = {
+  rotations: 2,
+  rotationAngles: [-90, 0],
+  fontSizes: [14, 42],
+};
+
+const positiveOptions = {
+  ...wcOptions,
+  colors: ['var(--positive)'],
+};
+
+const negativeOptions = {
+  ...wcOptions,
+  colors: ['var(--negative)'],
+};
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Home | Oolio Feedback' }];
 };
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
+export const loader = async ({ params, request }: LoaderFunctionArgs) => {
+  const orgId = params.orgId as string;
   const { org, user } = await processAuth(request);
-  return json({ org, user, logoutUrl: SSO_LOGOUT_URL });
+  const oomLocations = await getLocationsFromOOM(orgId);
+  return json({
+    locations: oomLocations?.data,
+    org,
+    user,
+    logoutUrl: SSO_LOGOUT_URL,
+  });
 };
 
 export default function Home() {
-  const { org, user, logoutUrl } = useLoaderData<typeof loader>() || {};
-  const [loading, setLoading] = useState(true);
-  const [data] = useState({
-    avg_score: 0,
-    completed: 0,
-    started: 0,
-    negative_words: [],
-    positive_words: [],
-  });
+  const { org, user, logoutUrl, locations } =
+    useLoaderData<typeof loader>() || {};
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // const response = await apiFetch('feedbacksummaries', {
-        //   location_id: '4c7d4e82-0357-4351-bfec-0c32c6c41c67',
-        //   from: '2024-12-01T00:00:00',
-        //   to: '2024-12-21T00:00:00',
-        // });
-        // setData(response);
-      } catch (error) {
-        console.error('Error fetching feedback summaries:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+  const [dateRange, setDateRange] = useState<DateRange>({
+    start: getDateRangePresets(DatePreset.THIS_MONTH).start,
+    end: getDateRangePresets(DatePreset.THIS_MONTH).end,
+  });
+  const [selectedLocation, setSelectedLocation] = useState('');
+  const [orderType, setOrderType] = useState<string>('');
+
+  // Use fetcher for the resource route
+  const { data, state, load } = useFetcher<typeof feedbacksLoader>();
+  const isLoading = state == 'loading' || state == 'submitting';
+  const loadRef = useRef(load);
+
+  const feedbackUrl = useMemo(() => {
+    const start = dateRange.start?.getTime();
+    const end = dateRange.end?.getTime();
+    if (!org?.id || !start || !end) return '';
+    return `/resources/summaries?&orgId=${org?.id}&start=${start}&end=${end}&location=${selectedLocation}&orderType=${orderType}`;
+  }, [dateRange.end, dateRange.start, orderType, org?.id, selectedLocation]);
+
+  const onChangeDateRange = useCallback((dates: DateRange) => {
+    setDateRange(dates);
   }, []);
 
-  const wcOptions: Partial<Options> = {
-    rotations: 2,
-    rotationAngles: [-90, 0],
-    fontSizes: [14, 42],
-  };
+  const locationOptions = useMemo(() => {
+    const oomOptions = (locations || []).map(location => ({
+      label: location.name,
+      value: location.id,
+    }));
+    return [{ label: 'All Locations', value: '' }, ...oomOptions];
+  }, [locations]);
 
-  const positiveOptions = {
-    ...wcOptions,
-    colors: ['var(--positive)'],
-  };
-
-  const negativeOptions = {
-    ...wcOptions,
-    colors: ['var(--negative)'],
-  };
-
-  const positiveWords = data.positive_words.map(({ text, value }) => ({
+  const positiveWords = (data?.positive_words || []).map(({ text, value }) => ({
     text,
     value,
   }));
 
-  const negativeWords = data.negative_words.map(({ text, value }) => ({
+  const negativeWords = (data?.negative_words || []).map(({ text, value }) => ({
     text,
     value,
   }));
+
+  const renderPositiveFeedbacks = useMemo(() => {
+    if (positiveWords.length > 0) {
+      return <WordCloud options={positiveOptions} words={positiveWords} />;
+    }
+    return <Empty label="No positive feedback available" />;
+  }, [positiveWords]);
+
+  const renderNegativeFeedbacks = useMemo(() => {
+    if (negativeWords.length > 0) {
+      return <WordCloud options={negativeOptions} words={negativeWords} />;
+    }
+    return <Empty label="No negative feedback available" />;
+  }, [negativeWords]);
+
+  const selectPresets = useCallback((value: string | number) => {
+    const { start, end } = getDateRangePresets(value as DatePreset);
+    setDateRange({ start, end });
+  }, []);
+
+  // Load initial data
+  useEffect(() => {
+    if (feedbackUrl) {
+      loadRef.current(feedbackUrl);
+    }
+  }, [feedbackUrl]);
 
   return (
     <Layout title="Home" org={org} user={user} logoutUrl={logoutUrl}>
+      <Section id="filter-section" layoutWidth="medium">
+        <div className={styles.filters}>
+          <SelectDateRange
+            id="select-dateRange"
+            value={dateRange}
+            onChange={onChangeDateRange}
+            presets={dateRangePreset}
+            onSelectPreset={selectPresets}
+          />
+          <Select
+            id="select-locations"
+            value={selectedLocation}
+            options={locationOptions}
+            onChange={value => setSelectedLocation(value as string)}
+          />
+          <Select
+            id="select-types"
+            value={orderType}
+            options={ORDER_TYPE_OPTIONS}
+            onChange={value => setOrderType(value as string)}
+          />
+        </div>
+      </Section>
       <Section
         id="section-title"
         layoutWidth="medium"
         title="Dashboard"
         subtitle="A brief overview of how your customers have been leaving feedback."
       >
-        <div className={styles.grid}>
-          <StatCard
-            id="stat-opened"
-            stat={{
-              label: 'Opened',
-              value: data.started.toString(),
-            }}
-          />
-          <StatCard
-            id="stat-completed"
-            stat={{
-              label: 'Completed',
-              value: data.completed.toString(),
-            }}
-          />
-          <StatCard
-            id="stat-npsScore"
-            stat={{
-              label: 'Avg. NPS Score',
-              value: `${data.avg_score.toFixed(1)} / 5`,
-            }}
-          />
-        </div>
+        <Loading width={800} height={150} loading={isLoading}>
+          <div className={styles.grid}>
+            <StatCard
+              id="stat-opened"
+              stat={{
+                label: 'Opened',
+                value: (data?.started || 0).toString(),
+              }}
+            />
+            <StatCard
+              id="stat-completed"
+              stat={{
+                label: 'Completed',
+                value: (data?.completed || 0).toString(),
+              }}
+            />
+            <StatCard
+              id="stat-npsScore"
+              stat={{
+                label: 'Avg. NPS Score',
+                value: `${(data?.avg_score || 0)?.toFixed(1)} / 5`,
+              }}
+            />
+          </div>
+        </Loading>
       </Section>
       <Section
         id="section-wordcloud"
@@ -114,13 +228,9 @@ export default function Home() {
         title="Positive Feedback"
         subtitle="Visual representation of common positive feedback terms."
       >
-        {loading ? (
-          <LoadingSkeleton width={800} height={400} />
-        ) : (
-          <div className={styles.canvas}>
-            <WordCloud options={positiveOptions} words={positiveWords} />
-          </div>
-        )}
+        <Loading width={800} height={400} loading={isLoading}>
+          <div className={styles.canvas}>{renderPositiveFeedbacks}</div>
+        </Loading>
       </Section>
       <Section
         id="section-negativeWords"
@@ -128,13 +238,9 @@ export default function Home() {
         title="Negative Feedback"
         subtitle="Visual representation of common positive feedback terms."
       >
-        {loading ? (
-          <LoadingSkeleton width={800} height={400} />
-        ) : (
-          <div className={styles.canvas}>
-            <WordCloud options={negativeOptions} words={negativeWords} />
-          </div>
-        )}
+        <Loading width={800} height={400} loading={isLoading}>
+          <div className={styles.canvas}>{renderNegativeFeedbacks}</div>
+        </Loading>
       </Section>
     </Layout>
   );

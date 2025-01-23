@@ -41,6 +41,7 @@ export type FeedbackQuestion = {
   options: string[];
   isFeedbackGiven: boolean;
   logo_url: string;
+  locationEnabled: boolean;
 };
 
 export type ReviewResponse = {

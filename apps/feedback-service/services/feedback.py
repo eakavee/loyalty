@@ -35,7 +35,31 @@ class FeedbackService:
                 "isFeedbackGiven": True,
             }
         order_details = self.oom.get_order(order_id) or {}
+        current_app.logger.info(f"order_details: {order_details}")
+        posLocationId = order_details.get("posLocationId")
+        if not posLocationId:
+            return {
+                "session_id": order_id,
+                "question": "Sorry, we are having a problem now, we couldn't find your order. please try again.",
+                "options": [],
+                "isFeedbackGiven": False,
+            }
         oom_location_details = self.oom.get_location(order_details["posLocationId"])
+
+        oom_location_id = oom_location_details["id"]
+
+        location_setting = self.dynamodb.get_setting_by_location(oom_location_id)
+        location_enabled = (
+            location_setting.get("enabled", False) if location_setting else False
+        )
+        if not location_enabled:
+            return {
+                "session_id": order_id,
+                "question": "Feedback is not enabled for this location",
+                "options": [],
+                "isFeedbackGiven": False,
+                "locationEnabled": False,
+            }
         member_id = ""
         if order_details.get("consumer"):
             member_id = order_details.get("consumer").get("id")
@@ -73,6 +97,7 @@ class FeedbackService:
             "feedback_start": datetime.now().isoformat(),
             "start_question": agent_response["MSG"],
             "status": "started",
+            "customer_name": "Unknown Customer",
         }
 
         if order_details.get("consumer"):
@@ -87,6 +112,7 @@ class FeedbackService:
             "options": agent_response["KEYWORDS"].split(","),
             "oom_location_name": oom_location_details["name"],
             "organization": feedback["organization"],
+            "locationEnabled": True,
         }
 
     def process_chat(self, order_id: str, choices: List[str], flow: str) -> Dict:
@@ -174,26 +200,47 @@ class FeedbackService:
         organization = input.get("organization")
         startTime = input.get("startTime")
         endTime = input.get("endTime")
+        status = input.get("status") or "completed"
         current_app.logger.info(
             f"get_feedbacks location_id: {location_id}, organization: {organization}, startTime: {startTime}, endTime: {endTime}"
         )
 
         if location_id:
             return self.dynamodb.query_feedbacks_by_location(
-                location_id, startTime, endTime
+                location_id, startTime, endTime, status
             )
-        return self.dynamodb.query_feedbacks_by_organization(
-            organization, startTime, endTime
+        return self.dynamodb.get_feedbacks_by_org(
+            organization, startTime, endTime, status
         )
 
-    def get_feedback_summary(
-        self, location_id: str, start_date: str, end_date: str
-    ) -> Dict:
+    def filter_feedbacks_by_order_type(
+        self, feedbacks: List[Dict], order_type: str
+    ) -> List[Dict]:
+        """Filter feedbacks by order type"""
+        return [
+            feedback
+            for feedback in feedbacks
+            if feedback.get("order_type") == order_type
+        ]
+
+    def get_feedback_summaries(self, input: Dict[str, Any]) -> Dict:
         """Get feedback summary statistics"""
-        feedbacks = self.get_feedbacks(location_id, start_date, end_date)
+        completed_feedbacks = self.get_feedbacks(input)
+
+        input["status"] = "started"
+        started_feedbacks = self.get_feedbacks(input)
+
+        order_type = input.get("orderType")
+        if order_type:
+            completed_feedbacks = self.filter_feedbacks_by_order_type(
+                completed_feedbacks, order_type
+            )
+            started_feedbacks = self.filter_feedbacks_by_order_type(
+                started_feedbacks, order_type
+            )
 
         stats = {
-            "started": 0,
+            "started": len(started_feedbacks),
             "completed": 0,
             "avg_score": 0,
             "positive_words": [],
@@ -204,17 +251,16 @@ class FeedbackService:
         positive_responses = []
         negative_responses = []
 
-        for doc in feedbacks:
-            source = doc["_source"]
-            if source.get("status") == "started":
-                stats["started"] += 1
-            elif source.get("status") == "completed":
-                stats["completed"] += 1
-                total_score += float(source.get("score", 0))
-
-            positive_responses.extend(source.get("start_responses", []))
-            positive_responses.extend(source.get("positive_responses", []))
-            negative_responses.extend(source.get("negative_responses", []))
+        for feedback in completed_feedbacks:
+            stats["started"] += 1
+            stats["completed"] += 1
+            total_score += float(feedback.get("score", 0))
+            start_res = feedback.get("start_responses", "").split(", ")
+            positive_res = feedback.get("positive_responses", "").split(", ")
+            negative_res = feedback.get("negative_responses", "").split(", ")
+            positive_responses.extend(start_res)
+            positive_responses.extend(positive_res)
+            negative_responses.extend(negative_res)
 
         if stats["completed"] > 0:
             stats["avg_score"] = total_score / stats["completed"]

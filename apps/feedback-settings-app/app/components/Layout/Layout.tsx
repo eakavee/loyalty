@@ -74,7 +74,7 @@ export default function Layout({
   return (
     <main className={styles.main}>
       <Navigation
-        user={{ org: org?.name, email: user?.email }}
+        user={{ org: org?.name || '', email: user?.email || '' }}
         currentPath={currentPath}
         fixedLinks={FIXED_LINKS}
         links={[]}

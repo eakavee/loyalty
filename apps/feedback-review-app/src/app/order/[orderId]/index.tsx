@@ -36,6 +36,7 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
     null,
   );
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [isLocationEnabled, setIsLocationEnabled] = useState(false);
 
   const startFeedbackRef = useRef<boolean>(false);
   const feedbackAPIs = useMemo(() => getFeedbackAPIs(orderId), [orderId]);
@@ -54,6 +55,7 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
         startFeedbackRef.current = true;
         const data = await feedbackAPIs.feedbackStart();
         setApiResponse(data);
+        setIsLocationEnabled(data.locationEnabled);
         if (data.logo_url) {
           setLogoUrl(data.logo_url);
         }
@@ -176,6 +178,16 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
   );
 
   const renderStepContent = useCallback(() => {
+    if (!isLocationEnabled) {
+      return (
+        <div className={styles.group}>
+          <h1>
+            We’d love to hear from you! But, we are currently unable to load our
+            feedback form. Please try again later.
+          </h1>
+        </div>
+      );
+    }
     if (isOrderFeedbackCompleted) {
       return (
         <div className={styles.group}>
@@ -230,6 +242,7 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
   }, [
     apiResponse?.options,
     apiResponse?.question,
+    isLocationEnabled,
     isOrderFeedbackCompleted,
     isSubmitting,
     renderChoiceButton,
@@ -264,12 +277,14 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
                 <br />
                 <span>Help us improve your experience</span>
               </h1>
-              {step !== FeedbackStep.FINISH && !isOrderFeedbackCompleted && (
-                <ProgressBar
-                  value={(step / TOTAL_STEPS) * 100}
-                  containerStyles={styles.progress}
-                />
-              )}
+              {step !== FeedbackStep.FINISH &&
+                !isOrderFeedbackCompleted &&
+                isLocationEnabled && (
+                  <ProgressBar
+                    value={(step / TOTAL_STEPS) * 100}
+                    containerStyles={styles.progress}
+                  />
+                )}
             </div>
             {loading ? (
               <div
@@ -286,39 +301,41 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
             ) : (
               <>
                 <div className={styles.body}>{renderStepContent()}</div>
-                {step !== 5 && !isOrderFeedbackCompleted && (
-                  <div className={styles.actions}>
-                    {step <= 3 ? (
-                      <ButtonText
-                        id="btn-continue"
-                        height={50}
-                        label="Continue"
-                        buttonStyle="primary"
-                        loading={loading}
-                        onClick={handleContinue}
-                      />
-                    ) : (
-                      <ButtonText
-                        id="btn-submit"
-                        height={50}
-                        loading={isSubmitting}
-                        label="Submit Review"
-                        buttonStyle="primary"
-                        onClick={handleSubmit}
-                      />
-                    )}
-                    {step === FeedbackStep.START && (
-                      <ButtonText
-                        id="btn-continue"
-                        height={50}
-                        label="Nothing"
-                        disabled={loading}
-                        buttonStyle="interface"
-                        onClick={handleNothing}
-                      />
-                    )}
-                  </div>
-                )}
+                {step !== 5 &&
+                  !isOrderFeedbackCompleted &&
+                  isLocationEnabled && (
+                    <div className={styles.actions}>
+                      {step <= 3 ? (
+                        <ButtonText
+                          id="btn-continue"
+                          height={50}
+                          label="Continue"
+                          buttonStyle="primary"
+                          loading={loading}
+                          onClick={handleContinue}
+                        />
+                      ) : (
+                        <ButtonText
+                          id="btn-submit"
+                          height={50}
+                          loading={isSubmitting}
+                          label="Submit Review"
+                          buttonStyle="primary"
+                          onClick={handleSubmit}
+                        />
+                      )}
+                      {step === FeedbackStep.START && (
+                        <ButtonText
+                          id="btn-continue"
+                          height={50}
+                          label="Nothing"
+                          disabled={loading}
+                          buttonStyle="interface"
+                          onClick={handleNothing}
+                        />
+                      )}
+                    </div>
+                  )}
               </>
             )}
           </div>

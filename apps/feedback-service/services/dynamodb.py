@@ -16,6 +16,8 @@ class DynamoDBClient:
         for key, value in item.items():
             if isinstance(value, str):
                 dynamo_item[key] = {"S": value}
+            elif isinstance(value, bool):  # Add explicit boolean handling
+                dynamo_item[key] = {"BOOL": value}
             elif isinstance(value, (int, float)):
                 dynamo_item[key] = {"N": str(value)}
             elif isinstance(value, list):
@@ -32,11 +34,19 @@ class DynamoDBClient:
     def _convert_from_dynamo_item(self, item: Dict) -> Dict:
         """Convert DynamoDB item to Python dict"""
         python_item = {}
+        pattern_keys = ["pk", "sk", "gs1pk", "gs1sk", "gs2pk", "gs2sk", "gs3pk", "gs3sk"]
+        
         for key, value in item.items():
+            # Skip pattern keys
+            if key in pattern_keys:
+                continue
+            
             if "S" in value:
                 python_item[key] = value["S"]
             elif "N" in value:
                 python_item[key] = float(value["N"])
+            elif "BOOL" in value:  # Add boolean handling
+                python_item[key] = value["BOOL"]
             elif "SS" in value:
                 python_item[key] = value["SS"]
             elif "L" in value:
@@ -97,7 +107,11 @@ class DynamoDBClient:
             raise Exception(f"Failed to retrieve feedback from DynamoDB: {str(e)}")
 
     def query_feedbacks_by_location(
-        self, location: str, startTime: str, endTime: str
+        self,
+        location: str,
+        startTime: str,
+        endTime: str,
+        status: Optional[str] = "completed",
     ) -> List[Dict]:
         """Query feedbacks by organization, location and time range"""
         try:
@@ -106,10 +120,11 @@ class DynamoDBClient:
                 IndexName="gsi3",
                 KeyConditionExpression="gs3pk = :loc AND gs3sk BETWEEN :start AND :end",
                 ExpressionAttributeValues={
-                    ":loc": {"S": f"location#{location}#completed"},
+                    ":loc": {"S": f"location#{location}#{status}"},
                     ":start": {"N": str(startTime)},
                     ":end": {"N": str(endTime)},
                 },
+                ScanIndexForward=False
             )
             return [
                 self._convert_from_dynamo_item(item)
@@ -118,28 +133,34 @@ class DynamoDBClient:
         except Exception as e:
             raise Exception(f"Failed to query feedbacks from DynamoDB: {str(e)}")
 
-    def query_feedbacks_by_organization(
-        self, organization: str, startTime: str, endTime: str
+    def get_feedbacks_by_org(
+        self,
+        organization: str,
+        startTime: str,
+        endTime: str,
+        status: Optional[str] = "completed",
     ) -> List[Dict]:
         try:
+            key_condition_expression = "gs2pk = :org AND gs2sk BETWEEN :start AND :end"
+            expression_attribute_values = {
+                ":org": {"S": (f"organization#{organization}#{status}")},
+                ":start": {"N": str(startTime)},
+                ":end": {"N": str(endTime)},
+            }
+
             response = self.client.query(
                 TableName=self.table_name,
                 IndexName="gsi2",
-                KeyConditionExpression="gs2pk = :org AND gs2sk BETWEEN :start AND :end",
-                ExpressionAttributeValues={
-                    ":org": {"S": f"organization#{organization}#completed"},
-                    ":start": {"N": str(startTime)},
-                    ":end": {"N": str(endTime)},
-                },
+                KeyConditionExpression=key_condition_expression,
+                ExpressionAttributeValues=expression_attribute_values,
+                ScanIndexForward=False
             )
             return [
                 self._convert_from_dynamo_item(item)
                 for item in response.get("Items", [])
             ]
         except Exception as e:
-            raise Exception(
-                f"Failed to query_feedbacks_by_organization from DynamoDB: {str(e)}"
-            )
+            raise Exception(f"Failed to get_feedbacks_by_org from DynamoDB: {str(e)}")
 
     def update_feedback(self, feedback_id: str, updates: Dict) -> None:
         """Update feedback data in DynamoDB"""
@@ -171,10 +192,31 @@ class DynamoDBClient:
                 f"Failed to retrieve feedback settings from DynamoDB: {str(e)}"
             )
 
+    def get_setting_location_associations(self, org_id: str) -> List[Dict]:
+        """Retrieve feedback settings by org_id from DynamoDB"""
+        try:
+            response = self.client.query(
+                TableName=self.table_name,
+                IndexName="gsi1",
+                KeyConditionExpression="gs1pk = :orgExp AND begins_with(gs1sk, :locExp)",
+                ExpressionAttributeValues={
+                    ":orgExp": {"S": f"org#{org_id}#settings"},
+                    ":locExp": {"S": "location#"},
+                },
+            )
+            return [
+                self._convert_from_dynamo_item(item)
+                for item in response.get("Items", [])
+            ]
+        except Exception as e:
+            raise Exception(
+                f"Failed to retrieve feedback settings from DynamoDB: {str(e)}"
+            )
+
     def put_setting(self, setting_data: Dict) -> None:
         """Store setting data in DynamoDB"""
         try:
-            org_id = setting_data["org_id"]
+            org_id = setting_data["orgId"]
             setting_data["pk"] = f"org#{org_id}#settings"
             setting_data["sk"] = f"org#{org_id}"
             # Convert to DynamoDB format
@@ -183,3 +225,51 @@ class DynamoDBClient:
             self.client.put_item(TableName=self.table_name, Item=item)
         except Exception as e:
             raise Exception(f"Failed to store setting in DynamoDB: {str(e)}")
+
+    def update_location_settings(
+        self, org_id: str, locations: List[Dict[str, Any]]
+    ) -> None:
+        """Update location setting in separated records in DynamoDB"""
+        try:
+            # Process items in batches of 25 (DynamoDB limit)
+            batch_size = 25
+            for i in range(0, len(locations), batch_size):
+                batch_items = []
+                batch = locations[i : i + batch_size]
+
+                for location in batch:
+                    location_id = location["id"]
+                    location["orgId"] = org_id
+                    location["pk"] = f"location#{location_id}#settings"
+                    location["sk"] = f"location#{location_id}"
+                    location["gs1pk"] = f"org#{org_id}#settings"
+                    location["gs1sk"] = f"location#{location_id}"
+                    # Convert to DynamoDB format
+                    item = self._convert_to_dynamo_item(location)
+                    batch_items.append({"PutRequest": {"Item": item}})
+
+                # Execute batch write
+                if batch_items:
+                    self.client.batch_write_item(
+                        RequestItems={self.table_name: batch_items}
+                    )
+
+        except Exception as e:
+            raise Exception(f"Failed to update location settings in DynamoDB: {str(e)}")
+
+    def get_setting_by_location(self, location_id: str) -> Optional[Dict]:
+        """Retrieve feedback settings by location_id from DynamoDB"""
+        try:
+            response = self.client.get_item(
+                TableName=self.table_name,
+                Key={
+                    "pk": {"S": f"location#{location_id}#settings"},
+                    "sk": {"S": f"location#{location_id}"},
+                },
+            )
+            item = response.get("Item")
+            return self._convert_from_dynamo_item(item) if item else None
+        except Exception as e:
+            raise Exception(
+                f"Failed to retrieve feedback settings for location from DynamoDB: {str(e)}"
+            )

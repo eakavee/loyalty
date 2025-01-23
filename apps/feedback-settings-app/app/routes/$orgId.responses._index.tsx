@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import { MetaFunction, useFetcher, useLoaderData } from '@remix-run/react';
 import {
@@ -51,9 +50,7 @@ const getRatingColor = (score: number) => {
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   const orgId = params.orgId as string;
   const { org, user } = await processAuth(request);
-
   const oomLocations = await getLocationsFromOOM(orgId);
-
   return json({
     locations: oomLocations?.data,
     org,
@@ -86,6 +83,14 @@ export default function Responses() {
     return [{ label: 'All Locations', value: '' }, ...oomOptions];
   }, [locations]);
 
+  const locationMaps = useMemo(() => {
+    const map = new Map<string, string>();
+    locations?.forEach(location => {
+      map.set(location.id, location.name);
+    });
+    return map;
+  }, [locations]);
+
   // Use fetcher for the resource route
   const { data, state, load } = useFetcher<typeof feedbacksLoader>();
   const isLoading = state == 'loading';
@@ -104,6 +109,16 @@ export default function Responses() {
       loadRef.current(feedbackUrl);
     }
   }, [feedbackUrl]);
+
+  // whenever all orderTypes option is selected , need to active the rest of the options
+  useEffect(() => {
+    const allOrderTypesIncluded = ORDER_TYPE_OPTIONS.every(option =>
+      orderTypes.includes(option.value as string),
+    );
+    if (orderTypes.includes('') && !allOrderTypesIncluded) {
+      setOrderTypes(ORDER_TYPE_OPTIONS.map(option => option.value as string));
+    }
+  }, [orderTypes]);
 
   const filteredItems = useMemo(() => {
     const feedbacks = data?.feedbacks || [];
@@ -178,6 +193,9 @@ export default function Responses() {
             >
               {paginatedFeedbacks.length > 0 ? (
                 paginatedFeedbacks.map((feedback: Feedback, i) => {
+                  const locationName =
+                    locationMaps.get(feedback.location_id) ||
+                    feedback.oom_location_name;
                   return (
                     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
                     <div
@@ -191,12 +209,12 @@ export default function Responses() {
                       }}
                     >
                       <p>
-                        {feedback.customer_name}
+                        {feedback.customer_name || 'Unknown Customer'}
                         <span>{formatDate(feedback.feedback_start)}</span>
                       </p>
                       <p>
                         {capitalCase(feedback.order_type)}
-                        <span>Cinque Terre</span>
+                        <span>{locationName}</span>
                       </p>
                       <p>{feedback.summary || 'No summary available'}</p>
                       <div className={styles.cellScore}>
