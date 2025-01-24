@@ -130,6 +130,7 @@ export async function updateMember(
     const member = await loyaltyApi.getMember(memberId);
 
     revalidatePath(`/${slug}/member/${memberId}`);
+    revalidatePath(`/${slug}/member/${memberId}/profile`);
     return await loyaltyApi.updateMember(memberId, {
       firstName: data.firstName,
       lastName: data.lastName,
