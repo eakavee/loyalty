@@ -45,12 +45,20 @@ func main() {
 		err := eb.Init("Loyalty")
 		if err != nil {
 			slog.Error("Could not initialize event broker", "error", err)
+			panic(err)
 		}
 
-		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_unlock.>"), workers.GetEventScriptionGroup("birthday_unlock"), workers.ScanMemberBirthdayWorker)
+		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_scan_member.>"), workers.GetEventScriptionGroup("birthday_scan_member"), workers.ScanMemberBirthdayWorker)
 
 		if err != nil {
-			slog.Error("Could not subscribe to birthday_unlock event", "error", err)
+			slog.Error("Could not subscribe to scan members from org", "error", err)
+			panic(err)
+		}
+
+		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_unlock.>"), workers.GetEventScriptionGroup("birthday_unlock"), workers.UnlockBirthdayRewardWorker)
+
+		if err != nil {
+			slog.Error("Could not subscribe to unlock birthday reward event", "error", err)
 			panic(err)
 		}
 

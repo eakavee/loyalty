@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: loyalty-birthday-org-scan-task
+spec:
+  schedule: '0 0 28-31 * *' # 10:00 UTC+10 on the 28th through 31st
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: oolio-service-sa
+          containers:
+            - name: loyalty-birthday-org-scan-task
+              image: loyalty-tasks
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  if [ "$(date +\%d -d @$(($(date +\%s) + 1 * 24 * 3600)))" == "01" ]; then
+                    echo "Executing organization scan task";
+                    /app/bin orgscan;
+                  else
+                    echo "Not the last day of the month";
+                  fi
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: 250m
+                  memory: 512Mi
+              envFrom:
+                - configMapRef:
+                    name: management-env
+          restartPolicy: OnFailure
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: loyalty-birthday-task-scan-task
+spec:
+  schedule: '0 * * * *'
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: oolio-service-sa
+          containers:
+            - name: loyalty-birthday-task-scan-task
+              image: loyalty-tasks
+              args:
+                - taskscan
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: 250m
+                  memory: 512Mi
+              envFrom:
+                - configMapRef:
+                    name: management-env
+          restartPolicy: OnFailure

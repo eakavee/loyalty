@@ -193,11 +193,11 @@ func (r RewardRuleRepository) CreateRewardRule(ctx context.Context, orgId string
 		MinimumSpend:          input.MinimumSpend,
 	}
 
-	if input.Expiry == nil || (input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
+	if input.Expiry == nil || ((input.Expiry.DynamicOption == nil || *input.Expiry.DynamicOption == "") && input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
 		rewardRule.Expiry = nil
 	} else if input.Expiry.StartDate == nil && input.Expiry.EndDate != nil {
-		rewardRule.Expiry = &models.DateRange{
-			EndDate: input.Expiry.EndDate,
+		rewardRule.Expiry = &models.ExpiryOption{
+			DateRange: models.DateRange{EndDate: input.Expiry.EndDate},
 			// Don't include StartDate at all, rather than setting it to nil
 		}
 	} else {
@@ -228,7 +228,7 @@ func (r RewardRuleRepository) UpdateRewardRule(ctx context.Context, rewardRule *
 	rewardRule.IsActive = input.IsActive
 	rewardRule.MaxRedemptionPerOrder = input.MaxRedemptionPerOrder
 	rewardRule.MinimumSpend = input.MinimumSpend
-	if input.Expiry == nil || (input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
+	if input.Expiry == nil || ((input.Expiry.DynamicOption == nil || *input.Expiry.DynamicOption == "") && input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
 		rewardRule.Expiry = nil
 	} else {
 		rewardRule.Expiry = input.Expiry

@@ -66,5 +66,4 @@ type BirthdayPayload struct {
 	Program   ProgramRewards    `json:"program"`
 	Member    MemberForBirthday `json:"member"`
 	RewardUrl string            `json:"rewardUrl"`
-	MemberId  string            `json:"memberId"`
 }

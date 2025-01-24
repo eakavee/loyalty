@@ -48,7 +48,6 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 				if tasks == nil || len(tasks.Items) == 0 {
 					break // No more tasks
 				}
-				slog.Info("Number of Tasks will be executed", "tasks", len(tasks.Items))
 
 				for _, task := range tasks.Items {
 					orgId := task.GetOrgId()
@@ -73,7 +72,7 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 							// Publish org task to NATS
 							err = eb.Publish(context.Background(), events.Message{
 								AggregateId:   fmt.Sprintf("org#%s#birthdayreward", orgId),
-								AggregateType: utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_unlock"),
+								AggregateType: utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_scan_member"),
 								EventType:     events.EventType(1),
 								Data:          dataBytes,
 							})
@@ -83,20 +82,33 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 								continue
 							}
 
-							updateStatusErr := taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.PENDING, constants.IN_PROGRESS)
-							if updateStatusErr != nil {
-								slog.Error("Update org birthday task status failed", "error", updateStatusErr)
-								continue
-							}
-
 						} else if strings.HasPrefix(*task.Gs1sk, fmt.Sprintf("%s#member#", constants.MEMBER_BIRTHDAY)) {
 							// Member task level
-							memberId := strings.ReplaceAll(*task.Gs1sk, fmt.Sprintf("%s#member#", constants.MEMBER_BIRTHDAY), "")
+							var aggregateType string
+							var aggregateId string
+							var memberId string
+
+							switch {
+							case strings.HasPrefix(*task.Gs1sk, fmt.Sprintf("%s#member#%s#", constants.MEMBER_BIRTHDAY, "BIRTHDAY_NOTIFICATION")):
+								aggregateType = utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_notification")
+								memberId = strings.ReplaceAll(*task.Gs1sk, fmt.Sprintf("%s#member#%s#", constants.MEMBER_BIRTHDAY, "BIRTHDAY_NOTIFICATION"), "")
+								aggregateId = fmt.Sprintf("org#%s#member#%s#%s#birthday", orgId, "BIRTHDAY_NOTIFICATION", memberId)
+							case strings.HasPrefix(*task.Gs1sk, fmt.Sprintf("%s#member#%s#", constants.MEMBER_BIRTHDAY, "BIRTHDAY_UNLOCK")):
+								memberId = strings.ReplaceAll(*task.Gs1sk, fmt.Sprintf("%s#member#%s#", constants.MEMBER_BIRTHDAY, "BIRTHDAY_UNLOCK"), "")
+								aggregateType = utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_unlock")
+								aggregateId = fmt.Sprintf("org#%s#member#%s#%s#birthday", orgId, "BIRTHDAY_UNLOCK", memberId)
+							default:
+								continue
+							}
 
 							// Member task event data
 							eventData := messages.EventData{
 								OrgId:    orgId,
 								MemberId: &memberId,
+								BirthdayRange: &messages.BirthdayRange{
+									Start: task.Data.StartDate,
+									End:   task.Data.EndDate,
+								},
 							}
 
 							dataBytes, err := json.Marshal(eventData)
@@ -106,8 +118,8 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 
 							// Publish member task to NATS
 							birthdayRewardErr := eb.Publish(context.Background(), events.Message{
-								AggregateId:   fmt.Sprintf("org#%s#member#%s#birthday", orgId, memberId),
-								AggregateType: utils.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_notification"),
+								AggregateId:   aggregateId,
+								AggregateType: aggregateType,
 								EventType:     events.EventType(1),
 								Data:          dataBytes,
 							})

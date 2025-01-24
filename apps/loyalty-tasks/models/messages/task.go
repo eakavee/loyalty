@@ -8,6 +8,5 @@ type BirthdayRange struct {
 type EventData struct {
 	OrgId         string         `json:"org_id"`
 	MemberId      *string        `json:"member_id,omitempty"`
-	EventType     string         `json:"event_type"`
 	BirthdayRange *BirthdayRange `json:"birthday_range,omitempty"`
 }

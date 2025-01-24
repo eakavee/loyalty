@@ -16,7 +16,7 @@ import (
 
 func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.EventEnvelope) error {
 	// Get OrgId and MemberId from event data
-	slog.Info(fmt.Sprintf("received event data %s", string(event.EventData)))
+	slog.Info(fmt.Sprintf("SendBirthdayNotificationWorker received event data %s", string(event.EventData)))
 
 	type BirthdayRange struct {
 		Start int64 `json:"start"`
@@ -26,7 +26,6 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 	type EventData struct {
 		OrgId         string         `json:"org_id"`
 		MemberId      *string        `json:"member_id,omitempty"`
-		EventType     string         `json:"event_type"`
 		BirthdayRange *BirthdayRange `json:"birthday_range,omitempty"`
 	}
 
@@ -47,9 +46,10 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 
 	orgRepo := repositories.GetProgramRepository()
 	taskRepo := repositories.GetTaskRepository()
+	memberIdentifierKey := fmt.Sprintf("%s#member#%s#%s", constants.MEMBER_BIRTHDAY, "BIRTHDAY_NOTIFICATION", *memberId)
 
 	// Update org birthday task status to IN_PROGRESS
-	updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.PENDING, constants.IN_PROGRESS)
+	updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, orgId, memberIdentifierKey, constants.PENDING, constants.IN_PROGRESS)
 	if updateTaskError != nil {
 		slog.Error("Update member birthday task status failed", "error", updateTaskError)
 		return nil
@@ -64,7 +64,7 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 	if org == nil || !org.Enabled {
 		slog.Info("Organization not found or not active", "orgId", orgId)
 		// Update member task status to CANCELLED
-		updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.CANCELLED)
+		updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, orgId, memberIdentifierKey, constants.IN_PROGRESS, constants.CANCELLED)
 		if updateTaskError != nil {
 			slog.Error("Update FAILED member birthday task status error", "error", updateTaskError)
 			return updateTaskError
@@ -90,9 +90,9 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 		}
 
 		if member == nil || member.Email == "" || member.DOB == nil {
-			slog.Error("Member email or DOB is missing", "memberId", memberId)
+			slog.Error("Member email or DOB is missing", "memberId", *memberId)
 			// Update member task status to CANCELLED
-			updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.CANCELLED)
+			updateTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, orgId, memberIdentifierKey, constants.IN_PROGRESS, constants.CANCELLED)
 			if updateTaskError != nil {
 				slog.Error("Update FAILED member birthday task status error", "error", updateTaskError)
 				return updateTaskError
@@ -136,7 +136,7 @@ func SendBirthdayNotificationWorker(ctx context.Context, event eventstreaming.Ev
 
 	// Update member task status to COMPLETED
 	slog.Info("COMPLETING member birthday task", "orgId", orgId, "memberId", memberId)
-	updateCompletedTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, *memberId, constants.IN_PROGRESS, constants.COMPLETED)
+	updateCompletedTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, orgId, memberIdentifierKey, constants.IN_PROGRESS, constants.COMPLETED)
 	if updateCompletedTaskError != nil {
 		slog.Error("Update COMPLETED member birthday task status error", "error", updateCompletedTaskError)
 	}

@@ -80,13 +80,22 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32,
 	filteredRewardRules := make([]models.RewardRule, 0)
 
 	for _, reward := range rewardRules {
-		_, found := memberRewardMap[reward.ID]
+		memberReward, found := memberRewardMap[reward.ID]
 		if reward.EventType != nil && *reward.EventType != "" && *reward.EventType != constants.NONE && !found {
 			continue // Skip if association not found
 		}
 		if reward.EventType == nil || *reward.EventType == "" || *reward.EventType == constants.NONE {
 			if reward.PointsRequired != nil && *reward.PointsRequired > balance {
 				continue // Skip if points are insufficient
+			}
+		}
+
+		// to show personalized reward expiry date
+		if found && memberReward.IsActive && memberReward.ExpiresAt != nil {
+			reward.Expiry = &models.ExpiryOption{
+				DateRange: models.DateRange{
+					EndDate: memberReward.ExpiresAt,
+				},
 			}
 		}
 

@@ -77,29 +77,6 @@ func (r MemberRewardRepository) CreateMemberReward(ctx context.Context, input in
 	return memberReward, nil
 }
 
-func (r MemberRewardRepository) BatchCreateMembersReward(ctx context.Context, memberRewards []inputs.CreateMemberReward) error {
-	now := time.Now().UnixMilli()
-
-	items := make([]dynago.AttributeRecord, len(memberRewards))
-
-	for i, mr := range memberRewards {
-		items[i] = map[string]dynago.Attribute{
-			"pk":           dynago.StringValue(fmt.Sprintf("loyaltymember#%s", mr.MemberID)),
-			"sk":           dynago.StringValue(fmt.Sprintf("rewardrule#%s", mr.RewardRuleID)),
-			"memberId":     dynago.StringValue(mr.MemberID),
-			"awardedAt":    dynago.NumberValue(now),
-			"rewardRuleID": dynago.StringValue(mr.RewardRuleID),
-			"isActive":     dynago.BoolValue(true),
-			"isClaimed":    dynago.BoolValue(false),
-		}
-		if mr.ExpiresAt != nil {
-			items[i]["expiresAt"] = dynago.NumberValue(*mr.ExpiresAt)
-		}
-	}
-
-	return db.BatchWriteItems(ctx, items)
-}
-
 func (r MemberRewardRepository) UpdateMemberReward(ctx context.Context, memberReward models.MemberReward, input inputs.UpdateMemberReward) (*models.MemberReward, error) {
 	memberReward.IsClaimed = input.IsClaimed
 

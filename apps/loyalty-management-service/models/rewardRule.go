@@ -18,7 +18,7 @@ type RewardRule struct {
 	IsActive              bool                    `json:"isActive" dynamodbav:"isActive"`
 	MaxRedemptionPerOrder *int16                  `json:"maxRedemptionPerOrder" dynamodbav:"maxRedemptionPerOrder,omitempty"`
 	MinimumSpend          *float32                `json:"minimumSpend" dynamodbav:"minimumSpend,omitempty"`
-	Expiry                *DateRange              `json:"expiry" dynamodbav:"expiry,omitempty"`
+	Expiry                *ExpiryOption           `json:"expiry" dynamodbav:"expiry,omitempty"`
 }
 
 type DiscountAmount struct {

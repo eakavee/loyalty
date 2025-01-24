@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"oolio/loyalty-management-service/constants"
@@ -10,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/oolio-group/dynago"
 )
 
@@ -25,43 +27,23 @@ func GetTaskRepository() *TaskRepository {
 	return taskInstance
 }
 
-func (r TaskRepository) CreateMemberTask(ctx context.Context, status constants.TaskStatus, taskType constants.TaskType, orgId string, memberId string, executedAt int64) (*models.Task, error) {
-	// Set the time to execute task
-	pk := dynago.StringValue("TASKS")
-	sk := dynago.StringValue(fmt.Sprintf("%s#%d#member#%s", string(status), executedAt, memberId))
-
-	task := &models.Task{
-		Status:     status,
-		ExecutedAt: executedAt,
-	}
-
-	gs1pk := fmt.Sprintf("org#%s", orgId)
-	gs1sk := fmt.Sprintf("%s#member#%s", string(taskType), memberId)
-	indices := models.BaseModel{
-		Gs1pk: &gs1pk,
-		Gs1sk: &gs1sk,
-	}
-
-	task.BaseModel = indices
-
-	if err := db.PutItem(ctx, pk, sk, task); err != nil {
-		return nil, err
-	}
-
-	return task, nil
-}
-
 func (r TaskRepository) BatchCreateMemberTasks(ctx context.Context, memberTasks []inputs.CreateMemberTask) error {
 
 	items := make([]dynago.AttributeRecord, len(memberTasks))
 
 	for i, t := range memberTasks {
 		items[i] = map[string]dynago.Attribute{
-			"pk":         dynago.StringValue("TASKS"),
-			"sk":         dynago.StringValue(fmt.Sprintf("%s#%d#member#%s", string(t.Status), t.ExecutedAt, t.MemberID)),
-			"gs1pk":      dynago.StringValue(fmt.Sprintf("org#%s", t.OrgID)),
-			"gs1sk":      dynago.StringValue(fmt.Sprintf("%s#member#%s", t.TaskType, t.MemberID)),
-			"status":     dynago.StringValue(t.Status),
+			"pk":     dynago.StringValue("TASKS"),
+			"sk":     dynago.StringValue(t.TaskIdentifierKey),
+			"gs1pk":  dynago.StringValue(fmt.Sprintf("org#%s", t.OrgID)),
+			"gs1sk":  dynago.StringValue(t.MemberIdentifierKey),
+			"status": dynago.StringValue(t.Status),
+			"data": &types.AttributeValueMemberM{
+				Value: map[string]dynago.Attribute{
+					"startDate": dynago.NumberValue(t.Data.StartDate),
+					"endDate":   dynago.NumberValue(t.Data.EndDate),
+				},
+			},
 			"executedAt": dynago.NumberValue(t.ExecutedAt),
 		}
 	}
@@ -188,8 +170,13 @@ func (r TaskRepository) UpdateOrgTaskStatus(ctx context.Context, taskType consta
 		return err
 	}
 
-	if task == nil || task.Status != prevStatus {
-		slog.Info("Org task not found or changed", "task", task.Sk)
+	if task == nil {
+		slog.Info("Org task not found", "orgId", orgId)
+		return nil
+	}
+
+	if task.Status != prevStatus {
+		slog.Info("Org task changed", "task", task.Sk)
 		return nil
 	}
 
@@ -202,7 +189,7 @@ func (r TaskRepository) UpdateOrgTaskStatus(ctx context.Context, taskType consta
 	return db.TransactItems(ctx, deleteItem, putItem)
 }
 
-func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string, memberId string, taskType constants.TaskType) (*models.Task, error) {
+func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string, memberIdentifierKey string) (*models.Task, error) {
 	now := time.Now()
 	year, month := now.Year(), now.Month()
 	// Calculate value for the start date of month
@@ -211,7 +198,7 @@ func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string,
 	conditions := "gs1pk = :gs1pk AND gs1sk = :gs1sk"
 	values := map[string]dynago.Attribute{
 		":gs1pk":      dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":gs1sk":      dynago.StringValue(fmt.Sprintf("%s#member#%s", string(taskType), memberId)),
+		":gs1sk":      dynago.StringValue(memberIdentifierKey),
 		":executedAt": dynago.NumberValue(firstDateOfMonth.UnixMilli()),
 	}
 	var out []models.Task
@@ -231,15 +218,20 @@ func (r TaskRepository) GetMemberBirthdayTask(ctx context.Context, orgId string,
 	return &out[0], nil
 }
 
-func (r TaskRepository) UpdateMemberBirthdayTaskStatus(ctx context.Context, taskType constants.TaskType, orgId string, memberId string, prevStatus constants.TaskStatus, newStatus constants.TaskStatus) error {
-	task, err := r.GetMemberBirthdayTask(ctx, orgId, memberId, taskType)
+func (r TaskRepository) UpdateMemberBirthdayTaskStatus(ctx context.Context, orgId string, memberIdentifierKey string, prevStatus constants.TaskStatus, newStatus constants.TaskStatus) error {
+	task, err := r.GetMemberBirthdayTask(ctx, orgId, memberIdentifierKey)
 	if err != nil {
 		slog.Error("Get org task failed", "error", err)
 		return err
 	}
 
-	if task == nil || task.Status != prevStatus {
-		slog.Info("Member task not found or change", "task", task.Sk)
+	if task == nil {
+		slog.Info("Member task not found", "member", memberIdentifierKey)
+		return errors.New("member task not found to keep processing")
+	}
+
+	if string(task.Status) != string(prevStatus) {
+		slog.Info("Member task was changed", "member", memberIdentifierKey, "currentStatus", task.Status)
 		return nil
 	}
 

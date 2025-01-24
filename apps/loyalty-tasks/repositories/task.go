@@ -30,38 +30,38 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	year, month, day := now.Year(), now.Month(), now.Day()
 	// Calculate value for the start of today
 	firstTimeOfToday := time.Date(year, month, day, 0, 0, 0, 0, time.UTC).UnixMilli()
-	// Calculate the last day of previous month
-	endOfLastMonth := time.Date(year, month, 0, 0, 0, 0, 0, time.UTC).UnixMilli()
+	// Calculate the last day of this month
+	endOfCurrentMonth := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC).UnixMilli()
 	// Calculate the first day of the next month
 	firstOfNextMonth := time.Date(year, month+1, 1, 0, 0, 0, 0, time.UTC).UnixMilli()
 	// Calculate the end of the next month by setting day to zero of the month after next
 	endOfNextMonth := time.Date(year, month+2, 0, 23, 59, 59, 999, time.UTC).UnixMilli()
 
 	pk := dynago.StringValue("TASKS")
-	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), endOfLastMonth, orgId))
+	sk := dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(status), endOfCurrentMonth, orgId))
 
 	// Override CANCELLED, FAILED to PENDING, do nothing if task is PENDING, IN_PROGRESS, COMPLETED
 	var existTasks []models.Task
 	input := []dynago.AttributeRecord{
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.PENDING), endOfLastMonth, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.PENDING), endOfCurrentMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.IN_PROGRESS), endOfLastMonth, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.IN_PROGRESS), endOfCurrentMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.COMPLETED), endOfLastMonth, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.COMPLETED), endOfCurrentMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.FAILED), endOfLastMonth, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.FAILED), endOfCurrentMonth, orgId)),
 		},
 		{
 			"pk": dynago.StringValue("TASKS"),
-			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.CANCELLED), endOfLastMonth, orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("%s#%d#org#%s", string(constants.CANCELLED), endOfCurrentMonth, orgId)),
 		},
 	}
 

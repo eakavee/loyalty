@@ -7,7 +7,6 @@ import (
 	"oolio/loyalty-tasks/constants"
 	"oolio/loyalty-tasks/models"
 	"oolio/loyalty-tasks/repositories"
-	"time"
 
 	"github.com/peterbourgon/ff/v4"
 )
@@ -47,15 +46,11 @@ func OrgScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 					}
 
 					if len(rewardRules) > 0 {
-						rewardRule := rewardRules[0]
-						isTrue := true
 						// Create pending task of organization while reward rule is active and not expiry
-						if rewardRule.IsActive == isTrue && (rewardRule.Expiry == nil || *rewardRule.Expiry.EndDate > time.Now().Unix()) {
-							_, error := taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
-							if error != nil {
-								slog.Error("Create org task failed", "error", error)
-								continue
-							}
+						_, error := taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
+						if error != nil {
+							slog.Error("Create org task failed", "error", error)
+							continue
 						}
 					}
 				}

@@ -17,7 +17,7 @@ type CreateRewardRuleInput struct {
 	IsActive              bool                    `json:"isActive" validate:"required"`
 	MaxRedemptionPerOrder *int16                  `json:"maxRedemptionPerOrder,omitempty" validate:"omitempty"`
 	MinimumSpend          *float32                `json:"minimumSpend,omitempty" validate:"omitempty"`
-	Expiry                *models.DateRange       `json:"expiry,omitempty" validate:"omitempty"`
+	Expiry                *models.ExpiryOption    `json:"expiry,omitempty" validate:"omitempty"`
 }
 
 type UpdateRewardRuleInput struct {
@@ -32,7 +32,7 @@ type UpdateRewardRuleInput struct {
 	IsActive              bool                    `json:"isActive"`
 	MaxRedemptionPerOrder *int16                  `json:"maxRedemptionPerOrder,omitempty" validate:"omitempty"`
 	MinimumSpend          *float32                `json:"minimumSpend,omitempty" validate:"omitempty"`
-	Expiry                *models.DateRange       `json:"expiry,omitempty" validate:"omitempty"`
+	Expiry                *models.ExpiryOption    `json:"expiry,omitempty" validate:"omitempty"`
 }
 
 type DiscountAmount struct {

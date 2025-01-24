@@ -103,7 +103,7 @@ func createRewardRules(w http.ResponseWriter, r *http.Request) {
 	input.Payload = payload
 	rewardRules, err := repo.CreateRewardRule(ctx, orgId, input)
 
-	if input.RewardType == string(constants.BIRTHDAY) {
+	if input.EventType != nil && *input.EventType == constants.BIRTHDAY {
 		// Create org birthday task
 		taskRepo := repositories.GetTaskRepository()
 		taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
@@ -176,15 +176,17 @@ func updateRewardRules(w http.ResponseWriter, r *http.Request) {
 	}
 	input.Payload = payload
 
-	rewardRule, err = repo.UpdateRewardRule(ctx, rewardRule, input)
+	currentRewardRuleActivated := rewardRule.IsActive
+	_, err = repo.UpdateRewardRule(ctx, rewardRule, input)
 
-	if input.RewardType == string(constants.BIRTHDAY) {
+	if input.EventType != nil && *input.EventType == constants.BIRTHDAY {
 		taskRepo := repositories.GetTaskRepository()
-		if !rewardRule.IsActive && input.IsActive {
+		slog.Info("Check reward rule and update task", "rewardRule", rewardRule, "input", input, "currentRewardRuleActivated", currentRewardRuleActivated)
+		if !currentRewardRuleActivated && input.IsActive {
 			// Create org birthday task when re-active birthday reward
 			slog.Info("Create org birthday task when enable birthday reward", "org", orgId)
 			taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
-		} else if rewardRule.IsActive && !input.IsActive {
+		} else if currentRewardRuleActivated && !input.IsActive {
 			// Cancel org birthday task when de-active birthday reward
 			slog.Info("Cancel org birthday task when de-active birthday reward", "org", orgId)
 			taskRepo.UpdateOrgTaskStatus(ctx, constants.MEMBER_BIRTHDAY, orgId, constants.PENDING, constants.CANCELLED)

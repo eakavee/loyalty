@@ -18,7 +18,7 @@ import (
  * to create tasks for members with birthday within the range from the specific organization.
  */
 func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnvelope) error {
-	slog.Info(fmt.Sprintf("received event data %s", string(event.EventData)))
+	slog.Info(fmt.Sprintf("ScanMemberBirthdayWorker received event data %s", string(event.EventData)))
 
 	// TODO: Move struct to a separate file
 	type BirthdayRange struct {
@@ -29,7 +29,6 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 	type EventData struct {
 		OrgId         string         `json:"org_id"`
 		MemberId      *string        `json:"member_id,omitempty"`
-		EventType     string         `json:"event_type"`
 		BirthdayRange *BirthdayRange `json:"birthday_range,omitempty"`
 	}
 
@@ -42,9 +41,6 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 	}
 
 	orgId := eventData.OrgId
-	// start := time.Unix(eventData.BirthdayRange.Start, 0)
-	endDate := time.Unix(eventData.BirthdayRange.End, 0)
-
 	orgRepo := repositories.GetProgramRepository()
 	memberRepo := repositories.GetMemberRepository()
 	taskRepo := repositories.GetTaskRepository()
@@ -73,6 +69,24 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 		return nil
 	}
 
+	startDateInUTC := time.UnixMilli(eventData.BirthdayRange.Start)
+	endDateInUTC := time.UnixMilli(eventData.BirthdayRange.End)
+
+	// Convert to end of date in org timezone. Hardcode Sydney time for now
+	orgTzLocation, err := time.LoadLocation("Australia/Sydney") // TODO: Get org timezone
+	if err != nil {
+		fmt.Println("Error loading location:", err)
+		return err
+	}
+
+	startDateYear, startDateMonth, startDateDay := startDateInUTC.Date()
+	startDateHour, startDateMin, startDateSec := startDateInUTC.Clock()
+	endDateYear, endDateMonth, endDateDay := endDateInUTC.Date()
+	endDateHour, endDateMin, endDateSec := endDateInUTC.Clock()
+
+	startDateInOrgTz := time.Date(startDateYear, startDateMonth, startDateDay, startDateHour, startDateMin, startDateSec, startDateInUTC.Nanosecond(), orgTzLocation)
+	endDateInOrgTz := time.Date(endDateYear, endDateMonth, endDateDay, endDateHour, endDateMin, endDateSec, endDateInUTC.Nanosecond(), orgTzLocation)
+
 	rewardRepo := repositories.GetRewardRuleRepository()
 	rewardRules, getRewardError := rewardRepo.GetRewardRuleByType(ctx, orgId, constants.BIRTHDAY)
 	if getRewardError != nil {
@@ -85,7 +99,6 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 		slog.Info("Unlocking birthday reward for members", "rewardRule", rewardRule)
 
 		var nextCursor string
-		memberRewardRepo := repositories.GetMemberRewardRepository()
 
 		// Get the current time
 		currentTime := time.Now()
@@ -103,7 +116,6 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 				break // No more members
 			}
 
-			memberRewards := []inputs.CreateMemberReward{}
 			memberTasks := []inputs.CreateMemberTask{}
 
 			slog.Info("Looping through members", "number", len(members.Items))
@@ -112,72 +124,58 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 				dobTime := time.UnixMilli(*member.DOB)
 				registeredTime := time.UnixMilli(member.CreatedAt)
 
-				unlockRewardDate := time.Date(
-					currentTime.Year(),
-					currentTime.Month(),
-					dobTime.Day(), // Use the day from dobTime
-					0,
-					0,
-					0,
-					0,
-					time.UTC,
-				)
-
 				// Unlock reward to members have birthday in current month (but not registered in current month of this year)
-				if dobTime.Month() == endDate.Month() && (registeredTime.Year() != endDate.Year() || registeredTime.Month() != endDate.Month()) {
-					endOfMonthMillis := endDate.UnixMilli()
-					// Build member rewards
-					memberRewards = append(memberRewards, inputs.CreateMemberReward{
-						MemberID:     member.ID,
-						RewardRuleID: rewardRule.ID,
-						ExpiresAt:    &endOfMonthMillis,
+				if dobTime.Month() == endDateInUTC.Month() && (registeredTime.Year() != endDateInUTC.Year() || registeredTime.Month() != endDateInUTC.Month()) {
+					// Build list of member tasks to unlock reward and send the email
+					memberTasks = append(memberTasks, inputs.CreateMemberTask{
+						OrgID:               orgId,
+						TaskIdentifierKey:   fmt.Sprintf("%s#%d#member#%s#%s", string(constants.PENDING), startDateInUTC.UnixMilli(), "BIRTHDAY_UNLOCK", member.ID),
+						MemberIdentifierKey: fmt.Sprintf("%s#member#%s#%s", constants.MEMBER_BIRTHDAY, "BIRTHDAY_UNLOCK", member.ID),
+						Status:              string(constants.PENDING),
+						TaskType:            string(constants.MEMBER_BIRTHDAY),
+						ExecutedAt:          currentTime.UnixMilli(),
+						Data: &inputs.TaskData{
+							StartDate: startDateInOrgTz.UnixMilli(),
+							EndDate:   endDateInOrgTz.UnixMilli(),
+						},
 					})
-
-					// Adjust for the previous day
-					unlockRewardDate = unlockRewardDate.AddDate(0, 0, -1)
-
-					// Set the time to 23:00 UTC (9AM UTC+10 next day)
-					birthdayExecutedAt := time.Date(
-						unlockRewardDate.Year(),
-						unlockRewardDate.Month(),
-						unlockRewardDate.Day(),
-						23,
-						0,
-						0,
-						0,
-						time.UTC,
-					)
 
 					// Build list of member tasks to Send birthday notifications (only to members with birthdays today or in the future)
 					if dobTime.Month() > currentTime.Month() || dobTime.Day() >= currentTime.Day() {
+						birthdayNotifDate := time.Date(
+							endDateInUTC.Year(),
+							dobTime.Month(),
+							dobTime.Day(), // Use the day from dobTime
+							0,             // TODO: Consider the time to send happy birthday email
+							0,
+							0,
+							0,
+							time.UTC, // TODO: Convert to org timezone
+						)
+
 						memberTasks = append(memberTasks, inputs.CreateMemberTask{
-							OrgID:      orgId,
-							MemberID:   member.ID,
-							Status:     string(constants.PENDING),
-							TaskType:   string(constants.MEMBER_BIRTHDAY),
-							ExecutedAt: birthdayExecutedAt.UnixMilli(),
+							OrgID:               orgId,
+							TaskIdentifierKey:   fmt.Sprintf("%s#%d#member#%s#%s", string(constants.PENDING), birthdayNotifDate.UnixMilli(), "BIRTHDAY_NOTIFICATION", member.ID),
+							MemberIdentifierKey: fmt.Sprintf("%s#member#%s#%s", constants.MEMBER_BIRTHDAY, "BIRTHDAY_NOTIFICATION", member.ID),
+							Status:              string(constants.PENDING),
+							TaskType:            string(constants.MEMBER_BIRTHDAY),
+							ExecutedAt:          birthdayNotifDate.UnixMilli(),
+							Data: &inputs.TaskData{
+								StartDate: birthdayNotifDate.UnixMilli(),
+								EndDate:   birthdayNotifDate.UnixMilli(),
+							},
 						})
 					}
 				}
 
 			}
 
-			if len(memberRewards) > 0 {
-				// Unlock reward for all members
-				slog.Info("Unlocking member birthday", "number", len(memberRewards))
-				unlockRewardError := memberRewardRepo.BatchCreateMembersReward(ctx, memberRewards)
-				if unlockRewardError != nil {
-					slog.Error("Unlock reward failed", "error", unlockRewardError)
+			if len(memberTasks) > 0 {
+				createMemberTaskError := taskRepo.BatchCreateMemberTasks(ctx, memberTasks) // Task to send birthday email
+				if createMemberTaskError != nil {
+					slog.Error("Create member birthday tasks failed", "error", createMemberTaskError)
 					// FIXME: attempt retry should this happen
-					return unlockRewardError
-				} else {
-					slog.Info("Creating member birthday task", "number", len(memberTasks))
-					createMemberTaskError := taskRepo.BatchCreateMemberTasks(ctx, memberTasks) // Task to send birthday email
-					if createMemberTaskError != nil {
-						slog.Error("Create member birthday tasks failed", "error", createMemberTaskError)
-						// FIXME: attempt retry should this happen
-						return createMemberTaskError
-					}
+					return createMemberTaskError
 				}
 			}
 

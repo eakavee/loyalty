@@ -29,3 +29,13 @@ export type DateRange = {
   startDate?: number;
   endDate?: number;
 };
+
+export type ExpiryOption = {
+  dynamicOption?: string;
+} & DateRange;
+
+export type ExpiryOptions =
+  | 'NO_EXPIRY'
+  | 'SPECIFIC_DATE'
+  | 'DATE_RANGE'
+  | 'BIRTHDAY_MONTH';

@@ -10,6 +10,7 @@ import {
   AmountType,
   DateRange,
   EventType,
+  ExpiryOptions,
   Location,
   Program,
   RedeemableItem,
@@ -28,8 +29,10 @@ interface Props {
   showModal: boolean;
   onHide: () => void;
   orgId: string;
+  eventType?: EventType;
   isEventBased?: boolean;
   disableEdit?: boolean;
+  expiryOptions?: Array<ExpiryOptions>;
 }
 
 const formatDiscountAmount = (amount: number, amountType: AmountType) => {
@@ -43,10 +46,7 @@ const formatMaxDiscount = (maxDiscount: number) => {
 };
 
 // Optimize product list formatting
-const useProductListFormatter = (
-  allProducts: Array<{ value: string; label: string }>,
-  getProductName: (refId: string) => string,
-) => {
+const useProductListFormatter = (getProductName: (refId: string) => string) => {
   return useCallback(
     (products: Array<RedeemableItem>) => {
       const productNames = products.map(product =>
@@ -70,11 +70,11 @@ const useProductListFormatter = (
 
 function formatExpirationDate(expiry: DateRange) {
   if (expiry.startDate && expiry.endDate) {
-    return `between ${formatEpochToDateString(
+    return ` between ${formatEpochToDateString(
       expiry.startDate,
     )} and ${formatEpochToDateString(expiry.endDate)}`;
   } else if (!expiry.startDate && expiry.endDate) {
-    return `before ${formatEpochToDateString(expiry.endDate)}`;
+    return ` before ${formatEpochToDateString(expiry.endDate)}`;
   }
 }
 
@@ -101,7 +101,7 @@ const generateDescription = ({
         amount,
         amountType,
       )} discount${formatMaxDiscount(maxDiscount)} on your order${
-        expiry ? ` when redeemed ${formatExpirationDate(expiry)}.` : ''
+        expiry ? ` when redeemed${formatExpirationDate(expiry) || ''}.` : ''
       }`;
 
     case RewardType.DISCOUNT_PRODUCT:
@@ -110,11 +110,13 @@ const generateDescription = ({
         amountType,
       )} discount on ${formatProductList(products)}${formatMaxDiscount(
         maxDiscount,
-      )} ${expiry ? `when redeemed ${formatExpirationDate(expiry)}.` : ''}`;
+      )} ${
+        expiry ? `when redeemed${formatExpirationDate(expiry) || ''}.` : ''
+      }`;
 
     case RewardType.DISCOUNT_FREE_ITEM:
       return `Get free ${formatProductList(products)} ${
-        expiry ? `when redeemed ${formatExpirationDate(expiry)}.` : ''
+        expiry ? `when redeemed${formatExpirationDate(expiry) || ''}.` : ''
       }`;
 
     default:
@@ -131,8 +133,10 @@ export default function RewardRuleModal(props: Props) {
     onHide,
     program,
     orgId,
+    eventType,
     isEventBased = false,
     disableEdit = false,
+    expiryOptions,
   } = props;
   const [showSelectionModal, setShowSelectionModal] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -166,7 +170,7 @@ export default function RewardRuleModal(props: Props) {
   useEffect(() => {
     const defaultValues = {
       isActive: true,
-      eventType: isEventBased ? EventType.SIGN_UP : EventType.NONE,
+      eventType: isEventBased ? eventType : EventType.NONE,
       maxRedemptionPerOrder: isEventBased ? 1 : undefined,
       locations: allLocations.map(location => location.posLocationId),
       expiry: selectedRule?.expiry,
@@ -178,7 +182,7 @@ export default function RewardRuleModal(props: Props) {
     } else {
       methods.reset(defaultValues);
     }
-  }, [methods, selectedRule, isEventBased, allLocations, showModal]);
+  }, [methods, selectedRule, eventType, isEventBased, allLocations, showModal]);
 
   const onHandleDismiss = () => {
     if (!showSelectionModal) {
@@ -251,10 +255,7 @@ export default function RewardRuleModal(props: Props) {
   };
 
   const getProductNameFunc = getProductName(allProducts);
-  const formatProductList = useProductListFormatter(
-    allProducts,
-    getProductNameFunc,
-  );
+  const formatProductList = useProductListFormatter(getProductNameFunc);
 
   const descriptionRef = useRef('');
 
@@ -329,6 +330,7 @@ export default function RewardRuleModal(props: Props) {
             ruleType={rewardType}
             program={program}
             isEventBased={isEventBased}
+            expiryOptions={expiryOptions}
           />
         ) : (
           <SelectProducts

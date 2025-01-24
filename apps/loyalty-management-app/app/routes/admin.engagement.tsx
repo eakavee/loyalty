@@ -1,7 +1,5 @@
 import {
-  ButtonText,
   InputToggle,
-  ScreenFooter,
   Section,
   showNotification,
 } from '@oolio-group/design-ui-react';
@@ -22,6 +20,7 @@ import { processAuth } from '~/services/authentication.server';
 import { loader as adminLoader } from './admin';
 import { getEventRewardRule } from '~/services/reward-rules.server';
 import ToggleableInfoCard from '~/components/ToggleableInfoCard/EngagementRewardRow';
+import styles from '~/styles/admin.engagement.module.css';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Engagement' }];
@@ -38,8 +37,13 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
 
 export default function EngagementSettings() {
   const { orgId, rewardRule } = useLoaderData<typeof loader>();
-  const [showRuleModal, setShowRuleModal] = useState(false);
-  const [enableSignUp, setEnableSignUp] = useState<boolean>(false);
+  const [showRewardModal, setShowRewardModal] = useState<
+    Partial<Record<EventType, boolean>>
+  >({});
+  const [enableRewards, setEnableRewards] = useState<
+    Partial<Record<EventType, boolean>>
+  >({});
+
   const [message, setMessage] = useState<string>('');
   const { data, ...fetcher } = useFetcher();
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
@@ -48,7 +52,10 @@ export default function EngagementSettings() {
     ?.program as Program;
 
   useEffect(() => {
-    setEnableSignUp(rewardRule?.[EventType.SIGN_UP]?.isActive ?? false);
+    setEnableRewards({
+      [EventType.SIGN_UP]: !!rewardRule?.[EventType.SIGN_UP]?.isActive,
+      [EventType.BIRTHDAY]: !!rewardRule?.[EventType.BIRTHDAY]?.isActive,
+    });
   }, [rewardRule]);
 
   useEffect(() => {
@@ -75,9 +82,13 @@ export default function EngagementSettings() {
   }, [data, message]);
 
   const onCreateRewardRule = (data: RewardRule) => {
+    if (!data) {
+      return;
+    }
+
     try {
       fetcher.submit(
-        { ...data, isActive: enableSignUp },
+        { ...data, isActive: true },
         {
           method: 'POST',
           action: `/admin/reward-rules/action/create?orgId=${orgId}`,
@@ -86,7 +97,7 @@ export default function EngagementSettings() {
       );
       if (fetcher.state === 'idle') {
         setMessage('Reward created successfully!');
-        setShowRuleModal(false);
+        setShowRewardModal({});
       }
     } catch (error) {
       showNotification({
@@ -97,22 +108,19 @@ export default function EngagementSettings() {
     }
   };
 
-  const onUpdateRewardRule = (data: RewardRule | undefined) => {
+  const onUpdateRewardRule = (data: RewardRule) => {
     if (!data) {
       return;
     }
     try {
-      fetcher.submit(
-        { ...data, isActive: enableSignUp },
-        {
-          method: 'PUT',
-          action: `/admin/reward-rules/${data.id}/action/update?orgId=${orgId}`,
-          encType: 'application/json',
-        },
-      );
+      fetcher.submit(data, {
+        method: 'PUT',
+        action: `/admin/reward-rules/${data.id}/action/update?orgId=${orgId}`,
+        encType: 'application/json',
+      });
       if (fetcher.state === 'idle') {
         setMessage('Reward updated successfully!');
-        setShowRuleModal(false);
+        setShowRewardModal({});
       }
     } catch (error) {
       showNotification({
@@ -123,82 +131,131 @@ export default function EngagementSettings() {
     }
   };
 
-  const onToggleSignup = () => {
-    setEnableSignUp(!enableSignUp);
-    if (!rewardRule?.[EventType.SIGN_UP]) {
-      setShowRuleModal(true);
+  const onShowHideRewardModal = (type: EventType) => {
+    const newModalState = !showRewardModal[type];
+    // Show/Hide reward modal
+    setShowRewardModal(prevState => ({
+      ...prevState,
+      [type]: newModalState,
+    }));
+
+    // Disable reward when hide reward modal without doing 1st setup
+    if (!newModalState && !rewardRule?.[type]) {
+      setEnableRewards(prevState => ({
+        ...prevState,
+        [type]: false,
+      }));
     }
   };
 
-  const onHideSignUpModal = () => {
-    setShowRuleModal(false);
-    if (!rewardRule?.[EventType.SIGN_UP]) {
-      setEnableSignUp(false);
+  const onToogleReward = (type: EventType) => {
+    const newEventState = !enableRewards[type];
+    setEnableRewards(prevState => ({
+      ...prevState,
+      [type]: !prevState[type],
+    }));
+
+    const rule = rewardRule?.[type];
+    // Show Reward Modal at first time setup reward
+    if (!rule) {
+      setShowRewardModal(prevState => ({
+        ...prevState,
+        [type]: !prevState?.[type],
+      }));
+    } else {
+      // Enable/Disable existing rewards immediately
+      onUpdateRewardRule({ ...rule, isActive: newEventState });
     }
   };
 
   return (
-    <Layout
-      data-test-id="layout-engagement-settings"
-      title="Engagement"
-      footer={
-        <ScreenFooter
-          rhs={
-            <ButtonText
-              label="Save"
-              buttonStyle="positive"
-              type="button"
-              loading={fetcher.state !== 'idle'}
-              disabled={
-                enableSignUp === (rewardRule?.[EventType.SIGN_UP] ?? false)
-              }
-              data-test-id="btn-program-save"
-              onClick={() =>
-                onUpdateRewardRule(rewardRule?.[EventType.SIGN_UP])
-              }
-            />
-          }
-        />
-      }
-    >
+    <Layout data-test-id="layout-engagement-settings" title="Engagement">
       <Section
         id="main-section"
         title="Engagement Rewards"
         subtitle="Create rewards to engage members at moments like sign-up and birthdays."
         data-test-id="section-reward-rule"
       >
-        <InputToggle
-          id="toggle-signup-reward"
-          title="Sign Up Rewards"
-          subtitle="When enabled, your members will receive a reward on enrollment."
-          type="switch"
-          onToggle={onToggleSignup}
-          state={enableSignUp ? 'on' : 'off'}
-        />
-        {rewardRule?.[EventType.SIGN_UP] != undefined ? (
-          <ToggleableInfoCard
-            title={rewardRule?.[EventType.SIGN_UP]?.name}
-            description={rewardRule?.[EventType.SIGN_UP]?.description}
-            onAction={() => {
-              setShowRuleModal(prevState => !prevState);
-            }}
-          />
-        ) : null}
-        <RewardRuleModal
-          selectedRule={rewardRule?.[EventType.SIGN_UP]}
-          onCreateAndUpdate={
-            !rewardRule?.[EventType.SIGN_UP]
-              ? onCreateRewardRule
-              : onUpdateRewardRule
-          }
-          allLocations={locations}
-          showModal={showRuleModal}
-          program={program}
-          onHide={onHideSignUpModal}
-          orgId={orgId}
-          isEventBased={true}
-          disableEdit={!enableSignUp}
-        />
+        <div className={styles.wrapper}>
+          <div className={styles.reward}>
+            <InputToggle
+              id="toggle-signup-reward"
+              title="Sign Up Rewards"
+              subtitle="When enabled, your members will receive a reward on enrollment."
+              type="switch"
+              onToggle={() => onToogleReward(EventType.SIGN_UP)}
+              state={enableRewards[EventType.SIGN_UP] ? 'on' : 'off'}
+            />
+            {rewardRule?.[EventType.SIGN_UP] ? (
+              <ToggleableInfoCard
+                title={rewardRule?.[EventType.SIGN_UP]?.name}
+                description={rewardRule?.[EventType.SIGN_UP]?.description}
+                onAction={() => {
+                  setShowRewardModal(prevState => ({
+                    ...prevState,
+                    [EventType.SIGN_UP]: !prevState?.SIGN_UP,
+                  }));
+                }}
+              />
+            ) : null}
+            <RewardRuleModal
+              selectedRule={rewardRule?.[EventType.SIGN_UP]}
+              onCreateAndUpdate={
+                !rewardRule?.[EventType.SIGN_UP]
+                  ? onCreateRewardRule
+                  : onUpdateRewardRule
+              }
+              allLocations={locations}
+              showModal={!!showRewardModal[EventType.SIGN_UP]}
+              program={program}
+              onHide={() => onShowHideRewardModal(EventType.SIGN_UP)}
+              orgId={orgId}
+              eventType={EventType.SIGN_UP}
+              isEventBased={true}
+              disableEdit={!enableRewards[EventType.SIGN_UP]}
+            />
+          </div>
+          <div className={styles.reward}>
+            {/* Birthday rewards */}
+            <InputToggle
+              id="toggle-birthday-reward"
+              title="Birthday Rewards"
+              subtitle="When enabled, your members will receive a reward on their birthday."
+              type="switch"
+              onToggle={() => onToogleReward(EventType.BIRTHDAY)}
+              state={enableRewards[EventType.BIRTHDAY] ? 'on' : 'off'}
+            />
+            {rewardRule?.[EventType.BIRTHDAY] ? (
+              <ToggleableInfoCard
+                title={rewardRule?.[EventType.BIRTHDAY].name}
+                description={rewardRule?.[EventType.BIRTHDAY].description}
+                onAction={() => {
+                  setShowRewardModal(prevState => ({
+                    ...prevState,
+                    [EventType.BIRTHDAY]: !prevState?.BIRTHDAY,
+                  }));
+                }}
+              />
+            ) : null}
+            <RewardRuleModal
+              selectedRule={rewardRule?.[EventType.BIRTHDAY]}
+              onCreateAndUpdate={
+                !rewardRule?.[EventType.BIRTHDAY]
+                  ? onCreateRewardRule
+                  : onUpdateRewardRule
+              }
+              allLocations={locations}
+              showModal={!!showRewardModal[EventType.BIRTHDAY]}
+              program={program}
+              onHide={() => onShowHideRewardModal(EventType.BIRTHDAY)}
+              orgId={orgId}
+              eventType={EventType.BIRTHDAY}
+              isEventBased={true}
+              disableEdit={!enableRewards[EventType.BIRTHDAY]}
+              expiryOptions={['BIRTHDAY_MONTH']}
+            />
+          </div>
+        </div>
       </Section>
     </Layout>
   );

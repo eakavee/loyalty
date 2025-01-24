@@ -9,7 +9,13 @@ import {
 } from '@oolio-group/design-ui-react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { AMOUNT_TYPE, CURRENCY } from '~/constants/common';
-import { Program, AmountType, RewardRule, RewardType } from '~/models';
+import {
+  Program,
+  AmountType,
+  RewardRule,
+  RewardType,
+  ExpiryOptions,
+} from '~/models';
 import SelectMultiple from '~/components/Select/SelectMultiple';
 import { formatToDigitsStr } from '~/utils/common';
 import { SegmentControl } from '@oolio-group/design-ui-react';
@@ -40,20 +46,27 @@ const TAB_OPTIONS = [
   },
 ];
 
-const EXPIRY_PRESETS = [
-  {
+const EXPIRY_PRESETS: Record<
+  ExpiryOptions,
+  { label: string; value: ExpiryOptions }
+> = {
+  NO_EXPIRY: {
     label: 'No Expiry',
     value: 'NO_EXPIRY',
   },
-  {
+  SPECIFIC_DATE: {
     label: 'Specific Date',
     value: 'SPECIFIC_DATE',
   },
-  {
+  DATE_RANGE: {
     label: 'Date Range',
     value: 'DATE_RANGE',
   },
-];
+  BIRTHDAY_MONTH: {
+    label: 'Birthday Month',
+    value: 'BIRTHDAY_MONTH',
+  },
+};
 
 interface Props {
   onCreateAndUpdate: (data: RewardRule) => void;
@@ -62,6 +75,7 @@ interface Props {
   reference: React.RefObject<HTMLFormElement>;
   ruleType?: RewardType;
   isEventBased: boolean;
+  expiryOptions?: Array<ExpiryOptions>;
 }
 
 export default function CreateAndUpdateRewardRule(props: Props) {
@@ -72,6 +86,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
     ruleType,
     program,
     isEventBased,
+    expiryOptions = ['NO_EXPIRY', 'SPECIFIC_DATE', 'DATE_RANGE'],
   } = props;
   const {
     control,
@@ -94,8 +109,13 @@ export default function CreateAndUpdateRewardRule(props: Props) {
     if (expiryDate?.startDate && expiryDate?.endDate) {
       return 'DATE_RANGE';
     }
-    return 'NO_EXPIRY';
-  }, [expiryDate]);
+    return expiryDate?.dynamicOption || expiryOptions[0];
+  }, [
+    expiryDate?.dynamicOption,
+    expiryDate?.endDate,
+    expiryDate?.startDate,
+    expiryOptions,
+  ]);
 
   //TODO: move the form to the parent component
 
@@ -366,21 +386,29 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                 id="expiry-type"
                 value={expiryType}
                 title="Expiry"
-                options={EXPIRY_PRESETS}
+                options={expiryOptions.map(option => EXPIRY_PRESETS[option])}
                 containerStyles="inputHalf"
                 onChange={value => {
-                  if (value === 'NO_EXPIRY') {
-                    setValue('expiry', undefined); // Clear expiry for NO_EXPIRY
-                  } else if (value === 'SPECIFIC_DATE') {
-                    setValue('expiry', {
-                      startDate: undefined,
-                      endDate: new Date().setHours(23, 59, 59, 999),
-                    }); // Clear previous date values
-                  } else if (value === 'DATE_RANGE') {
-                    setValue('expiry', {
-                      startDate: new Date().setHours(0, 0, 0, 0),
-                      endDate: new Date().setHours(23, 59, 59, 999),
-                    }); // Clear range values
+                  switch (value) {
+                    case 'NO_EXPIRY':
+                      setValue('expiry', undefined);
+                      break;
+                    case 'SPECIFIC_DATE':
+                      setValue('expiry', {
+                        startDate: undefined,
+                        endDate: new Date().setHours(23, 59, 59, 999),
+                      });
+                      break;
+                    case 'DATE_RANGE':
+                      setValue('expiry', {
+                        startDate: new Date().setHours(0, 0, 0, 0),
+                        endDate: new Date().setHours(23, 59, 59, 999),
+                      });
+                      break;
+                    default:
+                      setValue('expiry', {
+                        dynamicOption: value as string,
+                      });
                   }
                 }}
               />

@@ -1,0 +1,6 @@
+kind: Kustomization
+
+namespace: oolio-loyalty-test-au
+
+resources:
+  - crons.yml
