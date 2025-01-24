@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.63
+
+### Patch Changes
+
+- [#410](https://github.com/oolio-group/loyalty/pull/410) [`3d4440d`](https://github.com/oolio-group/loyalty/commit/3d4440d40427cd10184a1a41479df1f36ff8583f) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: purge member profile cache after updating
+
 ## 0.0.62
 
 ### Patch Changes

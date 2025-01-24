@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.6
+
+### Patch Changes
+
+- [#319](https://github.com/oolio-group/loyalty/pull/319) [`db36324`](https://github.com/oolio-group/loyalty/commit/db36324c3b82043cd829080f0609ec20d48d128d) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: handle unlocking birthday reward event
+
 ## 0.0.5
 
 ### Patch Changes
