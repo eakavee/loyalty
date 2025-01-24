@@ -16,7 +16,7 @@
 #*.go docs@example.com
 
 # Oolio Loyalty
-apps/loyalty-* @theoxtillpos
+apps/loyalty-* @adityanagar10
 apps/**/package.json
 
 
@@ -27,8 +27,8 @@ apps/**/package.json
 .env.example @theoxtillpos
 
 # police dependencies; ensure security and verify need
-yarn.lock @theoxtillpos
-go.work.sum @theoxtillpos
+yarn.lock @adityanagar10
+go.work.sum @adityanagar10
 
 # UI & Styling
 *.css @redception
