@@ -1,5 +1,13 @@
 # @oolio/feedback-settings-app
 
+## 0.0.5
+
+### Patch Changes
+
+- [#412](https://github.com/oolio-group/loyalty/pull/412) [`0391f1e`](https://github.com/oolio-group/loyalty/commit/0391f1e841cde0afc7946a6be284e34300c3d6c8) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: implement feedback summaries
+
+- [#412](https://github.com/oolio-group/loyalty/pull/412) [`0391f1e`](https://github.com/oolio-group/loyalty/commit/0391f1e841cde0afc7946a6be284e34300c3d6c8) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: implement back navigation stage
+
 ## 0.0.4
 
 ### Patch Changes
