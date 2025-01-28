@@ -84,8 +84,9 @@ export const meta: MetaFunction = () => {
 
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   const orgId = params.orgId as string;
-  const { org, user } = await processAuth(request);
+  const { user, org } = await processAuth(request, params);
   const oomLocations = await getLocationsFromOOM(orgId);
+
   return json({
     locations: oomLocations?.data,
     org,

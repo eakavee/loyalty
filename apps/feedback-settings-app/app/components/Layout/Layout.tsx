@@ -1,4 +1,4 @@
-import { PropsWithChildren, useCallback } from 'react';
+import { PropsWithChildren, useCallback, useState } from 'react';
 import { useNavigate, useLocation } from '@remix-run/react';
 import {
   ButtonText,
@@ -37,6 +37,9 @@ export default function Layout({
 }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [currentOrg, setCurrentOrg] = useState<Organization>(
+    org || user?.organizations?.[0] || ({} as Organization),
+  );
   const currentPath = location.pathname;
   const orgId = org?.id;
 
@@ -71,10 +74,29 @@ export default function Layout({
     console.log('Support!');
   }, []);
 
+  const onOrgSwitch = useCallback(
+    (orgId: string | number) => {
+      const org = user?.organizations?.find(x => x.id == String(orgId));
+      if (org?.id) {
+        setCurrentOrg(org);
+        navigate(`/${org.id}/home`);
+      }
+    },
+    [navigate, user],
+  );
+
   return (
     <main className={styles.main}>
       <Navigation
-        user={{ org: org?.name || '', email: user?.email || '' }}
+        user={{ org: currentOrg?.name || '', email: user?.email || '' }}
+        switcher={{
+          options: (user?.organizations || []).map(org => ({
+            label: org.name,
+            value: org.id,
+          })),
+          selectedOption: currentOrg.id as string,
+          onSelectOption: onOrgSwitch,
+        }}
         currentPath={currentPath}
         fixedLinks={FIXED_LINKS}
         links={[]}

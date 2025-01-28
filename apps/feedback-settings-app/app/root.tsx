@@ -19,8 +19,8 @@ export const links: LinksFunction = () => [
   { rel: 'stylesheet', href: 'https://rsms.me/inter/inter.css' },
 ];
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { org } = await processAuth(request);
+export const loader = async ({ request, params }: LoaderFunctionArgs) => {
+  const { org } = await processAuth(request, params);
   const { toast, headers } = await getToast(request);
   return json({ org, toast }, { headers });
 };

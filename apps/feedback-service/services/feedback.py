@@ -7,6 +7,7 @@ from flask import current_app
 
 import json
 from collections import Counter
+import time
 
 
 class FeedbackService:
@@ -28,91 +29,148 @@ class FeedbackService:
 
     def start_session(self, order_id: str) -> Dict:
         """Start a new feedback session"""
+        timings = {}
+        start_total = time.perf_counter()
 
-        existing_feedback = self.dynamodb.get_feedback(order_id)
-        current_app.logger.info(f"existing feedback: {existing_feedback}")
-        if existing_feedback:
-            return existing_feedback
+        try:
+            # Get existing feedback
+            start_get_feedback = time.perf_counter()
+            existing_feedback = self.dynamodb.get_feedback(order_id)
+            timings["get_feedback_dynamodb"] = round(
+                (time.perf_counter() - start_get_feedback) * 1000, 2
+            )
 
-        order_details = self.oom.get_order(order_id) or {}
-        current_app.logger.info(f"order_details: {order_details}")
-        posLocationId = order_details.get("posLocationId")
-        if not posLocationId:
-            return {
-                "session_id": order_id,
-                "question": "Sorry, we are having a problem now, we couldn't find your order. please try again.",
-                "options": [],
-            }
-        oom_location_details = self.oom.get_location(order_details["posLocationId"])
-
-        oom_location_id = oom_location_details["id"]
-
-        location_setting = self.dynamodb.get_setting_by_location(oom_location_id)
-        location_enabled = (
-            location_setting.get("enabled", False) if location_setting else False
-        )
-        if not location_enabled:
-            return {
-                "session_id": order_id,
-                "question": "Feedback is not enabled for this location",
-                "options": [],
-                "isFeedbackGiven": False,
-                "locationEnabled": False,
-            }
-        member_id = ""
-        if order_details.get("consumer"):
-            member_id = order_details.get("consumer").get("id")
-
-        # Prepare context data
-        context = {
-            "MenuData": "",  # Simplified for now
-            "CurrentOrder": json.dumps(order_details, indent=2),
-            "PreviousOrders": json.dumps(
-                self.oom.get_customer_orders(member_id) if member_id else [], indent=2
-            ),
-        }
-
-        # Get and format prompt
-        prompt = self.bedrock.get_prompt("feedback-q1-intro")
-        formatted_prompt = prompt["variants"][0]["templateConfiguration"]["text"][
-            "text"
-        ]
-        for key, value in context.items():
-            formatted_prompt = formatted_prompt.replace(f"{{{key}}}", value)
-
-        agent_response = self.bedrock.invoke(formatted_prompt, order_id)
-        current_app.logger.info(f"agent_response: {agent_response}")
-        # Create feedback record
-        feedback = {
-            "feedback_id": order_id,
-            "customer_id": member_id,
-            "order_id": order_id,
-            "order_time": order_details["createdAt"],
-            "order_type": order_details["type"],
-            "oom_location_id": oom_location_details["id"],
-            "oom_location_name": oom_location_details["name"],
-            "pos_location_id": order_details["posLocationId"],
-            "organization": oom_location_details["organization"],
-            "feedback_start": datetime.now().isoformat(),
-            "status": "started",
-            "customer_name": "Unknown Customer",
-            "last_pending_step": "start",
-            "data": [
-                {
-                    "question": agent_response["MSG"],
-                    "options": self.split_the_options(agent_response["KEYWORDS"]),
-                    "step": "start",
-                    "selections": [],
+            if existing_feedback:
+                return {
+                    **existing_feedback,
+                    "performance_metrics": {"durations_ms": timings},
                 }
-            ],
-        }
 
-        if order_details.get("consumer"):
-            customer_name = order_details.get("consumer").get("name")
-            feedback["customer_name"] = customer_name
-        # Store feedback in dynamodb
-        self.dynamodb.put_feedback(feedback)
-        return feedback
+            # Get order details
+            start_get_order = time.perf_counter()
+            order_details = self.oom.get_order(order_id) or {}
+            timings["get_oom_order"] = round(
+                (time.perf_counter() - start_get_order) * 1000, 2
+            )
+
+            posLocationId = order_details.get("posLocationId")
+            if not posLocationId:
+                return {
+                    "session_id": order_id,
+                    "question": "Sorry, we are having a problem now, we couldn't find your order. please try again.",
+                    "options": [],
+                    "performance_metrics": {"durations_ms": timings},
+                }
+
+            # Get location details
+            start_get_location = time.perf_counter()
+            oom_location_details = self.oom.get_location(order_details["posLocationId"])
+            timings["get_oom_location"] = round(
+                (time.perf_counter() - start_get_location) * 1000, 2
+            )
+
+            # Get location settings
+            start_get_settings = time.perf_counter()
+            location_setting = self.dynamodb.get_setting_by_location(
+                oom_location_details["id"]
+            )
+            timings["get_settings"] = round(
+                (time.perf_counter() - start_get_settings) * 1000, 2
+            )
+
+            location_enabled = (
+                location_setting.get("enabled", False) if location_setting else False
+            )
+
+            if not location_enabled:
+                return {
+                    "session_id": order_id,
+                    "question": "Feedback is not enabled for this location",
+                    "options": [],
+                    "isFeedbackGiven": False,
+                    "locationEnabled": False,
+                    "performance_metrics": {"durations_ms": timings},
+                }
+
+            # Process member info and context
+            start_process_context = time.perf_counter()
+            member_id = ""
+            if order_details.get("consumer"):
+                member_id = order_details.get("consumer").get("id")
+
+            context = {
+                "MenuData": "",
+                "CurrentOrder": json.dumps(order_details, indent=2),
+                "PreviousOrders": json.dumps(
+                    self.oom.get_customer_orders(member_id) if member_id else [],
+                    indent=2,
+                ),
+            }
+            timings["process_context_include_get_previous_orders"] = round(
+                (time.perf_counter() - start_process_context) * 1000, 2
+            )
+
+            # Get and invoke prompt
+            start_bedrock = time.perf_counter()
+            prompt = self.bedrock.get_prompt("feedback-q1-intro")
+            formatted_prompt = prompt["variants"][0]["templateConfiguration"]["text"][
+                "text"
+            ]
+            for key, value in context.items():
+                formatted_prompt = formatted_prompt.replace(f"{{{key}}}", value)
+            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            timings["bedrock_processing"] = round(
+                (time.perf_counter() - start_bedrock) * 1000, 2
+            )
+
+            # Prepare feedback data
+            feedback = {
+                "feedback_id": order_id,
+                "customer_id": member_id,
+                "order_id": order_id,
+                "order_time": order_details["createdAt"],
+                "order_type": order_details["type"],
+                "oom_location_id": oom_location_details["id"],
+                "oom_location_name": oom_location_details["name"],
+                "pos_location_id": order_details["posLocationId"],
+                "organization": oom_location_details["organization"],
+                "feedback_start": datetime.now().isoformat(),
+                "status": "started",
+                "customer_name": "Unknown Customer",
+                "last_pending_step": "start",
+                "data": [
+                    {
+                        "question": agent_response["MSG"],
+                        "options": self.split_the_options(agent_response["KEYWORDS"]),
+                        "step": "start",
+                        "selections": [],
+                    }
+                ],
+            }
+
+            if order_details.get("consumer"):
+                customer_name = order_details.get("consumer").get("name")
+                feedback["customer_name"] = customer_name
+            # Store feedback
+            start_store = time.perf_counter()
+            self.dynamodb.put_feedback(feedback)
+            timings["update_feedback_dynamodb"] = round(
+                (time.perf_counter() - start_store) * 1000, 2
+            )
+
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            feedback["performance_metrics"] = {"durations_ms": timings}
+            feedback["formatted_prompt"] = formatted_prompt
+
+            return self.dynamodb.remove_pattern_keys(feedback)
+
+        except Exception as e:
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            raise Exception(f"Start session failed: {str(e)}, durations: {timings}")
 
     def update_step_data(self, data: List[Dict], updated_item: Dict) -> List[Dict]:
         """Update step data by removing existing step and adding new one"""
@@ -129,43 +187,73 @@ class FeedbackService:
 
     def process_positive_chat(self, order_id: str, start_selections: List[str]) -> Dict:
         """Process positive chat interaction"""
-        saved_prompt = self.bedrock.get_prompt("feedback-q2-positive")
-        formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"]["text"][
-            "text"
-        ]
-        formatted_prompt = formatted_prompt.replace(
-            "{SelectedOptions}", ",".join(start_selections)
-        )
+        timings = {}
+        start_total = time.perf_counter()
 
-        agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+        try:
+            # Get and format prompt
+            start_prompt = time.perf_counter()
+            saved_prompt = self.bedrock.get_prompt("feedback-q2-positive")
+            formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
+                "text"
+            ]["text"]
+            formatted_prompt = formatted_prompt.replace(
+                "{SelectedOptions}", ",".join(start_selections)
+            )
+            timings["get_prompt"] = round(
+                (time.perf_counter() - start_prompt) * 1000, 2
+            )
 
-        existing_feedback = self.dynamodb.get_feedback(order_id)
-        data = existing_feedback.get("data", [])
+            # Invoke agent
+            start_invoke = time.perf_counter()
+            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            timings["invoke_agent"] = round(
+                (time.perf_counter() - start_invoke) * 1000, 2
+            )
 
-        # Update selections for the "start" step
-        for item in data:
-            if item["step"] == "start":
-                item["selections"] = start_selections
+            existing_feedback = self.dynamodb.get_feedback(order_id)
+            data = existing_feedback.get("data", [])
 
-        positive_step_data = {
-            "question": agent_response["MSG"],
-            "options": self.split_the_options(agent_response["KEYWORDS"]),
-            "step": "positive_chat",
-            "selections": [],
-            "isStepIgnored": False,
-        }
+            for item in data:
+                if item["step"] == "start":
+                    item["selections"] = start_selections
 
-        # Update positive chat step data
-        updated_data = self.update_step_data(data, positive_step_data)
+            positive_step_data = {
+                "question": agent_response["MSG"],
+                "options": self.split_the_options(agent_response["KEYWORDS"]),
+                "step": "positive_chat",
+                "selections": [],
+                "isStepIgnored": False,
+            }
 
-        updated_feedback = {
-            **existing_feedback,
-            "data": updated_data,
-            "last_pending_step": "positive_chat",
-        }
+            updated_data = self.update_step_data(data, positive_step_data)
+            updated_feedback = {
+                **existing_feedback,
+                "data": updated_data,
+                "last_pending_step": "positive_chat",
+            }
 
-        self.dynamodb.put_feedback(updated_feedback)
-        return updated_feedback
+            start_store = time.perf_counter()
+            self.dynamodb.put_feedback(updated_feedback)
+            timings["store_feedback_dynamodb"] = round(
+                (time.perf_counter() - start_store) * 1000, 2
+            )
+
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            updated_feedback["performance_metrics"] = {"durations_ms": timings}
+            updated_feedback["formatted_prompt"] = formatted_prompt
+
+            return self.dynamodb.remove_pattern_keys(updated_feedback)
+
+        except Exception as e:
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            raise Exception(
+                f"Process positive chat failed: {str(e)}, durations: {timings}"
+            )
 
     def process_negative_chat(
         self,
@@ -174,53 +262,81 @@ class FeedbackService:
         ignorePositiveSelection: bool,
     ) -> Dict:
         """Process negative chat interaction"""
-        existing_feedback = self.dynamodb.get_feedback(order_id)
-        data = existing_feedback.get("data", [])
+        timings = {}
+        start_total = time.perf_counter()
 
-        # Update positive chat selections
+        try:
+            # Get existing feedback
+            start_get = time.perf_counter()
+            existing_feedback = self.dynamodb.get_feedback(order_id)
+            data = existing_feedback.get("data", [])
+            timings["get_feedback_dynamodb"] = round(
+                (time.perf_counter() - start_get) * 1000, 2
+            )
 
-        if ignorePositiveSelection:
-            positive_step_data = {
-                "question": "",
-                "options": [],
-                "step": "positive_chat",
+            if ignorePositiveSelection:
+                positive_step_data = {
+                    "question": "",
+                    "options": [],
+                    "step": "positive_chat",
+                    "selections": [],
+                    "isStepIgnored": True,
+                }
+                data = self.update_step_data(data, positive_step_data)
+            else:
+                for item in data:
+                    if item["step"] == "positive_chat":
+                        item["selections"] = positive_selections
+
+            # Get and process prompt
+            start_prompt = time.perf_counter()
+            saved_prompt = self.bedrock.get_prompt("feedback-q3-negative")
+            formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
+                "text"
+            ]["text"]
+            formatted_prompt = formatted_prompt.replace(
+                "{SelectedOptions}", ",".join(positive_selections)
+            )
+            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            timings["bedrock_process_invoke"] = round(
+                (time.perf_counter() - start_prompt) * 1000, 2
+            )
+
+            negative_step_data = {
+                "question": agent_response["MSG"],
+                "options": self.split_the_options(agent_response["KEYWORDS"]),
+                "step": "negative_chat",
                 "selections": [],
-                "isStepIgnored": True,
             }
-            data = self.update_step_data(data, positive_step_data)
-        else:
-            for item in data:
-                if item["step"] == "positive_chat":
-                    item["selections"] = positive_selections
+            updated_data = self.update_step_data(data, negative_step_data)
+            updated_feedback = {
+                **existing_feedback,
+                "data": updated_data,
+                "last_pending_step": "negative_chat",
+            }
 
-        # Get unselected options from start step
-        saved_prompt = self.bedrock.get_prompt("feedback-q3-negative")
-        formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"]["text"][
-            "text"
-        ]
-        formatted_prompt = formatted_prompt.replace(
-            "{SelectedOptions}", ",".join(positive_selections)
-        )
-        agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            # Store feedback
+            start_store = time.perf_counter()
+            self.dynamodb.put_feedback(updated_feedback)
+            timings["store_feedback_dynamodb"] = round(
+                (time.perf_counter() - start_store) * 1000, 2
+            )
 
-        negative_step_data = {
-            "question": agent_response["MSG"],
-            "options": self.split_the_options(agent_response["KEYWORDS"]),
-            "step": "negative_chat",
-            "selections": [],
-        }
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            updated_feedback["performance_metrics"] = {"durations_ms": timings}
+            updated_feedback["formatted_prompt"] = formatted_prompt
 
-        # Update negative chat step data
-        updated_data = self.update_step_data(data, negative_step_data)
+            return self.dynamodb.remove_pattern_keys(updated_feedback)
 
-        updated_feedback = {
-            **existing_feedback,
-            "data": updated_data,
-            "last_pending_step": "negative_chat",
-        }
-
-        self.dynamodb.put_feedback(updated_feedback)
-        return updated_feedback
+        except Exception as e:
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            raise Exception(
+                f"Process negative chat failed: {str(e)}, durations: {timings}"
+            )
 
     def process_chat(
         self,
@@ -241,57 +357,126 @@ class FeedbackService:
 
     def suggest_reviews(self, order_id: str, negative_selections: List[str]) -> Dict:
         """Generate review suggestions"""
-        saved_prompt = self.bedrock.get_prompt("feedback-q4-review")
-        formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"]["text"][
-            "text"
-        ]
-        formatted_prompt = formatted_prompt.replace(
-            "{SelectedOptions}", ",".join(negative_selections)
-        )
-        existing_feedback = self.dynamodb.get_feedback(order_id)
-        data = existing_feedback.get("data", [])
-        # Update positive chat selections
-        for item in data:
-            if item["step"] == "negative_chat":
-                item["selections"] = negative_selections
-                break
+        timings = {}
+        start_total = time.perf_counter()
 
-        agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+        try:
+            # Get and process prompt
+            start_prompt = time.perf_counter()
+            saved_prompt = self.bedrock.get_prompt("feedback-q4-review")
+            formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
+                "text"
+            ]["text"]
+            formatted_prompt = formatted_prompt.replace(
+                "{SelectedOptions}", ",".join(negative_selections)
+            )
+            timings["get_prompt"] = round(
+                (time.perf_counter() - start_prompt) * 1000, 2
+            )
 
-        updated_feedback = {
-            **existing_feedback,
-            "data": data,
-            "last_pending_step": "review",
-            "review_choices": agent_response,
-        }
-        self.dynamodb.put_feedback(updated_feedback)
-        return updated_feedback
+            existing_feedback = self.dynamodb.get_feedback(order_id)
+            data = existing_feedback.get("data", [])
+            for item in data:
+                if item["step"] == "negative_chat":
+                    item["selections"] = negative_selections
+                    break
+
+            # Invoke agent
+            start_invoke = time.perf_counter()
+            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            timings["bedrock_invoke_agent"] = round(
+                (time.perf_counter() - start_invoke) * 1000, 2
+            )
+
+            updated_feedback = {
+                **existing_feedback,
+                "data": data,
+                "last_pending_step": "review",
+                "review_choices": agent_response,
+            }
+
+            # Store feedback
+            start_store = time.perf_counter()
+            self.dynamodb.put_feedback(updated_feedback)
+            timings["store_feedback_dynamodb"] = round(
+                (time.perf_counter() - start_store) * 1000, 2
+            )
+
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            updated_feedback["performance_metrics"] = {"durations_ms": timings}
+            updated_feedback["formatted_prompt"] = formatted_prompt
+
+            return self.dynamodb.remove_pattern_keys(updated_feedback)
+
+        except Exception as e:
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            raise Exception(f"Suggest reviews failed: {str(e)}, durations: {timings}")
 
     def end_session(self, order_id: str, feedback_text: str) -> Dict:
         """End feedback session"""
-        saved_prompt = self.bedrock.get_prompt("feedback-q5-summary")
-        formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"]["text"][
-            "text"
-        ]
-        formatted_prompt = formatted_prompt.replace("{UserReview}", feedback_text)
+        timings = {}
+        start_total = time.perf_counter()
 
-        agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+        try:
+            # Get and process prompt
+            start_prompt = time.perf_counter()
+            saved_prompt = self.bedrock.get_prompt("feedback-q5-summary")
+            formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
+                "text"
+            ]["text"]
+            formatted_prompt = formatted_prompt.replace("{UserReview}", feedback_text)
+            timings["get_prompt"] = round(
+                (time.perf_counter() - start_prompt) * 1000, 2
+            )
 
-        update_data = {
-            "feedback_text": feedback_text,
-            "summary": agent_response["SUMMARY"],
-            "score": agent_response["SCORE"],
-            "feedback_end": datetime.now().isoformat(),
-            "last_pending_step": "completed",
-            "status": "completed",
-        }
-        updated_feedback = self.dynamodb.update_feedback(order_id, update_data)
+            # Invoke agent
+            start_invoke = time.perf_counter()
+            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            timings["invoke_agent"] = round(
+                (time.perf_counter() - start_invoke) * 1000, 2
+            )
 
-        # End the session
-        self.bedrock.invoke(
-            "Thank you for your feedback. Session ending.", order_id, end_session=True
-        )
-        return updated_feedback
+            # Update feedback
+            start_update = time.perf_counter()
+            update_data = {
+                "feedback_text": feedback_text,
+                "summary": agent_response["SUMMARY"],
+                "score": agent_response["SCORE"],
+                "feedback_end": datetime.now().isoformat(),
+                "last_pending_step": "completed",
+                "status": "completed",
+            }
+            updated_feedback = self.dynamodb.update_feedback(order_id, update_data)
+            timings["update_feedback"] = round(
+                (time.perf_counter() - start_update) * 1000, 2
+            )
+
+            # End session
+            start_end = time.perf_counter()
+            self.bedrock.invoke(
+                "Thank you for your feedback. Session ending.",
+                order_id,
+                end_session=True,
+            )
+            timings["end_session"] = round((time.perf_counter() - start_end) * 1000, 2)
+
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            updated_feedback["performance_metrics"] = {"durations_ms": timings}
+            updated_feedback["formatted_prompt"] = formatted_prompt
+
+            return self.dynamodb.remove_pattern_keys(updated_feedback)
+
+        except Exception as e:
+            timings["total_duration"] = round(
+                (time.perf_counter() - start_total) * 1000, 2
+            )
+            raise Exception(f"End session failed: {str(e)}, durations: {timings}")
 
     def get_feedbacks(self, input: Dict[str, Any]) -> List[Dict]:
         """Get feedback list from DynamoDB"""

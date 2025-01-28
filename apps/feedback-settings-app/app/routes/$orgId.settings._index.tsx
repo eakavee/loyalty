@@ -43,7 +43,7 @@ function encodeImageToBase64(file: File): Promise<string> {
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const orgId = params.orgId as string;
-  const { org, user } = await processAuth(request);
+  const { org, user } = await processAuth(request, params);
   const [settingRes, oomLocationRes] = await Promise.all([
     getFeedbackSetting(orgId),
     getLocationsFromOOM(orgId),

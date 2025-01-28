@@ -40,6 +40,19 @@ class DynamoDBClient:
                 continue  # Skip null values
         return dynamo_item
 
+    def remove_pattern_keys(self, item: Dict) -> Dict:
+        pattern_keys = [
+            "pk",
+            "sk",
+            "gs1pk",
+            "gs1sk",
+            "gs2pk",
+            "gs2sk",
+            "gs3pk",
+            "gs3sk",
+        ]
+        return {k: v for k, v in item.items() if k not in pattern_keys}
+
     def _convert_from_dynamo_item(self, item: Dict) -> Dict:
         """Convert DynamoDB item to Python dict"""
         python_item = {}

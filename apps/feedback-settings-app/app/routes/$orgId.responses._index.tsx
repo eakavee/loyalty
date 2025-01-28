@@ -49,7 +49,7 @@ const getRatingColor = (score: number) => {
 
 export const loader = async ({ params, request }: LoaderFunctionArgs) => {
   const orgId = params.orgId as string;
-  const { org, user } = await processAuth(request);
+  const { org, user } = await processAuth(request, params);
   const oomLocations = await getLocationsFromOOM(orgId);
   return json({
     locations: oomLocations?.data,
