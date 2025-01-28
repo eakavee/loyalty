@@ -1,13 +1,17 @@
 import boto3
 from typing import Dict, List, Any, Optional
 from dateutil import parser
+from os import getenv
 
 
 class DynamoDBClient:
     """AWS DynamoDB Client for feedback data"""
 
     def __init__(self, region: str, table_name: str):
-        self.client = boto3.client("dynamodb", region_name=region)
+        session = boto3.Session()
+        if getenv("AWS_PROFILE"):
+            session = boto3.Session(profile_name=getenv("AWS_PROFILE"))
+        self.client = session.client("dynamodb", region_name=region)
         self.table_name = table_name
 
     def _convert_to_dynamo_item(self, item: Dict) -> Dict:
@@ -22,7 +26,12 @@ class DynamoDBClient:
                 dynamo_item[key] = {"N": str(value)}
             elif isinstance(value, list):
                 if value and all(isinstance(x, str) for x in value):
-                    dynamo_item[key] = {"SS": value}
+                    dynamo_item[key] = {"L": [{"S": x} for x in value]}
+                elif value and all(isinstance(x, dict) for x in value):
+                    # Handle list of dictionaries
+                    dynamo_item[key] = {
+                        "L": [{"M": self._convert_to_dynamo_item(x)} for x in value]
+                    }
                 else:
                     dynamo_item[key] = {"L": [{"S": str(x)} for x in value]}
             elif isinstance(value, dict):
@@ -34,24 +43,37 @@ class DynamoDBClient:
     def _convert_from_dynamo_item(self, item: Dict) -> Dict:
         """Convert DynamoDB item to Python dict"""
         python_item = {}
-        pattern_keys = ["pk", "sk", "gs1pk", "gs1sk", "gs2pk", "gs2sk", "gs3pk", "gs3sk"]
-        
+        pattern_keys = [
+            "pk",
+            "sk",
+            "gs1pk",
+            "gs1sk",
+            "gs2pk",
+            "gs2sk",
+            "gs3pk",
+            "gs3sk",
+        ]
+
         for key, value in item.items():
             # Skip pattern keys
             if key in pattern_keys:
                 continue
-            
             if "S" in value:
                 python_item[key] = value["S"]
             elif "N" in value:
                 python_item[key] = float(value["N"])
-            elif "BOOL" in value:  # Add boolean handling
+            elif "BOOL" in value:
                 python_item[key] = value["BOOL"]
             elif "SS" in value:
                 python_item[key] = value["SS"]
             elif "L" in value:
+                # Handle list items
                 python_item[key] = [
-                    x["S"] if "S" in x else x["N"] if "N" in x else None
+                    (
+                        self._convert_from_dynamo_item(x["M"])
+                        if "M" in x
+                        else x["S"] if "S" in x else float(x["N"]) if "N" in x else None
+                    )
                     for x in value["L"]
                 ]
             elif "M" in value:
@@ -124,7 +146,7 @@ class DynamoDBClient:
                     ":start": {"N": str(startTime)},
                     ":end": {"N": str(endTime)},
                 },
-                ScanIndexForward=False
+                ScanIndexForward=False,
             )
             return [
                 self._convert_from_dynamo_item(item)
@@ -153,7 +175,7 @@ class DynamoDBClient:
                 IndexName="gsi2",
                 KeyConditionExpression=key_condition_expression,
                 ExpressionAttributeValues=expression_attribute_values,
-                ScanIndexForward=False
+                ScanIndexForward=False,
             )
             return [
                 self._convert_from_dynamo_item(item)
@@ -162,7 +184,7 @@ class DynamoDBClient:
         except Exception as e:
             raise Exception(f"Failed to get_feedbacks_by_org from DynamoDB: {str(e)}")
 
-    def update_feedback(self, feedback_id: str, updates: Dict) -> None:
+    def update_feedback(self, feedback_id: str, updates: Dict) -> Dict:
         """Update feedback data in DynamoDB"""
         try:
             exist_feedback = self.get_feedback(feedback_id)
@@ -172,6 +194,7 @@ class DynamoDBClient:
             updated_feedback = {**exist_feedback, **updates}
             # Build update expression
             self.put_feedback(updated_feedback)
+            return updated_feedback
         except Exception as e:
             raise Exception(f"Failed to update feedback in DynamoDB: {str(e)}")
 

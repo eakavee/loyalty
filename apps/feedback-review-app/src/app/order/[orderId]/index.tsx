@@ -1,257 +1,377 @@
+/* eslint-disable react/no-unescaped-entities */
 'use client';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import Image from 'next/image';
 import Head from 'next/head';
-import { TONES } from '@/constants/tones';
 import styles from '@/styles/home.module.css';
 import { getFeedbackAPIs } from '@/helper/client';
+import { Attribution, LoadingIndicator } from '@oolio-group/design-ui-react';
 import {
-  ButtonText,
-  ProgressBar,
-  Attribution,
-  InputMultiline,
-  LoadingIndicator,
-  // Logo,
-} from '@oolio-group/design-ui-react';
-import {
-  FeedbackQuestion,
+  Feedback,
   FeedbackStatus,
   FeedbackStep,
-  HomeProps,
-  ReviewResponse,
+  LocationSetting,
 } from '@/types';
+import isEqual from 'lodash.isequal';
+import { FeedbackHeader } from '@/components/FeedbackHeader';
+import { FeedbackActions } from '@/components/FeedbackActions';
+import { FeedbackOptions } from '@/components/FeedbackOptions';
+import { FeedbackInfo } from '@/components/FeedbackInfo';
+import { ReviewScreen } from '@/components/ReviewScreen';
+import { stepNavigator } from '@/helper/stepNavigation';
 
-const TOTAL_STEPS = 5;
+interface HomeProps {
+  orderId: string;
+  currentFeedbackState: Feedback;
+  locationSetting?: LocationSetting;
+}
 
-export default function Home({ orderId, feedbackState }: HomeProps) {
-  const [step, setStep] = useState(FeedbackStep.START);
-  const [reviewText, setReviewText] = useState('');
-  const [selectedTone, setSelectedTone] = useState(1);
+export default function Home({
+  currentFeedbackState = {} as Feedback,
+  orderId,
+  locationSetting,
+}: HomeProps) {
+  const feedbackAPIs = useMemo(() => getFeedbackAPIs(orderId), [orderId]);
+  const [step, setStep] = useState(
+    currentFeedbackState.last_pending_step || FeedbackStep.NOT_STARTED,
+  );
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedChoices, setSelectedChoices] = useState<string[]>([]);
-  const [unselectedChoices, setUnselectedChoices] = useState<string[]>([]);
-  const [apiResponse, setApiResponse] = useState<FeedbackQuestion | null>(null);
-  const [reviewResponse, setReviewResponse] = useState<ReviewResponse | null>(
-    null,
+  const [feedback, setFeedback] = useState<Feedback>(
+    currentFeedbackState || {},
   );
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [isLocationEnabled, setIsLocationEnabled] = useState(false);
-
+  const [reviewText, setReviewText] = useState('');
+  const [selectedTone, setSelectedTone] = useState(1);
+  const [error, setIsError] = useState(false);
   const startFeedbackRef = useRef<boolean>(false);
-  const feedbackAPIs = useMemo(() => getFeedbackAPIs(orderId), [orderId]);
+
+  const [selectionsMaps, setSelectionsMaps] = useState<
+    Record<FeedbackStep, string[]>
+  >({} as Record<FeedbackStep, string[]>);
+
+  const originalSelectionsMapsRef = useRef<Record<FeedbackStep, string[]>>();
 
   const isOrderFeedbackCompleted =
-    feedbackState?.status === FeedbackStatus.COMPLETED ||
-    apiResponse?.isFeedbackGiven;
+    feedback?.status === FeedbackStatus.COMPLETED;
+  const storeName = feedback?.oom_location_name || 'Oolio';
 
-  const storeName = feedbackState?.oom_location_name || 'Oolio';
+  const locationSettingEnabled = locationSetting?.enabled;
+
+  const getFeedbackStepData = useCallback(
+    (step: FeedbackStep, feedbackData: Feedback) => {
+      return (feedbackData.data || []).find(
+        feedbackInfo => feedbackInfo?.step == step,
+      );
+    },
+    [],
+  );
+
+  const feedbackDataByStep = useMemo(
+    () => getFeedbackStepData(step, feedback),
+    [feedback, getFeedbackStepData, step],
+  );
+  const question = feedbackDataByStep?.question;
 
   useEffect(() => {
-    if (startFeedbackRef.current || isOrderFeedbackCompleted) return;
-    const fetchFeedback = async () => {
-      try {
-        setLoading(true);
-        startFeedbackRef.current = true;
-        const data = await feedbackAPIs.feedbackStart();
-        setApiResponse(data);
-        setIsLocationEnabled(data.locationEnabled);
-        if (data.logo_url) {
-          setLogoUrl(data.logo_url);
-        }
-      } catch (error) {
-        console.error('Error fetching feedback:', error);
-      } finally {
-        setLoading(false);
+    if (step === FeedbackStep.REVIEW && feedback?.review_choices) {
+      const defaultReviewText = feedback.review_choices[1]?.MSG || '';
+      setReviewText(defaultReviewText);
+    }
+  }, [feedback.review_choices, step]);
+
+  const hasOptionSelectionsChanged = useMemo(() => {
+    return !isEqual(
+      selectionsMaps[step],
+      originalSelectionsMapsRef.current?.[step],
+    );
+  }, [selectionsMaps, step]);
+
+  const isValidStep = useCallback(
+    (step: FeedbackStep, feedbackData: Feedback) => {
+      const feedbackStepData = getFeedbackStepData(step, feedbackData);
+      return (
+        feedbackStepData?.options?.length && !feedbackStepData?.isStepIgnored
+      );
+    },
+    [getFeedbackStepData],
+  );
+
+  const goingNextStep = useCallback(
+    (feedbackData?: Feedback) => {
+      let nextStep = stepNavigator.getNextStep(step);
+      while (
+        nextStep &&
+        !isValidStep(nextStep, feedbackData || feedback) &&
+        nextStep != FeedbackStep.REVIEW
+      ) {
+        nextStep = stepNavigator.getNextStep(nextStep as FeedbackStep);
       }
-    };
-    fetchFeedback();
-  }, [feedbackAPIs, isOrderFeedbackCompleted]);
+      if (nextStep) {
+        setStep(nextStep);
+      }
+    },
+    [feedback, isValidStep, step],
+  );
+
+  useEffect(() => {
+    if (!feedback?.data) return;
+    const selectionsMapsByStep = feedback.data.reduce((maps, feedbackInfo) => {
+      maps[feedbackInfo.step] = feedbackInfo.selections || [];
+      return maps;
+    }, {} as Record<FeedbackStep, string[]>);
+    setSelectionsMaps(selectionsMapsByStep);
+    originalSelectionsMapsRef.current = selectionsMapsByStep;
+  }, [feedback?.data]);
+
+  useEffect(() => {
+    if (
+      currentFeedbackState.status == FeedbackStatus.NOT_STARTED &&
+      !startFeedbackRef.current
+    ) {
+      startFeedbackRef.current = true;
+      const fetchFeedback = async () => {
+        try {
+          setLoading(true);
+          const data = await feedbackAPIs.feedbackStart();
+          setFeedback(data);
+          goingNextStep(data);
+          setIsError(false);
+        } catch (error) {
+          console.error('Error fetching feedback:', error);
+          setIsError(true);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchFeedback();
+    }
+  }, [currentFeedbackState.status, feedbackAPIs, goingNextStep]);
+
+  const selections = useMemo(
+    () => selectionsMaps[step] || [],
+    [selectionsMaps, step],
+  );
 
   const handleContinue = useCallback(async () => {
+    if (!hasOptionSelectionsChanged) {
+      goingNextStep();
+      return;
+    }
     try {
       setLoading(true);
-      if (step === FeedbackStep.START) {
-        // Step 1: Positive Flow
-        const remainingChoices =
-          apiResponse?.options.filter(tag => !selectedChoices.includes(tag)) ||
-          [];
-        setUnselectedChoices(remainingChoices);
-        const data = await feedbackAPIs.feedbackPositiveChat(selectedChoices);
-        setApiResponse(data);
-        setStep(FeedbackStep.POSITIVE_CHAT);
-      } else if (step === FeedbackStep.POSITIVE_CHAT) {
-        // Step 2: Negative Flow
-        const data = await feedbackAPIs.feedbackNegativeChat(unselectedChoices);
-        setApiResponse(data);
-        setStep(FeedbackStep.NEGATIVE_CHAT);
-      } else if (step === FeedbackStep.NEGATIVE_CHAT) {
-        const data = await feedbackAPIs.feedbackReview(selectedChoices);
-        setReviewResponse(data);
-
-        const initialText = data.review_choices[selectedTone]?.MSG || '';
-        setReviewText(initialText);
-        setStep(FeedbackStep.REVIEW);
+      let data;
+      switch (step) {
+        case FeedbackStep.START:
+          data = await feedbackAPIs.feedbackPositiveChat(selections);
+          break;
+        case FeedbackStep.POSITIVE_CHAT:
+          data = await feedbackAPIs.feedbackNegativeChat(selections);
+          break;
+        case FeedbackStep.NEGATIVE_CHAT:
+          data = await feedbackAPIs.feedbackReview(selections);
+          break;
+        default:
+          throw new Error('Unhandled feedback step');
       }
+      setFeedback(data);
+      goingNextStep(data);
+      setIsError(false);
     } catch (error) {
       console.error('Error during flow handling:', error);
+      setIsError(true);
     } finally {
       setLoading(false);
     }
   }, [
-    apiResponse?.options,
     feedbackAPIs,
-    selectedChoices,
-    selectedTone,
+    goingNextStep,
+    hasOptionSelectionsChanged,
+    selections,
     step,
-    unselectedChoices,
   ]);
 
-  const handleNothing = async () => {
+  const handleBack = useCallback(() => {
+    let preStep = stepNavigator.getPreviousStep(step);
+    while (
+      preStep &&
+      preStep != FeedbackStep.START &&
+      !isValidStep(preStep, feedback)
+    ) {
+      preStep = stepNavigator.getPreviousStep(preStep as FeedbackStep);
+    }
+    if (preStep) {
+      setStep(preStep);
+    }
+  }, [feedback, isValidStep, step]);
+
+  const handleNothing = useCallback(async () => {
     try {
-      const data = await feedbackAPIs.feedbackNegativeChat(
-        apiResponse?.options || [],
+      const isIgnorePositiveSelection = getFeedbackStepData(
+        FeedbackStep.POSITIVE_CHAT,
+        feedback,
+      )?.isStepIgnored;
+
+      if (isIgnorePositiveSelection) {
+        setStep(FeedbackStep.NEGATIVE_CHAT);
+        return;
+      }
+      setLoading(true);
+      const startStepData = (feedback.data || []).find(
+        item => item.step == FeedbackStep.START,
       );
-      setApiResponse(data);
-      setStep(FeedbackStep.POSITIVE_CHAT);
+      const allStartOptions = startStepData?.options || [];
+      const data = await feedbackAPIs.feedbackNegativeChat(
+        allStartOptions,
+        true,
+      );
+      setFeedback(data);
     } catch (error) {
       console.error('Error during Nothing flow:', error);
+      setIsError(true);
+    } finally {
+      setLoading(false);
+      setStep(FeedbackStep.NEGATIVE_CHAT);
     }
-  };
+  }, [feedback, feedbackAPIs, getFeedbackStepData]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     setIsSubmitting(true);
     try {
       await feedbackAPIs.feedbackFinish(reviewText);
-
       setStep(FeedbackStep.FINISH);
     } catch (error) {
       console.error('Error submitting feedback:', error);
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [feedbackAPIs, reviewText]);
+
+  const showProgressBar = useMemo(() => {
+    if (isOrderFeedbackCompleted || !locationSettingEnabled) return false;
+    return [
+      FeedbackStep.START,
+      FeedbackStep.POSITIVE_CHAT,
+      FeedbackStep.NEGATIVE_CHAT,
+      FeedbackStep.REVIEW,
+    ].includes(step);
+  }, [isOrderFeedbackCompleted, locationSettingEnabled, step]);
+
+  const showActions = useMemo(() => {
+    if (isOrderFeedbackCompleted || !locationSettingEnabled || error)
+      return false;
+    return step !== FeedbackStep.FINISH;
+  }, [error, isOrderFeedbackCompleted, locationSettingEnabled, step]);
+
+  const currentOptions = useMemo(() => {
+    const options = feedbackDataByStep?.options || [];
+    const selectedOptionSets = new Set(selectionsMaps[step] || []);
+    return options.map(value => {
+      const isSelected = selectedOptionSets.has(value);
+      return {
+        value,
+        isSelected,
+      };
+    });
+  }, [feedbackDataByStep?.options, selectionsMaps, step]);
 
   const handleToneChange = useCallback(
     (value: number) => {
       setSelectedTone(value);
-      if (reviewResponse) {
-        const updatedText = reviewResponse.review_choices[value]?.MSG || '';
+      if (feedback.review_choices) {
+        const updatedText = feedback.review_choices[value]?.MSG || '';
         setReviewText(updatedText);
       }
     },
-    [reviewResponse],
+    [feedback.review_choices],
   );
 
-  // Render Components
-  const renderChoiceButton = useCallback(
-    (tag: string, index: number) => (
-      <button
-        key={index}
-        type="button"
-        data-step={step}
-        data-selected={selectedChoices.includes(tag)}
-        onClick={() =>
-          setSelectedChoices(prev =>
-            prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag],
-          )
+  const onSelectOption = useCallback(
+    (value: string) => {
+      setSelectionsMaps(pre => {
+        const selections = [...pre[step]];
+        const isExist = selections.includes(value);
+        if (isExist) {
+          const updatedSelections = selections.filter(
+            selection => selection != value,
+          );
+          return {
+            ...pre,
+            [step]: updatedSelections,
+          };
         }
-      >
-        {tag}
-      </button>
-    ),
-    [selectedChoices, step],
+
+        selections.push(value);
+
+        return { ...pre, [step]: selections };
+      });
+    },
+    [step],
   );
 
-  const renderToneButton = useCallback(
-    ({ label, value }: { label: string; value: number }, index: number) => (
-      <button
-        key={index}
-        disabled={isSubmitting}
-        data-selected={value === selectedTone}
-        onClick={() => handleToneChange(value)}
-      >
-        {label}
-      </button>
-    ),
-    [handleToneChange, isSubmitting, selectedTone],
-  );
+  const disableContinueBtn = useMemo(() => {
+    return selections.length === 0 && step !== FeedbackStep.REVIEW;
+  }, [selections.length, step]);
 
-  const renderStepContent = useCallback(() => {
-    if (!isLocationEnabled) {
+  const content = useMemo(() => {
+    if (!locationSettingEnabled || error) {
       return (
-        <div className={styles.group}>
-          <h1>
-            We’d love to hear from you! But, we are currently unable to load our
-            feedback form. Please try again later.
-          </h1>
-        </div>
+        <FeedbackInfo message="We'd love to hear from you! But, we are currently unable to load our feedback form. Please try again later." />
       );
     }
+
     if (isOrderFeedbackCompleted) {
       return (
-        <div className={styles.group}>
-          <h1>You`ve already left feedback for this order</h1>
-        </div>
+        <FeedbackInfo message="You've already left feedback for this order" />
       );
     }
 
-    if (step <= FeedbackStep.NEGATIVE_CHAT) {
+    if (step === FeedbackStep.FINISH) {
       return (
-        <>
-          <h1>{apiResponse?.question}</h1>
-          <div className={styles.choices}>
-            {apiResponse?.options.map(renderChoiceButton)}
-          </div>
-        </>
+        <FeedbackInfo
+          message={
+            <>
+              Thank you for your feedback! We'll work on improving
+              <br />
+              and hope to see you again soon!
+            </>
+          }
+        />
       );
     }
 
     if (step === FeedbackStep.REVIEW) {
       return (
-        <>
-          <div className={styles.group}>
-            <h1>Select the tone of your review...</h1>
-            <div className={styles.tones}>{TONES.map(renderToneButton)}</div>
-          </div>
-          <div style={{ marginTop: 32 }} className={styles.group}>
-            <h1>Did we get your review right?</h1>
-            <InputMultiline
-              id="preview"
-              lines={3}
-              disabled={isSubmitting}
-              value={reviewText}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                setReviewText(e.target.value)
-              }
-            />
-          </div>
-        </>
+        <ReviewScreen
+          reviewText={reviewText}
+          selectedTone={selectedTone}
+          isSubmitting={isSubmitting}
+          onReviewTextChange={setReviewText}
+          onToneChange={handleToneChange}
+        />
       );
     }
 
     return (
-      <div className={styles.group}>
-        <h1>
-          Thank you for your feedback! Well work on improving
-          <br />
-          and hope to see you again soon!
-        </h1>
-      </div>
+      <FeedbackOptions
+        options={currentOptions}
+        onSelectOption={onSelectOption}
+        question={question as string}
+        step={step}
+      />
     );
   }, [
-    apiResponse?.options,
-    apiResponse?.question,
-    isLocationEnabled,
+    currentOptions,
+    handleToneChange,
     isOrderFeedbackCompleted,
     isSubmitting,
-    renderChoiceButton,
-    renderToneButton,
+    locationSettingEnabled,
+    onSelectOption,
+    question,
     reviewText,
+    selectedTone,
     step,
+    error,
   ]);
 
-  // ... rest of the render logic remains the same
   return (
     <>
       <Head>
@@ -260,82 +380,32 @@ export default function Home({ orderId, feedbackState }: HomeProps) {
       <main className={styles.main}>
         <div className={styles.content}>
           <div className={styles.modal}>
-            <div className={styles.header}>
-              {logoUrl ? (
-                <Image
-                  priority
-                  loading="eager"
-                  width={300}
-                  height={70}
-                  alt={storeName}
-                  src={logoUrl}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : null}
-              <h1>
-                {storeName}
-                <br />
-                <span>Help us improve your experience</span>
-              </h1>
-              {step !== FeedbackStep.FINISH &&
-                !isOrderFeedbackCompleted &&
-                isLocationEnabled && (
-                  <ProgressBar
-                    value={(step / TOTAL_STEPS) * 100}
-                    containerStyles={styles.progress}
-                  />
-                )}
-            </div>
+            <FeedbackHeader
+              step={step}
+              storeName={storeName}
+              logoUrl={locationSetting?.logoUrl}
+              showProgressBar={showProgressBar}
+              themeColor={locationSetting?.themeColor}
+            />
             {loading ? (
-              <div
-                style={{
-                  width: 480,
-                  height: 254,
-                  display: 'grid',
-                  placeContent: 'center',
-                  backgroundColor: 'var(--elevation1)',
-                }}
-              >
+              <div className={styles.loadingContainer}>
                 <LoadingIndicator />
               </div>
             ) : (
               <>
-                <div className={styles.body}>{renderStepContent()}</div>
-                {step !== 5 &&
-                  !isOrderFeedbackCompleted &&
-                  isLocationEnabled && (
-                    <div className={styles.actions}>
-                      {step <= 3 ? (
-                        <ButtonText
-                          id="btn-continue"
-                          height={50}
-                          label="Continue"
-                          buttonStyle="primary"
-                          loading={loading}
-                          onClick={handleContinue}
-                        />
-                      ) : (
-                        <ButtonText
-                          id="btn-submit"
-                          height={50}
-                          loading={isSubmitting}
-                          label="Submit Review"
-                          buttonStyle="primary"
-                          onClick={handleSubmit}
-                        />
-                      )}
-                      {step === FeedbackStep.START && (
-                        <ButtonText
-                          id="btn-continue"
-                          height={50}
-                          label="Nothing"
-                          disabled={loading}
-                          buttonStyle="interface"
-                          onClick={handleNothing}
-                        />
-                      )}
-                    </div>
-                  )}
+                {content}
+                {showActions && (
+                  <FeedbackActions
+                    step={step}
+                    loading={isSubmitting}
+                    onBack={handleBack}
+                    onContinue={handleContinue}
+                    onSubmit={handleSubmit}
+                    onNothing={handleNothing}
+                    themeColor={locationSetting?.themeColor}
+                    disabled={disableContinueBtn}
+                  />
+                )}
               </>
             )}
           </div>

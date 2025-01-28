@@ -1,4 +1,5 @@
 import logging
+import traceback
 from flask import Flask, request, jsonify, g as app_ctx, current_app
 from datetime import datetime
 from dotenv import load_dotenv
@@ -27,12 +28,6 @@ class Config:
     # DynamoDB Configuration
     DYNAMODB_TABLE_NAME = os.getenv("DYNAMODB_TABLE_NAME")
     S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
-
-
-class APIError(Exception):
-    """Custom exception for API errors"""
-
-    pass
 
 
 def create_app():
@@ -107,6 +102,7 @@ def create_app():
             feedback["logo_url"] = setting.get("logo_url") if setting else ""
             return jsonify(feedback), 200
         except Exception as e:
+            current_app.logger.error(traceback.format_exc())
             current_app.logger.error(
                 f"error in start chat for order_id {order_id} error: {str(e)}"
             )
@@ -117,12 +113,16 @@ def create_app():
         try:
             data = request.get_json()
             return feedback_service.process_chat(
-                order_id, data.get("choices", []), data.get("flow")
+                order_id,
+                data.get("choices", []),
+                data.get("flow"),
+                data.get("ignorePositiveSelection", False),
             )
         except Exception as e:
             current_app.logger.error(
-                f"error in chat for order_id {order_id} - error: {str(e)}"
+                f"error in chat for order_id {order_id} - error: {str(traceback.format_exc())}"
             )
+            current_app.logger.error(traceback.format_exc())
             return jsonify({"error": str(e)}), 500
 
     @app.route("/order/<order_id>/review", methods=["POST"])
@@ -189,6 +189,8 @@ def create_app():
                             "order_id": order_id,
                             "pos_location_id": order_details["posLocationId"],
                             "oom_location_name": oom_location_details["name"],
+                            "oom_location_id": oom_location_details["id"],
+                            "status": "not_started",
                         }
                     ),
                     200,
@@ -261,6 +263,26 @@ def create_app():
         except Exception as e:
             current_app.logger.error(
                 f"error in getting setting of {org_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/location/<location_id>/setting", methods=["GET"])
+    def get_location_settings(location_id):
+        try:
+            current_app.logger.info(f"getting setting for location {location_id}")
+            if not location_id:
+                return jsonify({"error": "location_id is required"}), 400
+
+            location_setting = dynamodb_client.get_setting_by_location(location_id)
+            org_id = location_setting["orgId"]
+            org_setting = dynamodb_client.get_setting(org_id)
+            location_setting["logoUrl"] = org_setting["logoUrl"]
+            location_setting["themeColor"] = org_setting["color"]
+            return jsonify(location_setting), 200
+
+        except Exception as e:
+            current_app.logger.error(
+                f"error in getting setting for location {location_id} - error: {str(e)}"
             )
             return jsonify({"error": str(e)}), 500
 

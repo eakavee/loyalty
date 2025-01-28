@@ -1,9 +1,8 @@
 import type {
   ChatPayload,
-  FeedbackQuestion,
+  Feedback,
   FinishPayload,
   ReviewPayload,
-  ReviewResponse,
 } from '@/types';
 
 const apiFetch = async <T>(
@@ -22,22 +21,30 @@ const apiFetch = async <T>(
     throw new Error(errorText);
   }
 
-  return response.json();
+  const result = await response.json();
+  if (result.error) {
+    throw new Error(result.error);
+  }
+  return result;
 };
 
 export const getFeedbackAPIs = (orderId: string) => {
   const feedbackStart = async () => {
-    return apiFetch<FeedbackQuestion>(`/api/feedback/order/${orderId}/start`, {
+    return apiFetch<Feedback>(`/api/feedback/order/${orderId}/start`, {
       method: 'POST',
     });
   };
 
-  const feedbackNegativeChat = async (choices: string[]) => {
+  const feedbackNegativeChat = async (
+    choices: string[],
+    ignorePositiveSelection?: boolean,
+  ) => {
     const payload: ChatPayload = {
       choices,
       flow: 'negative',
+      ignorePositiveSelection,
     };
-    return apiFetch<FeedbackQuestion>(`/api/feedback/order/${orderId}/chat`, {
+    return apiFetch<Feedback>(`/api/feedback/order/${orderId}/chat`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -48,7 +55,7 @@ export const getFeedbackAPIs = (orderId: string) => {
       choices,
       flow: 'positive',
     };
-    return apiFetch<FeedbackQuestion>(`/api/feedback/order/${orderId}/chat`, {
+    return apiFetch<Feedback>(`/api/feedback/order/${orderId}/chat`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -56,7 +63,7 @@ export const getFeedbackAPIs = (orderId: string) => {
 
   const feedbackReview = async (choices: string[]) => {
     const payload: ReviewPayload = { choices };
-    return apiFetch<ReviewResponse>(`/api/feedback/order/${orderId}/review`, {
+    return apiFetch<Feedback>(`/api/feedback/order/${orderId}/review`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });

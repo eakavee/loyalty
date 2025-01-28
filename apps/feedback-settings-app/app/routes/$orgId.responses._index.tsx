@@ -66,7 +66,7 @@ export default function Responses() {
   const { locations, org, user, logoutUrl } = useLoaderData<typeof loader>();
   const [selectedLocation, setSelectedLocation] = useState('');
   const [showModal, setShowModal] = useState(false);
-  const [selectedRes, setSelectedRes] = useState<Feedback | null>(null);
+  const [selectedRes, setSelectedRes] = useState<Feedback>();
   const [searchText, setSearchText] = useState('');
   const [orderTypes, setOrderTypes] = useState<string[]>(['']);
   const [currentPage, setCurrentPage] = useState(1);

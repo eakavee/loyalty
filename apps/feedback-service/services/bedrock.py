@@ -1,14 +1,18 @@
 import json
 import boto3
 from typing import Dict
+import os
 
 
 class BedrockClient:
     """AWS Bedrock Client"""
 
     def __init__(self, region: str, agent_id: str, agent_alias_id: str):
-        self.agent = boto3.client(service_name="bedrock-agent", region_name=region)
-        self.runtime = boto3.client("bedrock-agent-runtime", region_name=region)
+        session = boto3.Session()
+        if os.getenv("AWS_PROFILE"):  # for local development
+            session = boto3.Session(profile_name=os.getenv("AWS_PROFILE"))
+        self.agent = session.client(service_name="bedrock-agent", region_name=region)
+        self.runtime = session.client("bedrock-agent-runtime", region_name=region)
         self.agent_id = agent_id
         self.agent_alias_id = agent_alias_id
 

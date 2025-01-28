@@ -1,18 +1,36 @@
 export interface Feedback {
   feedback_id: string;
   customer_id: string;
+  customer_name: string;
   order_id: string;
   order_time: string;
   order_type: string;
-  location_id: string;
   organization: string;
   feedback_start: string;
-  start_question: string;
   status: FeedbackStatus;
   oom_location_name: string;
+  oom_location_id: string;
+  pos_location_id: string;
+  summary: string;
+  score: string;
+  last_pending_step: FeedbackStep;
+  data: CustomerFeedbackInfo[];
+  review_choices: {
+    MSG: string;
+    TONE: string;
+  }[];
+}
+
+export interface CustomerFeedbackInfo {
+  question: string;
+  options: string[];
+  step: FeedbackStep;
+  selections: string[];
+  isStepIgnored?: boolean;
 }
 
 export enum FeedbackStatus {
+  NOT_STARTED = 'not_started',
   STARTED = 'started',
   COMPLETED = 'completed',
   IN_PROGRESS = 'in_progress',
@@ -26,6 +44,7 @@ export interface FeedbackApiResponse {
 export interface ChatPayload {
   choices: string[];
   flow: 'positive' | 'negative';
+  ignorePositiveSelection?: boolean;
 }
 
 export interface ReviewPayload {
@@ -36,31 +55,17 @@ export interface FinishPayload {
   feedback_text: string;
 }
 
-export type FeedbackQuestion = {
-  question: string;
-  options: string[];
-  isFeedbackGiven: boolean;
-  logo_url: string;
-  locationEnabled: boolean;
-};
-
-export type ReviewResponse = {
-  review_choices: {
-    MSG: string;
-    TONE: string;
-  }[];
-  session_id: string;
-};
-
-export type HomeProps = {
-  orderId: string;
-  feedbackState: Feedback;
-};
-
 export enum FeedbackStep {
-  START = 1,
-  POSITIVE_CHAT = 2,
-  NEGATIVE_CHAT = 3,
-  REVIEW = 4,
-  FINISH = 5,
+  NOT_STARTED = 'not_started',
+  START = 'start',
+  POSITIVE_CHAT = 'positive_chat',
+  NEGATIVE_CHAT = 'negative_chat',
+  REVIEW = 'review',
+  FINISH = 'finish',
+  COMPLETED = 'completed',
+}
+
+export interface FeedbackOptionState {
+  value: string;
+  isSelected: boolean;
 }

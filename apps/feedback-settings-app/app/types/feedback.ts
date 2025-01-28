@@ -1,18 +1,41 @@
 export interface Feedback {
   feedback_id: string;
   customer_id: string;
+  customer_name: string;
   order_id: string;
   order_time: string;
   order_type: string;
-  location_id: string;
   organization: string;
   feedback_start: string;
-  start_question: string;
   status: FeedbackStatus;
-  summary: string;
-  customer_name: string;
   oom_location_name: string;
+  oom_location_id: string;
+  pos_location_id: string;
+  summary: string;
   score: string;
+  last_pending_step: FeedbackStep;
+  data: CustomerFeedbackInfo[];
+  review_choices: {
+    MSG: string;
+    TONE: string;
+  }[];
+}
+
+export interface CustomerFeedbackInfo {
+  question: string;
+  options: string[];
+  step: FeedbackStep;
+  selections: string[];
+}
+
+export enum FeedbackStep {
+  NOT_STARTED = 'not_started',
+  START = 'start',
+  POSITIVE_CHAT = 'positive_chat',
+  NEGATIVE_CHAT = 'negative_chat',
+  REVIEW = 'review',
+  FINISH = 'finish',
+  COMPLETED = 'completed',
 }
 
 export interface FeedbackSummaries {
