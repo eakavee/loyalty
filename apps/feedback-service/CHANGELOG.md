@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.6
+
+### Patch Changes
+
+- [#413](https://github.com/oolio-group/loyalty/pull/413) [`e74bdaf`](https://github.com/oolio-group/loyalty/commit/e74bdafb7954d92f08a1b275977d537592657b17) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: add org switcher
+
 ## 0.0.5
 
 ### Patch Changes
