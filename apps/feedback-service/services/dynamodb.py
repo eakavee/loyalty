@@ -97,11 +97,9 @@ class DynamoDBClient:
         """Store feedback data in DynamoDB"""
         try:
             feedback_id = feedback_data["feedback_id"]
-            order_id = feedback_data["order_id"]
             oom_location_id = feedback_data["oom_location_id"]
-            order_time = feedback_data["order_time"]
             organization = feedback_data["organization"]
-            date_time_obj = parser.parse(order_time)
+            feedback_start = feedback_data.get("feedback_start")
             customer_id = feedback_data.get("customer_id") or ""
             status = feedback_data["status"]
             feedback_data["pk"] = f"feedback#{feedback_id}"
@@ -113,10 +111,10 @@ class DynamoDBClient:
 
             if organization:
                 feedback_data["gs2pk"] = f"organization#{organization}#{status}"
-                feedback_data["gs2sk"] = int(date_time_obj.timestamp() * 1000)
+                feedback_data["gs2sk"] = int(feedback_start)
 
             feedback_data["gs3pk"] = f"location#{oom_location_id}#{status}"
-            feedback_data["gs3sk"] = int(date_time_obj.timestamp() * 1000)
+            feedback_data["gs3sk"] = int(feedback_start)
 
             # Convert to DynamoDB format
             item = self._convert_to_dynamo_item(feedback_data)

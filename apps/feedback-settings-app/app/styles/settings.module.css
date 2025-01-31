@@ -29,6 +29,10 @@
   align-items: flex-start;
 }
 
+.row > h3 {
+  color: var(--grey6);
+}
+
 .row p {
   width: 100%;
   display: flex;

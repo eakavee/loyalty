@@ -253,7 +253,7 @@ export default function Settings() {
                   toggled={isActive}
                   onToggle={() => handleToggle(location.id, !isActive)}
                 />
-                <span>{location.name}</span>
+                <h3>{location.name}</h3>
               </div>
             );
           })}
@@ -295,7 +295,7 @@ export default function Settings() {
             />
             <InputColor
               id="input-color"
-              title="Primary Colour"
+              title="Brand Color"
               value={form.color}
               onChange={value => onChange('color', value)}
               containerStyles="inputHalf"

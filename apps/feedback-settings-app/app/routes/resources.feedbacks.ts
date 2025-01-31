@@ -1,6 +1,6 @@
 import { LoaderFunctionArgs, json } from '@remix-run/node';
 import { getFeedbacks } from '~/services/feedback.server';
-import { endOfDay } from 'date-fns';
+import { endOfDay, startOfDay } from 'date-fns';
 import { jsonWithError } from 'remix-toast';
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -11,7 +11,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const orgId = url.searchParams.get('orgId') || '';
   const filters = {
     location: location,
-    startTime: start,
+    startTime: `${startOfDay(new Date(Number(start))).getTime()}`,
     endTime: `${endOfDay(new Date(Number(end))).getTime()}`,
     organization: orgId,
   };

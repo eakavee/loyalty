@@ -128,13 +128,12 @@ class FeedbackService:
                 "feedback_id": order_id,
                 "customer_id": member_id,
                 "order_id": order_id,
-                "order_time": order_details["createdAt"],
                 "order_type": order_details["type"],
                 "oom_location_id": oom_location_details["id"],
                 "oom_location_name": oom_location_details["name"],
                 "pos_location_id": order_details["posLocationId"],
                 "organization": oom_location_details["organization"],
-                "feedback_start": datetime.now().isoformat(),
+                "feedback_start": int(datetime.now().timestamp() * 1000),
                 "status": "started",
                 "customer_name": "Unknown Customer",
                 "last_pending_step": "start",
@@ -283,6 +282,9 @@ class FeedbackService:
                     "isStepIgnored": True,
                 }
                 data = self.update_step_data(data, positive_step_data)
+                for item in data:
+                    if item["step"] == "start":
+                        item["selections"] = []
             else:
                 for item in data:
                     if item["step"] == "positive_chat":
@@ -540,11 +542,12 @@ class FeedbackService:
             stats["completed"] += 1
             total_score += float(feedback.get("score", 0))
             start_res = feedback.get("start_responses", "").split(", ")
-            positive_res = feedback.get("positive_responses", "").split(", ")
-            negative_res = feedback.get("negative_responses", "").split(", ")
-            positive_responses.extend(start_res)
-            positive_responses.extend(positive_res)
-            negative_responses.extend(negative_res)
+            feedback_data = feedback.get("data", [])
+            for item in feedback_data:
+                if item["step"] == "positive_chat" or item["step"] == "start":
+                    positive_responses.extend(item["selections"])
+                if item["step"] == "negative_chat":
+                    negative_responses.extend(item["selections"])
 
         if stats["completed"] > 0:
             stats["avg_score"] = total_score / stats["completed"]

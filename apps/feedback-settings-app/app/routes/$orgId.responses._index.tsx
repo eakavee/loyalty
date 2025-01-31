@@ -194,7 +194,7 @@ export default function Responses() {
               {paginatedFeedbacks.length > 0 ? (
                 paginatedFeedbacks.map((feedback: Feedback, i) => {
                   const locationName =
-                    locationMaps.get(feedback.location_id) ||
+                    locationMaps.get(feedback.oom_location_id) ||
                     feedback.oom_location_name;
                   return (
                     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus

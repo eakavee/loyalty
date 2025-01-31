@@ -237,7 +237,7 @@ export default function Home() {
         id="section-negativeWords"
         layoutWidth="medium"
         title="Negative Feedback"
-        subtitle="Visual representation of common positive feedback terms."
+        subtitle="Visual representation of common negative feedback terms."
       >
         <Loading width={800} height={400} loading={isLoading}>
           <div className={styles.canvas}>{renderNegativeFeedbacks}</div>
