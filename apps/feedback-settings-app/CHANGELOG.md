@@ -1,5 +1,11 @@
 # @oolio/feedback-settings-app
 
+## 0.0.7
+
+### Patch Changes
+
+- [#417](https://github.com/oolio-group/loyalty/pull/417) [`a5a80fb`](https://github.com/oolio-group/loyalty/commit/a5a80fb93c8a4ff27ca4dd4e17b2b1dba7d679d1) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - fix: issue of summaries
+
 ## 0.0.6
 
 ### Patch Changes
