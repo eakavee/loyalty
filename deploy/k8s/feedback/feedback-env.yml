@@ -7,3 +7,6 @@ data:
   DYNAMODB_TABLE_NAME: oolio-test-au-feedback
   FEEDBACK_SERVICE_HOST: http://feedback-svc:80
   S3_BUCKET_NAME: oolio-feedback-storage-test
+  FEEDBACK_NOTIFICATION_DELAY_IN_MINUTES: '15'
+  SENDGRID_FROM_EMAIL: no-reply@oolio.com
+  FEEDBACK_REVIEW_APP_URL: https://feedback.oolio.dev/order

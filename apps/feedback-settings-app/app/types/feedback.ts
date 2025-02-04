@@ -58,6 +58,7 @@ export interface FeedbackSetting {
   logoName: string;
   color: string;
   locations: FeedbackLocationSetting[];
+  notificationEnabled: boolean;
 }
 
 export interface UpdateFeedbackSettingInput {
@@ -66,6 +67,12 @@ export interface UpdateFeedbackSettingInput {
   logoUrl: string;
   color: string;
   locations: FeedbackLocationSetting[];
+  notificationEnabled: boolean;
+  actionType?: UpdateFeedbackSettingType;
+}
+
+export enum UpdateFeedbackSettingType {
+  NOTIFICATION_STATE = 'notification_state_change',
 }
 
 export enum FeedbackStatus {

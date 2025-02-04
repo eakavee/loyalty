@@ -11,7 +11,7 @@ blinker==1.9.0
     #   flask
     #   streamlit
 boto3==1.35.89
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 botocore==1.35.89
     # via
     #   boto3
@@ -24,23 +24,24 @@ charset-normalizer==3.4.1
     # via requests
 click==8.1.8
     # via
+    #   feedback-service (pyproject.toml)
     #   flask
     #   streamlit
 datetime==5.5
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 filelock==3.16.1
     # via
     #   huggingface-hub
     #   transformers
 flask==3.1.0
     # via
-    #   langchain-test (pyproject.toml)
+    #   feedback-service (pyproject.toml)
     #   flask-cors
     #   flask-log-request-id
 flask-cors==5.0.0
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 flask-log-request-id==0.10.1
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 fsspec==2024.12.0
     # via huggingface-hub
 gitdb==4.0.11
@@ -48,7 +49,7 @@ gitdb==4.0.11
 gitpython==3.1.43
     # via streamlit
 gunicorn==23.0.0
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 huggingface-hub==0.27.0
     # via
     #   tokenizers
@@ -110,7 +111,9 @@ python-dateutil==2.9.0.post0
     #   botocore
     #   pandas
 python-dotenv==1.0.1
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
+python-http-client==3.3.7
+    # via sendgrid
 pytz==2024.2
     # via
     #   datetime
@@ -127,7 +130,7 @@ regex==2024.11.6
     # via transformers
 requests==2.32.3
     # via
-    #   langchain-test (pyproject.toml)
+    #   feedback-service (pyproject.toml)
     #   huggingface-hub
     #   streamlit
     #   transformers
@@ -141,14 +144,18 @@ s3transfer==0.10.4
     # via boto3
 safetensors==0.4.5
     # via transformers
+sendgrid==6.11.0
+    # via feedback-service (pyproject.toml)
 setuptools==75.6.0
     # via zope-interface
 six==1.17.0
     # via python-dateutil
 smmap==5.0.1
     # via gitdb
+starkbank-ecdsa==2.2.0
+    # via sendgrid
 streamlit==1.41.1
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 tenacity==9.0.0
     # via streamlit
 tokenizers==0.21.0
@@ -162,7 +169,7 @@ tqdm==4.67.1
     #   huggingface-hub
     #   transformers
 transformers==4.47.1
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 typing-extensions==4.12.2
     # via
     #   altair
@@ -175,7 +182,7 @@ urllib3==2.3.0
     #   botocore
     #   requests
 uuid==1.30
-    # via langchain-test (pyproject.toml)
+    # via feedback-service (pyproject.toml)
 werkzeug==3.1.3
     # via flask
 zope-interface==7.2

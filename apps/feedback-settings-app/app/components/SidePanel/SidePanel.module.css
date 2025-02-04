@@ -13,7 +13,7 @@
   padding: 10px;
   margin-left: auto;
   height: 100svh;
-  background-color: white;
+  background-color: var(--elevation0);
   box-shadow: var(--shadow-elevated1);
 }
 

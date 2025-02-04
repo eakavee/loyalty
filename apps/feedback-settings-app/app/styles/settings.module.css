@@ -43,3 +43,21 @@
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
+
+.messageContainer {
+  flex: 1;
+}
+
+.messageEnableLocationContainer {
+  flex: 1;
+}
+
+.messageEnableLocationContainer button {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.messageGroup {
+  width: 100%;
+  max-width: 540px;
+}

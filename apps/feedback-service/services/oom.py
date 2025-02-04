@@ -1,11 +1,14 @@
 import requests
 from typing import Dict
+import os
 
 
 class OomClient:
     """Oolio Order Management API Client"""
 
-    def __init__(self, base_url: str, api_token: str):
+    def __init__(self):
+        base_url = os.getenv("OOM_SERVICE_HOST") + "/management"
+        api_token = os.getenv("OOM_SERVICE_HOST_API_TOKEN")
         self.base_url = base_url
         self.headers = {"Authorization": f"Bearer {api_token}"}
 

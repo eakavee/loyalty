@@ -20,10 +20,11 @@
     "@remix-run/serve": "2.12.1",
     "date-fns": "4.1.0",
     "isbot": "4.1.0",
+    "lodash.isequal": "^4.5.0",
     "react": "18.3.0",
     "react-dom": "18.3.0",
-    "remix-toast": "^1.2.1",
-    "react-wordcloud": "1.2.7"
+    "react-wordcloud": "1.2.7",
+    "remix-toast": "1.2.1"
   },
   "devDependencies": {
     "@remix-run/dev": "2.12.1",

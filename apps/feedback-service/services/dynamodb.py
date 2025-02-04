@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+import uuid
 import boto3
 from typing import Dict, List, Any, Optional
 from dateutil import parser
@@ -7,11 +9,15 @@ from os import getenv
 class DynamoDBClient:
     """AWS DynamoDB Client for feedback data"""
 
-    def __init__(self, region: str, table_name: str):
+    def __init__(self):
         session = boto3.Session()
         if getenv("AWS_PROFILE"):
             session = boto3.Session(profile_name=getenv("AWS_PROFILE"))
-        self.client = session.client("dynamodb", region_name=region)
+
+        aws_region = getenv("AWS_REGION")
+        table_name = getenv("DYNAMODB_TABLE_NAME")
+        print(f"Connecting to DynamoDB table: {table_name}")
+        self.client = session.client("dynamodb", region_name=aws_region)
         self.table_name = table_name
 
     def _convert_to_dynamo_item(self, item: Dict) -> Dict:
@@ -307,3 +313,64 @@ class DynamoDBClient:
             raise Exception(
                 f"Failed to retrieve feedback settings for location from DynamoDB: {str(e)}"
             )
+
+    def create_pending_task(self, task_data: Dict) -> Dict:
+        try:
+            task_id = str(uuid.uuid4())
+            now = datetime.now()
+            trigger_after_in_minutes = int(
+                (task_data.get("triggerAfterInMinutes") or 15)
+            )  # minutes
+            required_at_time = (
+                now + timedelta(minutes=trigger_after_in_minutes)
+            ).timestamp() * 1000
+            updated_data = {
+                **task_data,
+                "requiredAt": int(required_at_time),
+                "taskId": task_id,
+                "createdAt": int(now.timestamp() * 1000),
+            }
+            self.put_task(updated_data)
+            # Convert to DynamoDB format
+            return updated_data
+        except Exception as e:
+            raise Exception(f"Failed to store feedback in DynamoDB: {str(e)}")
+
+    def put_task(self, task_data: Dict) -> None:
+        """Store task data in DynamoDB"""
+        try:
+            task_id = task_data["taskId"]
+            status = task_data["status"]
+            location_id = task_data["location"]
+            task_data["gs3pk"] = f"tasks#status#{status}"
+            task_data["gs3sk"] = int(task_data["requiredAt"])
+            task_data["pk"] = f"location#{location_id}#tasks"
+            task_data["sk"] = f"task#{task_id}"
+            # Convert to DynamoDB format
+            item = self._convert_to_dynamo_item(task_data)
+
+            # Store in DynamoDB
+            self.client.put_item(TableName=self.table_name, Item=item)
+        except Exception as e:
+            raise Exception(f"Failed to store task in DynamoDB: {str(e)}")
+
+    def get_pending_tasks(self) -> List[Dict]:
+        try:
+            now = datetime.now().timestamp() * 1000
+            print(f"Current timestamp: {now}")
+            response = self.client.query(
+                TableName=self.table_name,
+                IndexName="gsi3",
+                KeyConditionExpression="gs3pk = :pk AND gs3sk < :now",
+                ExpressionAttributeValues={
+                    ":pk": {"S": f"tasks#status#pending"},
+                    ":now": {"N": str(now)},
+                },
+                ScanIndexForward=False,
+            )
+            return [
+                self._convert_from_dynamo_item(item)
+                for item in response.get("Items", [])
+            ]
+        except Exception as e:
+            raise Exception(f"Failed to query feedbacks from DynamoDB:{e}")

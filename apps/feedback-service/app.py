@@ -12,6 +12,9 @@ from services.oom import OomClient
 from services.dynamodb import DynamoDBClient
 from services.feedback import FeedbackService
 from services.s3 import S3Client
+from notifications.handler import handle_feedback_task
+import click
+import sys
 
 # Load environment variables
 load_dotenv()
@@ -20,13 +23,10 @@ load_dotenv()
 class Config:
     """Application configuration"""
 
-    OOM_SERVICE_HOST = os.getenv("OOM_SERVICE_HOST") + "/management"
-    OOM_SERVICE_HOST_API_TOKEN = os.getenv("OOM_SERVICE_HOST_API_TOKEN")
     AWS_REGION = os.getenv("AWS_REGION")
     FEEDBACK_BEDROCK_AGENT_ID = os.getenv("FEEDBACK_BEDROCK_AGENT_ID")
     FEEDBACK_BEDROCK_AGENT_ALIAS_ID = os.getenv("FEEDBACK_BEDROCK_AGENT_ALIAS_ID")
     # DynamoDB Configuration
-    DYNAMODB_TABLE_NAME = os.getenv("DYNAMODB_TABLE_NAME")
     S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
 
 
@@ -36,14 +36,13 @@ def create_app():
     error_handlers(app)
 
     # Initialize clients
-    oom_client = OomClient(Config.OOM_SERVICE_HOST, Config.OOM_SERVICE_HOST_API_TOKEN)
-    print(Config.FEEDBACK_BEDROCK_AGENT_ID)
+    oom_client = OomClient()
     bedrock_client = BedrockClient(
         Config.AWS_REGION,
         Config.FEEDBACK_BEDROCK_AGENT_ID,
         Config.FEEDBACK_BEDROCK_AGENT_ALIAS_ID,
     )
-    dynamodb_client = DynamoDBClient(Config.AWS_REGION, Config.DYNAMODB_TABLE_NAME)
+    dynamodb_client = DynamoDBClient()
     s3_client = S3Client(Config.AWS_REGION)
 
     # Initialize service with DynamoDB client
@@ -212,10 +211,22 @@ def create_app():
     def update_settings(org_id):
         try:
             data = request.get_json()
+            action_type = data.get("actionType")
+            existing_setting = dynamodb_client.get_setting(org_id)
+            if action_type == "notification_state_change":
+                notification_enabled = data.get("notificationEnabled")
+                existing_setting["notificationEnabled"] = notification_enabled
+                dynamodb_client.put_setting(existing_setting)
+                return (
+                    jsonify({"message": "Notification setting updated successfully"}),
+                    200,
+                )
+
             image_data = data.get("imageData")
             logoNameInput = data.get("logoName")
+            notificationEnabled = data.get("notificationEnabled")
             locations = data.get("locations")
-            existing_setting = dynamodb_client.get_setting(org_id)
+
             logo_url = existing_setting.get("logoUrl") if existing_setting else ""
             if image_data:
                 # Upload the image to S3
@@ -232,8 +243,16 @@ def create_app():
                 "logoUrl": logo_url,
                 "color": data.get("color"),
                 "logoName": logoNameInput,
+                "notificationEnabled": notificationEnabled,
             }
-            current_app.logger.info(f"settings data: {settings_data}")
+
+            is_all_location_disabled = all(
+                location["enabled"] is False for location in locations
+            )
+
+            if is_all_location_disabled:
+                settings_data["notificationEnabled"] = False
+            current_app.logger.info(f"updating settings data: {settings_data}")
             dynamodb_client.put_setting(settings_data)
             dynamodb_client.update_location_settings(org_id, locations)
 
@@ -252,6 +271,8 @@ def create_app():
     def get_settings(org_id):
         try:
             existing_setting = dynamodb_client.get_setting(org_id)
+            if not existing_setting:
+                return jsonify(None, 200)
             locations_setting = dynamodb_client.get_setting_location_associations(
                 org_id
             )
@@ -286,12 +307,126 @@ def create_app():
             )
             return jsonify({"error": str(e)}), 500
 
+    @app.route("/webhooks/order/complete", methods=["POST"])
+    def order_complete_notification():
+        try:
+            data = request.get_json()
+            current_app.logger.info(f"Received order notification: {data}")
+
+            # Extract relevant data
+            notification_type = data.get("type")
+            if notification_type != "order.complete":
+                current_app.logger.info(f"event type is not order.complete")
+                return jsonify({"message": "order event is not not complete"}), 200
+
+            order_data = data.get("data", {})
+            order_id = order_data.get("id")
+
+            if not order_id:
+                return jsonify({"error": "order_id is required"}), 400
+
+            customer_email = order_data.get("consumer", {}).get("email")
+
+            if not customer_email:
+                return jsonify({"message": "customer email is missing"}), 200
+
+            org = order_data.get("organization")
+            org_setting = dynamodb_client.get_setting(org)
+
+            notification_enabled = (
+                org_setting.get("notificationEnabled", False) if org_setting else False
+            )
+
+            if not notification_enabled:
+                return jsonify({"message": "notification is disabled"}), 200
+
+            location_setting = dynamodb_client.get_setting_by_location(
+                order_data.get("location")
+            )
+
+            location_enabled = (
+                location_setting.get("enabled", False) if location_setting else False
+            )
+
+            if not location_enabled:
+                return jsonify({"message": "location notification is disabled"}), 200
+
+            task = {
+                "orderId": order_id,
+                "type": "send_customer_feedback",
+                "actions": [
+                    {
+                        "type": "send_feedback_email",
+                        "data": {
+                            "orderId": order_id,
+                            "customerEmail": customer_email,
+                            "location": order_data.get("location"),
+                            "organization": order_data.get("organization"),
+                            "logoUrl": org_setting.get("logoUrl"),
+                            "color": org_setting.get("color"),
+                            "locationName": location_setting.get("name"),
+                        },
+                    }
+                ],
+                "description": "Send feedback notification when order complete",
+                "timestamp": datetime.now().isoformat(),
+                "triggerAfterInMinutes": os.getenv(
+                    "FEEDBACK_NOTIFICATION_DELAY_IN_MINUTES", 15
+                ),
+                "status": "pending",
+                "location": order_data.get("location"),
+            }
+
+            updated_data = dynamodb_client.create_pending_task(task)
+            return (
+                jsonify(
+                    {
+                        "success": True,
+                        "message": "received completed order",
+                        "data": updated_data,
+                    }
+                ),
+                200,
+            )
+        except Exception as e:
+            current_app.logger.error(
+                f"error in order complete notification - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
     return app
 
 
-if __name__ == "__main__":
+@click.group(invoke_without_command=True)
+@click.pass_context
+def cli(ctx):
+    """Feedback Service CLI"""
+    if ctx.invoked_subcommand is None:
+        ctx.invoke(serve)
+
+
+@cli.command()
+@click.option("--host", default="0.0.0.0", help="Host to bind to")
+@click.option("--port", default=5000, help="Port to bind to")
+@click.option("--debug", is_flag=True, help="Enable debug mode")
+def serve(host, port, debug):
+    """Run the feedback service"""
     app = create_app()
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
-else:
-    gunicorn_app = create_app()
+    port = int(os.environ.get("PORT", port))
+    app.run(host=host, port=port, debug=debug)
+
+
+@cli.command(name="check-pending-tasks")
+def check_pending_tasks():
+    try:
+        print("Starting pending feedback check job")
+        handle_feedback_task()
+        print("Completed pending feedback check job")
+        sys.exit(0)
+    except Exception as e:
+        print(f"Error in pending feedback check job: {str(e)}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    cli()

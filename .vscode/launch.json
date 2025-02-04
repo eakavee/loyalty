@@ -29,6 +29,24 @@
       "python": "${workspaceFolder}/apps/feedback-service/.venv/bin/python",
       "envFile": "${workspaceFolder}/apps/feedback-service/.env",
       "program": "${workspaceFolder}/apps/feedback-service/app.py"
+    },
+    {
+      "name": "Running Send Email Service",
+      "type": "python",
+      "request": "launch",
+      "env": {
+        "FLASK_APP": "app.py",
+        "FLASK_ENV": "development",
+        "PORT": "5001",
+        "AWS_CONFIG_FILE": "/tmp/oolio-dev-aws.config",
+        "AWS_PROFILE": "oolio-dev"
+      },
+      "args": ["check-pending-tasks"],
+      "jinja": true,
+      "justMyCode": false,
+      "python": "${workspaceFolder}/apps/feedback-service/.venv/bin/python",
+      "envFile": "${workspaceFolder}/apps/feedback-service/.env",
+      "program": "${workspaceFolder}/apps/feedback-service/app.py"
     }
   ]
 }

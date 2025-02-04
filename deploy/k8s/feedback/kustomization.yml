@@ -11,3 +11,4 @@ resources:
   - feedback-secrets.yml
   - ingress-api.yml
   - ingress-apps.yml
+  - ingress-webhooks.yml

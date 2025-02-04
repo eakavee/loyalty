@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: feedback-pending-task-checker
+  labels:
+    app.kubernetes.io/name: feedback-pending-task-checker
+    app.kubernetes.io/part-of: oolio-feedback
+spec:
+  schedule: '*/3 * * * *' # Run every three minute
+  timeZone: 'Australia/Sydney'
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: oolio-service-sa
+          containers:
+            - name: feedback-pending-task-checker
+              image: feedback-service # Same image as the main service
+              args: ['check-pending-tasks']
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 200m
+                  memory: 256Mi
+              envFrom:
+                - configMapRef:
+                    name: feedback-env
+                - secretRef:
+                    name: feedback-secrets
+                - configMapRef:
+                    name: default-env
+          restartPolicy: OnFailure
