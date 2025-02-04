@@ -16,7 +16,7 @@
 #*.go docs@example.com
 
 # Oolio Loyalty
-apps/loyalty-* @adityanagar10
+apps/loyalty-* @theoxtillpos
 apps/**/package.json
 
 
@@ -27,15 +27,16 @@ apps/**/package.json
 .env.example @theoxtillpos
 
 # police dependencies; ensure security and verify need
-yarn.lock @adityanagar10
-go.work.sum @adityanagar10
+yarn.lock @theoxtillpos
+go.work.sum @theoxtillpos
 
 # UI & Styling
 *.css @redception
 *.scss @redception
 
-# Apple Wallet implementation
+# Apple and Google Wallet implementation
 **/apple* @vantruong1810
+**/google* @vantruong1810
 
 # CHANGELOG.md to notify about deployment PR
 **/CHANGELOG.md @adityanagar10 @vantruong1810 @theoxtillpos
