@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.10
+
+### Patch Changes
+
+- [#423](https://github.com/oolio-group/loyalty/pull/423) [`87736ee`](https://github.com/oolio-group/loyalty/commit/87736eea4cbdefca9797e54fe9c29681195cdef6) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: support optional expiry date for member rewards
+
 ## 0.3.9
 
 ### Patch Changes

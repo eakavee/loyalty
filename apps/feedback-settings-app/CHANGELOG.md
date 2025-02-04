@@ -1,5 +1,11 @@
 # @oolio/feedback-settings-app
 
+## 0.0.8
+
+### Patch Changes
+
+- [#416](https://github.com/oolio-group/loyalty/pull/416) [`792cd6b`](https://github.com/oolio-group/loyalty/commit/792cd6b36be57fd80dff2411002058c85e459fae) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: send customer notification feedback template to email
+
 ## 0.0.7
 
 ### Patch Changes
