@@ -70,6 +70,10 @@ func (r MemberRewardRepository) CreateMemberReward(ctx context.Context, input in
 		IsActive:     true,
 	}
 
+	if input.ExpiresAt != nil {
+		memberReward.ExpiresAt = input.ExpiresAt
+	}
+
 	if err := db.PutItem(ctx, pk, sk, memberReward); err != nil {
 		return nil, err
 	}
