@@ -106,6 +106,7 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventE
 		// Unlock birthday reward to member
 		rewardRule := rewardRules[0]
 		memberRewardRepo := repositories.GetMemberRewardRepository()
+		slog.Info("Unlocking birthday reward", "orgId", orgId, "memberId", member.ID, "rewardRuleId", rewardRule.ID, "expiresAt", eventData.BirthdayRange.End)
 		_, error := memberRewardRepo.CreateMemberReward(ctx, inputs.CreateMemberReward{
 			MemberID:     member.ID,
 			RewardRuleID: rewardRule.ID,

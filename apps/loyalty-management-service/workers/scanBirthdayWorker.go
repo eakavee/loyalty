@@ -106,6 +106,7 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 		for {
 			// TODO: enhancement a query to return all member with birthday within the range
 			members, err := memberRepo.GetMemberListWithBirthday(ctx, orgId, nextCursor, 9999, "")
+			slog.Info("Number of members which need to be considered create pending task", "count", len(members.Items))
 			if err != nil {
 				slog.Error("Get member list failed", "error", err)
 				// FIXME: this break is very problematic, it means the rest of the list will not be processed
@@ -118,7 +119,6 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 
 			memberTasks := []inputs.CreateMemberTask{}
 
-			slog.Info("Looping through members", "number", len(members.Items))
 			for _, member := range members.Items {
 				// Check member birthday is within range
 				dobTime := time.UnixMilli(*member.DOB)
@@ -170,6 +170,7 @@ func ScanMemberBirthdayWorker(ctx context.Context, event eventstreaming.EventEnv
 
 			}
 
+			slog.Info("Number of member tasks to create", "count", len(memberTasks))
 			if len(memberTasks) > 0 {
 				createMemberTaskError := taskRepo.BatchCreateMemberTasks(ctx, memberTasks) // Task to send birthday email
 				if createMemberTaskError != nil {

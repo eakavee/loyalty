@@ -72,6 +72,7 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	}
 
 	if len(existTasks) > 0 {
+		slog.Info("Existing tasks of current org", "orgId", orgId)
 		for _, task := range existTasks {
 			switch task.Status {
 			case constants.FAILED, constants.CANCELLED:
@@ -97,6 +98,7 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 			EndDate:   endOfNextMonth,   // end of the next month
 		},
 	}
+	slog.Info("Creating org task", "orgId", orgId, "task", task)
 
 	gs1pk := fmt.Sprintf("org#%s", orgId)
 	gs1sk := fmt.Sprintf("%s#org#%s", string(taskType), orgId)

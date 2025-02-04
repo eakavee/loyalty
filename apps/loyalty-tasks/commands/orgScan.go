@@ -33,9 +33,11 @@ func OrgScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 				}
 
 				if orgs == nil || len(orgs.Items) == 0 {
+					slog.Info("No more orgs")
 					break // No more orgs
 				}
 
+				slog.Info("Number of orgs which need to be considered create pending task", "count", len(orgs.Items))
 				for _, org := range orgs.Items {
 					orgId := org.GetOrgId()
 					// Check if organization birthday reward feature enable
@@ -47,6 +49,7 @@ func OrgScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 
 					if len(rewardRules) > 0 {
 						// Create pending task of organization while reward rule is active and not expiry
+						slog.Info("Create pending task of organization", "orgId", orgId)
 						_, error := taskRepo.CreateOrgTask(ctx, constants.PENDING, constants.MEMBER_BIRTHDAY, orgId)
 						if error != nil {
 							slog.Error("Create org task failed", "error", error)
