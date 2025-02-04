@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.11
+
+### Patch Changes
+
+- [#421](https://github.com/oolio-group/loyalty/pull/421) [`c562a94`](https://github.com/oolio-group/loyalty/commit/c562a9433a7fc441ef6ec578c48ba084e5ab4595) Thanks [@vantruong1810](https://github.com/vantruong1810)! - chore: add more logging to birthday worker
+
 ## 0.3.10
 
 ### Patch Changes
