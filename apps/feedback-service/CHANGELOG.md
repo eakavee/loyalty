@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.9
+
+### Patch Changes
+
+- [#425](https://github.com/oolio-group/loyalty/pull/425) [`10e8f2d`](https://github.com/oolio-group/loyalty/commit/10e8f2df3db4d2eba2163ff255f35fcaadf7ff84) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - fix: error when order does not have customer
+
 ## 0.0.8
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.8
+
+### Patch Changes
+
+- [#426](https://github.com/oolio-group/loyalty/pull/426) [`06785f6`](https://github.com/oolio-group/loyalty/commit/06785f6320f116e1ebce09b00a8dae43089ac9cc) Thanks [@vantruong1810](https://github.com/vantruong1810)! - chore: optimize creating new org task at the end of month
+
 ## 0.0.7
 
 ### Patch Changes
