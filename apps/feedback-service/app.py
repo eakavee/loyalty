@@ -325,10 +325,13 @@ def create_app():
             if not order_id:
                 return jsonify({"error": "order_id is required"}), 400
 
-            customer_email = order_data.get("consumer", {}).get("email")
-
+            customer = order_data.get("consumer") or {}
+            customer_email = customer.get("email")
             if not customer_email:
-                return jsonify({"message": "customer email is missing"}), 200
+                return (
+                    jsonify({"message": "customer email is missing"}),
+                    200,
+                )
 
             org = order_data.get("organization")
             org_setting = dynamodb_client.get_setting(org)
