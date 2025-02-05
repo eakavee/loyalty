@@ -3,7 +3,8 @@ kind: CronJob
 metadata:
   name: loyalty-birthday-org-scan-task
 spec:
-  schedule: '0 0 28-31 * *' # 10:00 UTC+10 on the 28th through 31st
+  # schedule: '0 0 28-31 * *' # 10:00 UTC+10 on the 28th through 31st
+  schedule: '0 3 05-07 * *' # TESTING: 14:00 UTC+11 on the 5th through 7th
   jobTemplate:
     spec:
       template:
@@ -16,7 +17,7 @@ spec:
                 - /bin/sh
                 - -c
                 - |
-                  if [ "$(date +\%d -d @$(($(date +\%s) + 1 * 24 * 3600)))" == "01" ]; then
+                  if [ "$(date +\%d -d @$(($(date +\%s) + 1 * 24 * 3600)))" == "06" ]; then
                     echo "Executing organization scan task";
                     /app/bin orgscan;
                   else
