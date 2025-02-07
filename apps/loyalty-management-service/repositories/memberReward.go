@@ -30,11 +30,12 @@ func (r MemberRewardRepository) GetAllMemberRewards(ctx context.Context, memberI
 		":pk":        dynago.StringValue(fmt.Sprintf("loyaltymember#%s", memberId)),
 		":sk":        dynago.StringValue("rewardrule#"),
 		":isClaimed": dynago.BoolValue(false),
+		":isActive":  dynago.BoolValue(false),
 		":nullValue": &types.AttributeValueMemberNULL{Value: true},
 		":now":       dynago.NumberValue(time.Now().UnixMilli()),
 	}
 
-	filter := "isClaimed = :isClaimed AND (attribute_not_exists(expiresAt) OR expiresAt = :nullValue OR expiresAt > :now)"
+	filter := "isClaimed = :isClaimed AND isActive <> :isActive AND (attribute_not_exists(expiresAt) OR expiresAt = :nullValue OR expiresAt > :now)"
 
 	var out []models.MemberReward
 
@@ -83,6 +84,7 @@ func (r MemberRewardRepository) CreateMemberReward(ctx context.Context, input in
 
 func (r MemberRewardRepository) UpdateMemberReward(ctx context.Context, memberReward models.MemberReward, input inputs.UpdateMemberReward) (*models.MemberReward, error) {
 	memberReward.IsClaimed = input.IsClaimed
+	memberReward.IsActive = input.IsActive
 
 	pk := dynago.StringValue(memberReward.Pk)
 	sk := dynago.StringValue(memberReward.Sk)

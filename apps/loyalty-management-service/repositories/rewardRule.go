@@ -78,10 +78,11 @@ func (r RewardRuleRepository) GetAllRewardRules(ctx context.Context, orgId strin
 		":pk":          dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
 		":sk":          dynago.StringValue("rewardrule#"),
 		":isDeleted":   dynago.BoolValue(true),
+		":isActive":    dynago.BoolValue(false),
 		":currentTime": dynago.NumberValue(time.Now().UnixMilli()),
 	}
 
-	filter := "isDeleted <> :isDeleted AND (attribute_not_exists(expiry) OR (attribute_not_exists(expiry.endDate) AND attribute_not_exists(expiry.startDate)) OR attribute_not_exists(expiry.startDate) AND (expiry.endDate >= :currentTime) OR (expiry.endDate >= :currentTime AND expiry.startDate <= :currentTime))"
+	filter := "isDeleted <> :isDeleted AND isActive <> :isActive AND (attribute_not_exists(expiry) OR (attribute_not_exists(expiry.endDate) AND attribute_not_exists(expiry.startDate)) OR attribute_not_exists(expiry.startDate) AND (expiry.endDate >= :currentTime) OR (expiry.endDate >= :currentTime AND expiry.startDate <= :currentTime))"
 
 	var out []models.RewardRule
 	if _, err := db.Query(ctx, conditions, values, &out, dynago.WithFilter(filter)); err != nil {

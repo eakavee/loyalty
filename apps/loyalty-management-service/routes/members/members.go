@@ -277,6 +277,30 @@ func CreateRewardsForMember(ctx context.Context, memberRewardRepo *repositories.
 	}
 }
 
+func DeActivateAllRewardsForMember(ctx context.Context, memberRewardRepo *repositories.MemberRewardRepository, memberId string) {
+	memberRewards, err := memberRewardRepo.GetAllMemberRewards(ctx, memberId)
+	if err != nil {
+		slog.Error("Error getting member rewards", "error", err)
+		return
+	}
+
+	if memberRewards == nil {
+		slog.Info("No member rewards to de-activate", "memberId", memberId)
+		return
+	}
+
+	// Process each member reward
+	for _, memberReward := range *memberRewards {
+		input := inputs.UpdateMemberReward{
+			IsActive: false,
+		}
+		if _, err := memberRewardRepo.UpdateMemberReward(ctx, memberReward, input); err != nil {
+			slog.Error(fmt.Sprintf("Error deactivating member %s reward %s", memberId, memberReward.RewardRuleID), "error", err)
+			return
+		}
+	}
+}
+
 func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	var input inputs.CreateCustomerInput
 	validationError := utils.ValidateRequestBody(r, &input)
@@ -509,14 +533,18 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
-
-		// send notification in non-blocking fashion
-		go sendWelcomeNotifications(context.Background(), orgId, *member)
 		if len(rewardRules) > 0 {
-			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
-
 			for _, reward := range rewardRules {
+				// Check if reward already exists skip storing activity
+				existingReward, getMemberRewardErr := memberRewardRepo.GetMemberRewardsById(ctx, memberId, reward.ID)
+				if getMemberRewardErr != nil {
+					slog.Error("Error creating unlock reward activity when enrolling:", "error", err)
+				}
+
+				if existingReward != nil {
+					continue
+				}
+
 				activity := models.Activity{
 					Action: string(constants.UNLOCK_REWARD),
 					Payload: &models.RewardPayload{
@@ -532,9 +560,17 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 
+			// create rewards for member
+			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
+			// send notification in non-blocking fashion
+			go sendWelcomeNotifications(context.Background(), orgId, *member)
+
 			rewardNames := utils.Map(rewardRules, func(reward models.RewardRule) string { return reward.Name })
 			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
 		}
+	} else {
+		// De-active all member rewards
+		go DeActivateAllRewardsForMember(context.Background(), memberRewardRepo, member.ID)
 	}
 
 	go core.PersistActivitiesFromCtx(ctx)
