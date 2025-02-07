@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.12
+
+### Patch Changes
+
+- [#429](https://github.com/oolio-group/loyalty/pull/429) [`61d7b55`](https://github.com/oolio-group/loyalty/commit/61d7b55951f409bccb22cf710b86bba9fc5787ff) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: do not return disable reward rules
+
 ## 0.3.11
 
 ### Patch Changes
