@@ -534,6 +534,9 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if len(rewardRules) > 0 {
+			// Filter out existing rewards
+			filteredRewards := make([]models.RewardRule, 0)
+
 			for _, reward := range rewardRules {
 				// Check if reward already exists skip storing activity
 				existingReward, getMemberRewardErr := memberRewardRepo.GetMemberRewardsById(ctx, memberId, reward.ID)
@@ -541,7 +544,9 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 					slog.Error("Error creating unlock reward activity when enrolling:", "error", err)
 				}
 
-				if existingReward != nil {
+				if existingReward == nil {
+					filteredRewards = append(filteredRewards, reward)
+				} else {
 					continue
 				}
 
@@ -560,13 +565,15 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 
-			// create rewards for member
-			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
 			// send notification in non-blocking fashion
 			go sendWelcomeNotifications(context.Background(), orgId, *member)
 
-			rewardNames := utils.Map(rewardRules, func(reward models.RewardRule) string { return reward.Name })
-			go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
+			if len(filteredRewards) > 0 {
+				// create rewards for member
+				go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, filteredRewards)
+				rewardNames := utils.Map(filteredRewards, func(reward models.RewardRule) string { return reward.Name })
+				go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
+			}
 		}
 	} else {
 		// De-active all member rewards
