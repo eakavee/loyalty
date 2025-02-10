@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.13
+
+### Patch Changes
+
+- [#432](https://github.com/oolio-group/loyalty/pull/432) [`5aecf14`](https://github.com/oolio-group/loyalty/commit/5aecf146238a983a89992415d77216ccfc10b0ed) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: do not send unlock signup reward email after dilisted and re-enroll member
+
 ## 0.3.12
 
 ### Patch Changes
