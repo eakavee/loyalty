@@ -24,6 +24,8 @@ class FeedbackService:
         self.dynamodb = dynamodb_client
 
     def split_the_options(self, optionStr: str) -> List[str]:
+        if isinstance(optionStr, list):
+            return optionStr  # already a list
         options = optionStr.split(",")
         return [option.strip() for option in options]
 
@@ -98,11 +100,15 @@ class FeedbackService:
             if order_details.get("consumer"):
                 member_id = order_details.get("consumer").get("id")
 
+            previous_orders = (
+                self.oom.get_customer_orders(member_id) if member_id else []
+            )
+
             context = {
                 "MenuData": "",
                 "CurrentOrder": json.dumps(order_details, indent=2),
                 "PreviousOrders": json.dumps(
-                    self.oom.get_customer_orders(member_id) if member_id else [],
+                    previous_orders,
                     indent=2,
                 ),
             }
@@ -118,9 +124,14 @@ class FeedbackService:
             ]
             for key, value in context.items():
                 formatted_prompt = formatted_prompt.replace(f"{{{key}}}", value)
-            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
-            timings["bedrock_processing"] = round(
+            timings["bedrock_get_prompt"] = round(
                 (time.perf_counter() - start_bedrock) * 1000, 2
+            )
+
+            invoke_bedrock = time.perf_counter()
+            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            timings["bedrock_processing"] = round(
+                (time.perf_counter() - invoke_bedrock) * 1000, 2
             )
 
             # Prepare feedback data
@@ -191,7 +202,7 @@ class FeedbackService:
 
         try:
             # Get and format prompt
-            start_prompt = time.perf_counter()
+            start_get_prompt = time.perf_counter()
             saved_prompt = self.bedrock.get_prompt("feedback-q2-positive")
             formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
                 "text"
@@ -200,12 +211,12 @@ class FeedbackService:
                 "{SelectedOptions}", ",".join(start_selections)
             )
             timings["get_prompt"] = round(
-                (time.perf_counter() - start_prompt) * 1000, 2
+                (time.perf_counter() - start_get_prompt) * 1000, 2
             )
 
             # Invoke agent
             start_invoke = time.perf_counter()
-            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
             timings["invoke_agent"] = round(
                 (time.perf_counter() - start_invoke) * 1000, 2
             )
@@ -299,9 +310,13 @@ class FeedbackService:
             formatted_prompt = formatted_prompt.replace(
                 "{SelectedOptions}", ",".join(positive_selections)
             )
-            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
-            timings["bedrock_process_invoke"] = round(
+            timings["bedrock_get_prompt"] = round(
                 (time.perf_counter() - start_prompt) * 1000, 2
+            )
+            invoke_bedrock = time.perf_counter()
+            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            timings["bedrock_process_invoke"] = round(
+                (time.perf_counter() - invoke_bedrock) * 1000, 2
             )
 
             negative_step_data = {
@@ -365,6 +380,7 @@ class FeedbackService:
         try:
             # Get and process prompt
             start_prompt = time.perf_counter()
+
             saved_prompt = self.bedrock.get_prompt("feedback-q4-review")
             formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
                 "text"
@@ -385,7 +401,7 @@ class FeedbackService:
 
             # Invoke agent
             start_invoke = time.perf_counter()
-            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
             timings["bedrock_invoke_agent"] = round(
                 (time.perf_counter() - start_invoke) * 1000, 2
             )
@@ -437,7 +453,7 @@ class FeedbackService:
 
             # Invoke agent
             start_invoke = time.perf_counter()
-            agent_response = self.bedrock.invoke(formatted_prompt, order_id)
+            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
             timings["invoke_agent"] = round(
                 (time.perf_counter() - start_invoke) * 1000, 2
             )
@@ -456,15 +472,6 @@ class FeedbackService:
             timings["update_feedback"] = round(
                 (time.perf_counter() - start_update) * 1000, 2
             )
-
-            # End session
-            start_end = time.perf_counter()
-            self.bedrock.invoke(
-                "Thank you for your feedback. Session ending.",
-                order_id,
-                end_session=True,
-            )
-            timings["end_session"] = round((time.perf_counter() - start_end) * 1000, 2)
 
             timings["total_duration"] = round(
                 (time.perf_counter() - start_total) * 1000, 2
@@ -542,6 +549,7 @@ class FeedbackService:
             stats["completed"] += 1
             total_score += float(feedback.get("score", 0))
             start_res = feedback.get("start_responses", "").split(", ")
+            positive_responses.extend(start_res)
             feedback_data = feedback.get("data", [])
             for item in feedback_data:
                 if item["step"] == "positive_chat" or item["step"] == "start":

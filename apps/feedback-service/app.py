@@ -24,8 +24,7 @@ class Config:
     """Application configuration"""
 
     AWS_REGION = os.getenv("AWS_REGION")
-    FEEDBACK_BEDROCK_AGENT_ID = os.getenv("FEEDBACK_BEDROCK_AGENT_ID")
-    FEEDBACK_BEDROCK_AGENT_ALIAS_ID = os.getenv("FEEDBACK_BEDROCK_AGENT_ALIAS_ID")
+    FEEDBACK_MODEL_ID = os.getenv("FEEDBACK_MODEL_ID")
     # DynamoDB Configuration
     S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
 
@@ -39,8 +38,7 @@ def create_app():
     oom_client = OomClient()
     bedrock_client = BedrockClient(
         Config.AWS_REGION,
-        Config.FEEDBACK_BEDROCK_AGENT_ID,
-        Config.FEEDBACK_BEDROCK_AGENT_ALIAS_ID,
+        Config.FEEDBACK_MODEL_ID,
     )
     dynamodb_client = DynamoDBClient()
     s3_client = S3Client(Config.AWS_REGION)
