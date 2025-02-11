@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.10
+
+### Patch Changes
+
+- [#431](https://github.com/oolio-group/loyalty/pull/431) [`909dfde`](https://github.com/oolio-group/loyalty/commit/909dfde4e383029abc68eb6fad6ea6d4a9ceea24) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: using direct llm without agent
+
 ## 0.0.9
 
 ### Patch Changes
