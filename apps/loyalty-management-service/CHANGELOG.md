@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.14
+
+### Patch Changes
+
+- [#436](https://github.com/oolio-group/loyalty/pull/436) [`6b77431`](https://github.com/oolio-group/loyalty/commit/6b77431104b6b657e8d448318262f0fbebf4396a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add organizations keys during create program
+
 ## 0.3.13
 
 ### Patch Changes
