@@ -101,6 +101,14 @@ func (r ProgramRepository) UpdateProgram(ctx context.Context, program *models.Pr
 	pk := dynago.StringValue(program.Pk)
 	sk := dynago.StringValue(program.Sk)
 
+	// backfil logic for gs2pk and gs2sk
+	if program.Gs2pk == nil {
+		gs2pk := "organizations"
+		gs2sk := fmt.Sprintf("org#%s", program.GetOrgId())
+		program.Gs2pk = &gs2pk
+		program.Gs2sk = &gs2sk
+	}
+
 	if err := db.PutItem(ctx, pk, sk, program); err != nil {
 		return nil, err
 	}
@@ -135,6 +143,8 @@ func (r ProgramRepository) CreateProgram(ctx context.Context, orgId string, inpu
 
 	gs1pk := fmt.Sprintf("pageslug#%s", slug)
 	gs1sk := fmt.Sprintf("pageslug#%s", slug)
+	gs2pk := "organizations"
+	gs2sk := fmt.Sprintf("org#%s", orgId)
 
 	program := &models.Program{
 		Enabled:      true,
@@ -147,6 +157,8 @@ func (r ProgramRepository) CreateProgram(ctx context.Context, orgId string, inpu
 
 	program.Gs1pk = &gs1pk
 	program.Gs1sk = &gs1sk
+	program.Gs2pk = &gs2pk
+	program.Gs2sk = &gs2sk
 
 	if err := db.PutItem(ctx, pk, sk, program); err != nil {
 		return nil, err
