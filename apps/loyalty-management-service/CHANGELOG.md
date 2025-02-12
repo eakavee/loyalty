@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.15
+
+### Patch Changes
+
+- [`2811b53`](https://github.com/oolio-group/loyalty/commit/2811b53d32cd8bb4cf811e905b48ef1b5967e8aa) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: programs are created with inactive reward
+
 ## 0.3.14
 
 ### Patch Changes
