@@ -76,6 +76,7 @@ func createAndEnableProgram(w http.ResponseWriter, r *http.Request) {
 					"amount": 10,
 				},
 			},
+			IsActive:       true,
 			PointsRequired: &pointsRequired,
 		})
 		if err != nil {
