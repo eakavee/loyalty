@@ -12,14 +12,10 @@ import (
 )
 
 type MigrateCmd struct {
-	Database      string `ff:"long=database, usage=one of [oolio-loyalty-dev oolio-loyalty-pre-prod oolio-loyalty-prod]"`
-	Organizations string `ff:"long=organizations"`
+	Organizations string `ff:"long=orgs,short=o"`
 }
 
 func (m MigrateCmd) Validate() error {
-	if m.Database == "" {
-		return errors.New("database is required")
-	}
 	if m.Organizations == "" {
 		return errors.New("organizations is required")
 	}
@@ -58,7 +54,7 @@ func (m *MigrateCmd) MigrateCmd(rootFlags *ff.FlagSet) *ff.Command {
 				}
 
 				// Update each organization into the database
-				_, error := orgRepo.UpdateOrg(ctx, orgSetting)
+				error := orgRepo.UpdateSettingsGlobalIndex(ctx, orgSetting)
 				if error != nil {
 					slog.Error("Failed to migrate organization %s: %w", org, error)
 					continue

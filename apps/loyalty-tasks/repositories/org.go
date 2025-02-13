@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"oolio/loyalty-tasks/models"
 
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/oolio-group/dynago"
 	"github.com/oolio-group/dynago/pagination"
 )
@@ -80,19 +81,36 @@ func (r OrgRepository) GetOrgGeneralSetting(ctx context.Context, orgId string) (
 	return &out, nil
 }
 
-func (r OrgRepository) UpdateOrg(ctx context.Context, org *models.Org) (*models.Org, error) {
+func (r OrgRepository) UpdateSettingsGlobalIndex(ctx context.Context, org *models.Org) error {
 	pk := dynago.StringValue(org.Pk)
 	sk := dynago.StringValue(org.Sk)
 
-	gs2pk := "organizations"
-	gs2sk := fmt.Sprintf("org#%s", org.GetOrgId())
+	gs2pk := dynago.StringValue("organizations")
+	gs2sk := dynago.StringValue(fmt.Sprintf("org#%s", org.GetOrgId()))
 
-	org.Gs2pk = &gs2pk
-	org.Gs2sk = &gs2sk
-
-	if err := db.PutItem(ctx, pk, sk, org); err != nil {
-		return nil, err
+	// TODO: add Update support to dynago
+	updateExp := "SET #gs2pk = :gs2pk, #gs2sk = :gs2sk"
+	var update types.TransactWriteItem = types.TransactWriteItem{
+		Update: &types.Update{
+			TableName: &db.TableName,
+			Key: map[string]types.AttributeValue{
+				"pk": pk, "sk": sk,
+			},
+			UpdateExpression: &updateExp,
+			ExpressionAttributeNames: map[string]string{
+				"#gs2pk": "gs2pk",
+				"#gs2sk": "gs2sk",
+			},
+			ExpressionAttributeValues: map[string]types.AttributeValue{
+				":gs2pk": gs2pk,
+				":gs2sk": gs2sk,
+			},
+		},
 	}
 
-	return org, nil
+	if err := db.TransactItems(ctx, update); err != nil {
+		return err
+	}
+
+	return nil
 }
