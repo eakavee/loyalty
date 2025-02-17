@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.35
+
+### Patch Changes
+
+- [#434](https://github.com/oolio-group/loyalty/pull/434) [`0807911`](https://github.com/oolio-group/loyalty/commit/0807911c8b4079f0c4be345b92316e2e24d3016a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add birthday reward limit options
+
 ## 0.0.34
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.16
+
+### Patch Changes
+
+- [#434](https://github.com/oolio-group/loyalty/pull/434) [`0807911`](https://github.com/oolio-group/loyalty/commit/0807911c8b4079f0c4be345b92316e2e24d3016a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: handle birthday reward limit options
+
+- [#443](https://github.com/oolio-group/loyalty/pull/443) [`ea8d182`](https://github.com/oolio-group/loyalty/commit/ea8d1822dc113b5978f8518669b4b9b6c2e87b40) Thanks [@vantruong1810](https://github.com/vantruong1810)! - feat: add birthday reward unlock activity
+
 ## 0.3.15
 
 ### Patch Changes

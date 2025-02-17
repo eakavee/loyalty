@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.9
+
+### Patch Changes
+
+- [#441](https://github.com/oolio-group/loyalty/pull/441) [`da277d3`](https://github.com/oolio-group/loyalty/commit/da277d3efc44347f52dc83815655256cada74344) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: avoid cropping data on running migrate cmd
+
 ## 0.0.8
 
 ### Patch Changes
