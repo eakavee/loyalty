@@ -12,6 +12,7 @@ import (
 	"oolio/loyalty-management-service/notifications"
 	"oolio/loyalty-management-service/repositories"
 	"os"
+	"time"
 
 	eventstreaming "github.com/oolio-group/pkg/eventstreaming/events"
 )
@@ -107,12 +108,67 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventE
 		// Unlock birthday reward to member
 		rewardRule := rewardRules[0]
 		memberRewardRepo := repositories.GetMemberRewardRepository()
-		slog.Info("Unlocking birthday reward", "orgId", orgId, "memberId", member.ID, "rewardRuleId", rewardRule.ID, "expiresAt", eventData.BirthdayRange.End)
-		_, error := memberRewardRepo.CreateMemberReward(ctx, inputs.CreateMemberReward{
+		slog.Info("Unlocking birthday reward", "orgId", orgId, "memberId", member.ID, "rewardRuleId", rewardRule.ID)
+
+		input := inputs.CreateMemberReward{
 			MemberID:     member.ID,
 			RewardRuleID: rewardRule.ID,
-			ExpiresAt:    &eventData.BirthdayRange.End,
-		})
+		}
+
+		if rewardRule.Expiry != nil {
+			BIRTHDAY_MONTH := "BIRTHDAY_MONTH"
+			BIRTHDAY_WEEK := "BIRTHDAY_WEEK"
+			BIRTHDAY_DATE := "BIRTHDAY_DATE"
+
+			if rewardRule.Expiry.DynamicOption != nil {
+				// Expire on dynamic option
+				switch *rewardRule.Expiry.DynamicOption {
+				case BIRTHDAY_MONTH:
+					// Expiry on the end of the birthday range (org timezone)
+					input.ExpiresAt = &eventData.BirthdayRange.End
+				case BIRTHDAY_WEEK:
+					// Expiry on 1 week before until 1 week after the birthday
+					dobTime := time.UnixMilli(*member.DOB)
+
+					awardedAtTime := dobTime.AddDate(0, 0, -7).UnixMilli()
+					expiresAtTime := dobTime.AddDate(0, 0, 7).UnixMilli()
+
+					input.AwardedAt = &awardedAtTime
+					input.ExpiresAt = &expiresAtTime
+				case BIRTHDAY_DATE:
+					// On the birthday
+					dobTime := time.UnixMilli(*member.DOB)
+
+					awardedAtTime := dobTime.UnixMilli()
+					expiresAtTime := dobTime.Add(24*time.Hour - 1*time.Nanosecond).UnixMilli()
+
+					input.AwardedAt = &awardedAtTime
+					input.ExpiresAt = &expiresAtTime
+				}
+			} else {
+				now := time.Now().UnixMilli()
+				// Expire on the end and/or start date (org timezone)
+				if rewardRule.Expiry.StartDate != nil {
+					input.AwardedAt = &now
+				}
+				if rewardRule.Expiry.EndDate != nil {
+					if *rewardRule.Expiry.EndDate < now {
+						slog.Info("Reward expiry end date is in the past, skipping reward", "reward", rewardRule.ID)
+						// Update member task status to CANCELLED
+						slog.Info("CANCELLING unlock member birthday task", "orgId", orgId, "memberId", *memberId)
+						updateCancelledTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, orgId, memberIdentifierKey, constants.IN_PROGRESS, constants.CANCELLED)
+						if updateCancelledTaskError != nil {
+							slog.Error("CANCELLED unlock member birthday task status error", "error", updateCancelledTaskError)
+							return updateCancelledTaskError
+						}
+
+						return nil
+					}
+					input.ExpiresAt = rewardRule.Expiry.EndDate
+				}
+			}
+		}
+		_, error := memberRewardRepo.CreateMemberReward(ctx, input)
 
 		if error != nil {
 			slog.Error("Create member reward failed", "member", member.ID, "rewardrule", rewardRule.ID)

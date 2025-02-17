@@ -66,6 +66,14 @@ const EXPIRY_PRESETS: Record<
     label: 'Birthday Month',
     value: 'BIRTHDAY_MONTH',
   },
+  BIRTHDAY_WEEK: {
+    label: 'Birthday Week',
+    value: 'BIRTHDAY_WEEK',
+  },
+  BIRTHDAY_DATE: {
+    label: 'On the Birthday',
+    value: 'BIRTHDAY_DATE',
+  },
 };
 
 interface Props {
@@ -116,6 +124,14 @@ export default function CreateAndUpdateRewardRule(props: Props) {
     expiryDate?.startDate,
     expiryOptions,
   ]);
+
+  const formatTodayString = () => {
+    const today = new Date();
+    const padZero = (number: number) => number.toString().padStart(2, '0');
+    return `${today.getFullYear()}-${padZero(today.getMonth() + 1)}-${padZero(
+      today.getDate(),
+    )}`; // Format to yyyy-mm-dd
+  };
 
   //TODO: move the form to the parent component
 
@@ -424,6 +440,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                       errorMessage={fieldState.error?.message}
                       title="Expiry Date"
                       containerStyles="inputHalf"
+                      minDate={formatTodayString()}
                       value={
                         field.value?.endDate
                           ? new Date(field.value.endDate)
@@ -451,6 +468,7 @@ export default function CreateAndUpdateRewardRule(props: Props) {
                       errorMessage={fieldState.error?.endDate?.message}
                       title="Expiry Date"
                       containerStyles="inputHalf"
+                      minDate={new Date()}
                       value={
                         field.value?.startDate || field.value?.endDate
                           ? {

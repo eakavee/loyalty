@@ -38,4 +38,6 @@ export type ExpiryOptions =
   | 'NO_EXPIRY'
   | 'SPECIFIC_DATE'
   | 'DATE_RANGE'
-  | 'BIRTHDAY_MONTH';
+  | 'BIRTHDAY_MONTH'
+  | 'BIRTHDAY_WEEK'
+  | 'BIRTHDAY_DATE';
