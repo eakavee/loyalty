@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"oolio/loyalty-management-service/constants"
+	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/notifications"
@@ -116,6 +117,21 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventE
 		if error != nil {
 			slog.Error("Create member reward failed", "member", member.ID, "rewardrule", rewardRule.ID)
 			return error
+		}
+
+		memberActivity := models.Activity{
+			Action: string(constants.UNLOCK_REWARD),
+			Payload: &models.RewardPayload{
+				AppliedReward: models.AppliedReward{
+					Reward: rewardRule,
+				},
+			},
+		}
+
+		err = core.MemberActivities(ctx, orgId, member.ID, "", memberActivity)
+		if err != nil {
+			slog.Error("Error creating member activity", "error", err)
+      return err
 		}
 
 		if member.Email != "" {
