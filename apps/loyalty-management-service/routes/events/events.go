@@ -9,11 +9,17 @@ import (
 	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/core"
+	"oolio/loyalty-management-service/eventbroker"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/routes/members"
 	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
+	"oolio/loyalty-management-service/workers"
+	"time"
+
+	eventsLib "github.com/oolio-group/pkg/eventstreaming/events"
+
 	"sync"
 
 	"github.com/go-chi/chi/v5"
@@ -98,12 +104,26 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var totalPoints int32 = 0
+	var redeemedPoints int32 = 0
+	var earnedPoints int32 = 0
 	for points := range pointChannel {
+		if points < 0 {
+			redeemedPoints += points
+		} else {
+			earnedPoints += points
+		}
 		totalPoints += points
 	}
 
+	memberBal, _ := memberRepo.GetMemberBalance(ctx, memberId)
+
+	remainingPoints := memberBal.AvailableBalance + earnedPoints + redeemedPoints
+
+	var prevAvailableRewards *models.RewardList
+	var unlockedRewards []models.UnlockRewardEvent
+
 	if totalPoints != 0 {
-		prevAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
+		prevAvailableRewards, err = core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
 		if err != nil {
 			slog.Error("Error fetching old rewards:", "error", err)
@@ -125,6 +145,25 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
+		if err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
+			newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+			unlockedAt := time.Now()
+			for _, reward := range newRewards {
+				unlockedRewards = append(unlockedRewards, models.UnlockRewardEvent{
+					UnlockId:       fmt.Sprintf("%s-%d", reward.ID, unlockedAt.UnixMilli()),
+					MemberId:       memberId,
+					RewardId:       reward.ID,
+					RewardName:     reward.Name,
+					OrganizationId: member.GetOrgId(),
+					StoreId:        order.PosLocationId,
+					UnlockedAt:     unlockedAt.UTC(),
+					RewardType:     reward.RewardType,
+					EventType:      string(*reward.EventType),
+				})
+			}
+		}
+
 		analyticsService, err := analytics.NewAnalyticsService()
 		if err != nil {
 			slog.Error("Analytics unavailable:", "error", err)
@@ -138,6 +177,51 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		go services.UpdateExistingGooglePass(context.Background(), *program, *member)
 		go handleRewardUnlocks(context.Background(), *member, *prevAvailableRewards)
 	}
+
+	if eb := eventbroker.GetEventBroker(); eb != nil {
+
+		positivePoints := -redeemedPoints
+
+		flattenedSurcounts := utils.FlattenOrderSurcounts(order)
+
+		event := models.OrderEvent{
+			OrderId:         order.Id,
+			StoreId:         order.PosLocationId,
+			MemberId:        order.Loyalty.MemberId,
+			TotalSales:      float64(order.TotalAfterSurcounts / 100),
+			EarnedPoints:    &earnedPoints,
+			RedeemedPoints:  &positivePoints,
+			StartingPoints:  &memberBal.AvailableBalance,
+			CreatedAt:       order.CreatedAt,
+			OrganizationId:  order.Organization,
+			Loyalty:         order.Loyalty,
+			RemainingPoints: &remainingPoints,
+			UnlockedRewards: unlockedRewards,
+			UpdatedAt:       order.UpdatedAt,
+			Source:          order.Source,
+			Surcounts:       flattenedSurcounts,
+			AcceptedAt:      order.AcceptedAt,
+			DueAt:           order.DueAt,
+			DeviceId:        order.DeviceId,
+		}
+
+		dataBytes, err := json.Marshal(event)
+
+		if err != nil {
+			slog.Error("Error serializing order event:", "error", err)
+		} else {
+			orderErr := eb.Publish(context.Background(), eventsLib.Message{
+				AggregateId:   fmt.Sprintf("org#%s#order#%s", order.Organization, order.Id),
+				AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.orders"),
+				Data:          dataBytes,
+			})
+
+			if orderErr != nil {
+				slog.Error("Error publishing order event:", "error", orderErr)
+			}
+		}
+	}
+
 	go core.PersistActivitiesFromCtx(ctx)
 
 	w.WriteHeader(http.StatusOK)

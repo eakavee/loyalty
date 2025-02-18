@@ -178,6 +178,7 @@ func (r RewardRuleRepository) CreateRewardRule(ctx context.Context, orgId string
 	id := uuid.New()
 	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))
 	sk := dynago.StringValue(fmt.Sprintf("rewardrule#%s", id.String()))
+	now := time.Now().UnixMilli()
 
 	rewardRule := &models.RewardRule{
 		ID:                    id.String(),
@@ -192,6 +193,8 @@ func (r RewardRuleRepository) CreateRewardRule(ctx context.Context, orgId string
 		IsActive:              input.IsActive,
 		MaxRedemptionPerOrder: input.MaxRedemptionPerOrder,
 		MinimumSpend:          input.MinimumSpend,
+		CreatedAt:             &now,
+		UpdatedAt:             &now,
 	}
 
 	if input.Expiry == nil || ((input.Expiry.DynamicOption == nil || *input.Expiry.DynamicOption == "") && input.Expiry.StartDate == nil && input.Expiry.EndDate == nil) {
@@ -238,6 +241,9 @@ func (r RewardRuleRepository) UpdateRewardRule(ctx context.Context, rewardRule *
 	if input.Payload != nil {
 		rewardRule.Payload = input.Payload
 	}
+
+	now := time.Now().UnixMilli()
+	rewardRule.UpdatedAt = &now
 
 	pk := dynago.StringValue(rewardRule.Pk)
 	sk := dynago.StringValue(rewardRule.Sk)

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/analytics"
+	"oolio/loyalty-management-service/eventbroker"
 	"oolio/loyalty-management-service/handlers"
 	"oolio/loyalty-management-service/middlewares"
 	"oolio/loyalty-management-service/models"
@@ -31,23 +32,18 @@ import (
 	authzware "github.com/oolio-group/pkg/authz/middlewares"
 
 	"github.com/oolio-group/pkg/eventstreaming"
-	"github.com/oolio-group/pkg/eventstreaming/nats"
 )
 
 func main() {
 	port := os.Getenv("PORT")
 	opaService := os.Getenv("OPA_SERVICE_HOST")
 
-	eventBrokerUrl := os.Getenv("EVENT_BROKER_URL")
-	var eb eventstreaming.EventBroker
-	if eventBrokerUrl != "" {
-		eb = nats.NewBroker(slog.Default(), []string{eventBrokerUrl})
-		err := eb.Init("Loyalty")
+	var eb eventstreaming.EventBroker = eventbroker.GetEventBroker()
+	if eb != nil {
+		_, err := eventbroker.Init()
 		if err != nil {
-			slog.Error("Could not initialize event broker", "error", err)
 			panic(err)
 		}
-
 		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.tasks.birthday.birthday_scan_member.>"), workers.GetEventScriptionGroup("birthday_scan_member"), workers.ScanMemberBirthdayWorker)
 
 		if err != nil {
@@ -66,6 +62,18 @@ func main() {
 
 		if err != nil {
 			slog.Error("Could not subscribe to birthday_notification event", "error", err)
+			panic(err)
+		}
+
+		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.orders.>"), workers.GetEventScriptionGroup("datalake_uploader"), workers.DataLakeWorker)
+		if err != nil {
+			slog.Error("Could not subscribe to order_processor event", "error", err)
+			panic(err)
+		}
+
+		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.rewards.>"), workers.GetEventScriptionGroup("reward_revision_uploader"), workers.RewardRevisionUploader)
+		if err != nil {
+			slog.Error("Could not subscribe to reward_processor event", "error", err)
 			panic(err)
 		}
 	}

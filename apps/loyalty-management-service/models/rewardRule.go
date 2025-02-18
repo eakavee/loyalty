@@ -1,6 +1,9 @@
 package models
 
-import "oolio/loyalty-management-service/constants"
+import (
+	"oolio/loyalty-management-service/constants"
+	"time"
+)
 
 // TODO: Enhance typesafety for payload
 
@@ -19,6 +22,8 @@ type RewardRule struct {
 	MaxRedemptionPerOrder *int16                  `json:"maxRedemptionPerOrder" dynamodbav:"maxRedemptionPerOrder,omitempty"`
 	MinimumSpend          *float32                `json:"minimumSpend" dynamodbav:"minimumSpend,omitempty"`
 	Expiry                *ExpiryOption           `json:"expiry" dynamodbav:"expiry,omitempty"`
+	CreatedAt             *int64                  `json:"createdAt" dynamodbav:"createdAt,omitempty"`
+	UpdatedAt             *int64                  `json:"updatedAt" dynamodbav:"updatedAt,omitempty"`
 }
 
 type DiscountAmount struct {
@@ -39,4 +44,22 @@ type RewardItem struct {
 	RefId          string          `json:"refId" dynamodbav:"refId"`
 	Type           string          `json:"type" dynamodbav:"type"`
 	DiscountAmount *DiscountAmount `json:"discountAmount" dynamodbav:"discountAmount"`
+}
+
+type UnlockRewardEvent struct {
+	UnlockId       string    `json:"unlockId"`
+	MemberId       string    `json:"memberId"`
+	RewardId       string    `json:"rewardId"`
+	RewardName     string    `json:"rewardName"`
+	OrganizationId string    `json:"organizationId"`
+	StoreId        string    `json:"storeId"`
+	UnlockedAt     time.Time `json:"unlockedAt"`
+	RewardType     string    `json:"rewardType"`
+	EventType      string    `json:"eventType"`
+}
+
+type RewardRuleEvent struct {
+	RewardRule
+	OrganizationId string `json:"organizationId"`
+	IsDeleted      bool   `json:"isDeleted"`
 }

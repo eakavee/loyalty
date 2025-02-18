@@ -1,15 +1,22 @@
 package rewardrules
 
 import (
+	"context"
+	"encoding/json"
+	"fmt"
 	"log"
 	"log/slog"
 	"net/http"
 	"oolio/loyalty-management-service/constants"
+	"oolio/loyalty-management-service/eventbroker"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/utils"
+	"oolio/loyalty-management-service/workers"
 	"strconv"
+
+	eventsLib "github.com/oolio-group/pkg/eventstreaming/events"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
@@ -116,6 +123,8 @@ func createRewardRules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	go triggerRewardUpload(orgId, *rewardRules, false)
+
 	render.JSON(w, r, rewardRules)
 }
 
@@ -200,6 +209,8 @@ func updateRewardRules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	go triggerRewardUpload(orgId, *rewardRule, false)
+
 	render.JSON(w, r, rewardRule)
 }
 
@@ -217,6 +228,8 @@ func deleteRewardRules(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	go triggerRewardUpload(orgId, *rewardRule, true)
+
 	rewardRule, err = repo.DeleteRewardRule(ctx, rewardRule)
 
 	if err != nil {
@@ -226,4 +239,30 @@ func deleteRewardRules(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.JSON(w, r, rewardRule)
+}
+
+func triggerRewardUpload(orgId string, rewardRule models.RewardRule, isDeletion bool) {
+	if eb := eventbroker.GetEventBroker(); eb != nil {
+		rewardRuleEvent := models.RewardRuleEvent{
+			RewardRule:     rewardRule,
+			OrganizationId: orgId,
+			IsDeleted:      isDeletion,
+		}
+
+		dataBytes, err := json.Marshal(rewardRuleEvent)
+
+		if err != nil {
+			slog.Error("Error serializing order event:", "error", err)
+			return
+		}
+		rewardPubErr := eb.Publish(context.Background(), eventsLib.Message{
+			AggregateId:   fmt.Sprintf("org#%s#reward#%s", orgId, rewardRule.ID),
+			AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.rewards"),
+			Data:          dataBytes,
+		})
+
+		if rewardPubErr != nil {
+			slog.Error("Error publishing create reward rule event:", "error", rewardPubErr)
+		}
+	}
 }
