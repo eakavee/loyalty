@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.11
+
+### Patch Changes
+
+- [#439](https://github.com/oolio-group/loyalty/pull/439) [`8331478`](https://github.com/oolio-group/loyalty/commit/8331478015486eccf03a316321097e8ae5abd1d1) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: implement send sms feedback
+
 ## 0.0.10
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.17
+
+### Patch Changes
+
+- [#420](https://github.com/oolio-group/loyalty/pull/420) [`55717b7`](https://github.com/oolio-group/loyalty/commit/55717b7926177800958366543ee4dad637f0b32d) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: loyalty insights data collector
+
 ## 0.3.16
 
 ### Patch Changes
