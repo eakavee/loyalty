@@ -340,12 +340,16 @@ class DynamoDBClient:
         """Store task data in DynamoDB"""
         try:
             task_id = task_data["taskId"]
+
             status = task_data["status"]
             location_id = task_data["location"]
+            order_id = task_data["orderId"]
             task_data["gs3pk"] = f"tasks#status#{status}"
             task_data["gs3sk"] = int(task_data["requiredAt"])
             task_data["pk"] = f"location#{location_id}#tasks"
             task_data["sk"] = f"task#{task_id}"
+            task_data["gs1pk"] = f"order#{order_id}#tasks"
+            task_data["gs1sk"] = f"task#{task_id}"
             # Convert to DynamoDB format
             item = self._convert_to_dynamo_item(task_data)
 
@@ -353,6 +357,26 @@ class DynamoDBClient:
             self.client.put_item(TableName=self.table_name, Item=item)
         except Exception as e:
             raise Exception(f"Failed to store task in DynamoDB: {str(e)}")
+
+    def get_order_tasks(self, order_id: str) -> Dict:
+        try:
+            response = self.client.query(
+                TableName=self.table_name,
+                IndexName="gsi1",
+                KeyConditionExpression="gs1pk = :orderTask AND begins_with(gs1sk, :gs1sk)",
+                ExpressionAttributeValues={
+                    ":orderTask": {"S": f"order#{order_id}#tasks"},
+                    ":gs1sk": {"S": "task#"},
+                },
+            )
+            return [
+                self._convert_from_dynamo_item(item)
+                for item in response.get("Items", [])
+            ]
+        except Exception as e:
+            raise Exception(
+                f"Failed to retrieve tasks of order from DynamoDB: {str(e)}"
+            )
 
     def get_pending_tasks(self) -> List[Dict]:
         try:

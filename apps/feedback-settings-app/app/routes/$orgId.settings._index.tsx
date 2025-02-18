@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MetaFunction, useFetcher, useLoaderData } from '@remix-run/react';
 import {
   InputColor,
+  InputToggle,
   MessageStatus,
   Pagination,
   Search,
@@ -37,6 +38,8 @@ interface FormData {
   logoUrl: string;
   imageData: string;
   logoName: string;
+  smsEnabled: boolean;
+  emailEnabled: boolean;
 }
 
 function encodeImageToBase64(file: File): Promise<string> {
@@ -97,6 +100,8 @@ export const action: ActionFunction = async ({ request, params }) => {
     logoName,
     notificationEnabled,
     actionType,
+    smsEnabled,
+    emailEnabled,
   } = body;
 
   const errMess = await updateFeedbackSetting(orgId, {
@@ -107,6 +112,8 @@ export const action: ActionFunction = async ({ request, params }) => {
     logoName,
     notificationEnabled,
     actionType,
+    smsEnabled,
+    emailEnabled,
   });
   if (errMess) {
     return jsonWithError(null, errMess);
@@ -127,6 +134,8 @@ export default function Settings() {
     color: setting?.color,
     imageData: '',
     logoName: setting?.logoName,
+    emailEnabled: Boolean(setting?.emailEnabled),
+    smsEnabled: Boolean(setting?.smsEnabled),
   });
   const originalFormDataRef = useRef<FormData | undefined>();
   const [file, setFile] = useState<File | null>();
@@ -171,12 +180,15 @@ export default function Settings() {
     }, {} as Record<string, FeedbackLocationSetting>);
   }, [setting.locations]);
 
-  const onChange = useCallback((key: string, value: string) => {
-    setForm(prev => ({
-      ...prev,
-      [key]: value,
-    }));
-  }, []);
+  const onChange = useCallback(
+    (key: keyof FormData, value: string | boolean) => {
+      setForm(prev => ({
+        ...prev,
+        [key]: value,
+      }));
+    },
+    [],
+  );
 
   const handleSaveSetting = useCallback(async () => {
     let base64data = '';
@@ -201,6 +213,8 @@ export default function Settings() {
         imageData: base64data,
         locations: updatedLocations,
         notificationEnabled: notificationEnabled,
+        smsEnabled: form.smsEnabled,
+        emailEnabled: form.emailEnabled,
       },
       {
         method: 'POST',
@@ -212,8 +226,10 @@ export default function Settings() {
     fetcher,
     file,
     form.color,
+    form.emailEnabled,
     form.logoName,
     form.logoUrl,
+    form.smsEnabled,
     locationSettingMaps,
     notificationEnabled,
     oomLocations,
@@ -285,6 +301,8 @@ export default function Settings() {
       color: setting.color,
       imageData: '',
       logoName: setting.logoName,
+      emailEnabled: setting.emailEnabled,
+      smsEnabled: setting.smsEnabled,
     };
     setForm(formData);
     originalActiveLocationMapsRef.current = locationMap;
@@ -302,6 +320,10 @@ export default function Settings() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
+
+  const showDeliveryMessage = useMemo(() => {
+    return notificationEnabled && activatedLocations.length > 0;
+  }, [activatedLocations.length, notificationEnabled]);
 
   const notificationState = useMemo(() => {
     if (activatedLocations?.length == 0) {
@@ -368,6 +390,34 @@ Customers will receive emails to share their thoughts on recent orders.`;
         )}
         {notificationState}
       </div>
+      {showDeliveryMessage ? (
+        <Section
+          id="messaging"
+          title="Message Delivery"
+          subtitle="Choose how the feedback link message is delivered to your customers."
+        >
+          <Loading loading={loading} width={800} height={200}>
+            <InputToggle
+              type="switch"
+              id="delivery-sms"
+              title="Send via SMS"
+              subtitle="When enabled, customers will receive the feedback link via SMS after their order is completed."
+              onToggle={state => onChange('smsEnabled', state == 'on')}
+              state={form.smsEnabled ? 'on' : 'off'}
+              containerStyles="fullWidth"
+            />
+            <InputToggle
+              type="switch"
+              id="delivery-email"
+              title="Send via Email"
+              subtitle="When enabled, customers will receive the feedback link via Email after their order is completed."
+              onToggle={state => onChange('emailEnabled', state == 'on')}
+              state={form.emailEnabled ? 'on' : 'off'}
+              containerStyles="fullWidth"
+            />
+          </Loading>
+        </Section>
+      ) : null}
       <Section
         id="section-settings"
         title="Locations"

@@ -224,6 +224,8 @@ def create_app():
             logoNameInput = data.get("logoName")
             notificationEnabled = data.get("notificationEnabled")
             locations = data.get("locations")
+            smsEnabled = data.get("smsEnabled")
+            emailEnabled = data.get("emailEnabled")
 
             logo_url = existing_setting.get("logoUrl") if existing_setting else ""
             if image_data:
@@ -242,10 +244,12 @@ def create_app():
                 "color": data.get("color"),
                 "logoName": logoNameInput,
                 "notificationEnabled": notificationEnabled,
+                "smsEnabled": smsEnabled,
+                "emailEnabled": emailEnabled,
             }
 
             is_all_location_disabled = all(
-                location["enabled"] is False for location in locations
+                location.get("enabled", False) is False for location in locations
             )
 
             if is_all_location_disabled:
@@ -263,6 +267,7 @@ def create_app():
             current_app.logger.error(
                 f"error in uploading image and saving settings for org_id {org_id} - error: {str(e)}"
             )
+            current_app.logger.error(traceback.format_exc())
             return jsonify({"error": str(e)}), 500
 
     @app.route("/organization/<org_id>/setting", methods=["GET"])
@@ -309,34 +314,34 @@ def create_app():
     def order_complete_notification():
         try:
             data = request.get_json()
-            current_app.logger.info(f"Received order notification: {data}")
-
             # Extract relevant data
             notification_type = data.get("type")
             if notification_type != "order.complete":
                 current_app.logger.info(f"event type is not order.complete")
-                return jsonify({"message": "order event is not not complete"}), 200
+                return jsonify({"message": "order event is not complete"}), 200
 
             order_data = data.get("data", {})
             order_id = order_data.get("id")
+
+            exist_tasks = dynamodb_client.get_order_tasks(order_id) or []
+
+            for task in exist_tasks:
+                if task.get("type") == "send_customer_feedback":
+                    return (
+                        jsonify({"message": "feedback notification already sent"}),
+                        200,
+                    )
 
             if not order_id:
                 return jsonify({"error": "order_id is required"}), 400
 
             customer = order_data.get("consumer") or {}
-            customer_email = customer.get("email")
-            if not customer_email:
-                return (
-                    jsonify({"message": "customer email is missing"}),
-                    200,
-                )
-
             org = order_data.get("organization")
             org_setting = dynamodb_client.get_setting(org)
 
-            notification_enabled = (
-                org_setting.get("notificationEnabled", False) if org_setting else False
-            )
+            notification_enabled = False
+            if org_setting and isinstance(org_setting.get("notificationEnabled"), bool):
+                notification_enabled = org_setting.get("notificationEnabled")
 
             if not notification_enabled:
                 return jsonify({"message": "notification is disabled"}), 200
@@ -345,17 +350,25 @@ def create_app():
                 order_data.get("location")
             )
 
-            location_enabled = (
-                location_setting.get("enabled", False) if location_setting else False
-            )
+            location_enabled = False
+            if location_setting and isinstance(location_setting.get("enabled"), bool):
+                location_enabled = location_setting.get("enabled")
 
             if not location_enabled:
                 return jsonify({"message": "location notification is disabled"}), 200
 
-            task = {
-                "orderId": order_id,
-                "type": "send_customer_feedback",
-                "actions": [
+            actions = []
+
+            email_enabled = (
+                org_setting.get("emailEnabled", False) if org_setting else False
+            )
+
+            sms_enabled = org_setting.get("smsEnabled", False) if org_setting else False
+            customer_phone = customer.get("phone")
+            customer_email = customer.get("email")
+
+            if email_enabled and customer_email:
+                actions.append(
                     {
                         "type": "send_feedback_email",
                         "data": {
@@ -366,13 +379,40 @@ def create_app():
                             "logoUrl": org_setting.get("logoUrl"),
                             "color": org_setting.get("color"),
                             "locationName": location_setting.get("name"),
+                            "customerName": customer.get("name"),
                         },
                     }
-                ],
+                )
+            if sms_enabled and customer_phone:
+                actions.append(
+                    {
+                        "type": "send_feedback_sms",
+                        "data": {
+                            "orderId": order_id,
+                            "phone": customer.get("phone"),
+                            "location": order_data.get("location"),
+                            "organization": order_data.get("organization"),
+                            "color": org_setting.get("color"),
+                            "locationName": location_setting.get("name"),
+                            "customerName": customer.get("name"),
+                        },
+                    }
+                )
+
+            if len(actions) == 0:
+                return (
+                    jsonify({"message": "notification is disabled for sms and email"}),
+                    200,
+                )
+
+            task = {
+                "orderId": order_id,
+                "type": "send_customer_feedback",
+                "actions": actions,
                 "description": "Send feedback notification when order complete",
                 "timestamp": datetime.now().isoformat(),
-                "triggerAfterInMinutes": os.getenv(
-                    "FEEDBACK_NOTIFICATION_DELAY_IN_MINUTES", 15
+                "triggerAfterInMinutes": int(
+                    os.getenv("FEEDBACK_NOTIFICATION_DELAY_IN_MINUTES", "15")
                 ),
                 "status": "pending",
                 "location": order_data.get("location"),
@@ -389,6 +429,7 @@ def create_app():
                 ),
                 200,
             )
+
         except Exception as e:
             current_app.logger.error(
                 f"error in order complete notification - error: {str(e)}"

@@ -1,4 +1,5 @@
 from datetime import datetime
+import traceback
 from typing import Dict, List, Any, Optional
 from services.bedrock import BedrockClient
 from services.oom import OomClient
@@ -28,6 +29,13 @@ class FeedbackService:
             return optionStr  # already a list
         options = optionStr.split(",")
         return [option.strip() for option in options]
+
+    def get_history(self, data: List[Dict]) -> List[Dict]:
+        history = []
+        for item in data:
+            if item.get("human") and item.get("ai"):
+                history.append({"human": item["human"], "ai": item["ai"]})
+        return history
 
     def start_session(self, order_id: str) -> Dict:
         """Start a new feedback session"""
@@ -97,20 +105,18 @@ class FeedbackService:
             # Process member info and context
             start_process_context = time.perf_counter()
             member_id = ""
+            customer_name = ""
             if order_details.get("consumer"):
                 member_id = order_details.get("consumer").get("id")
+                customer_name = order_details.get("consumer").get("name")
 
-            previous_orders = (
-                self.oom.get_customer_orders(member_id) if member_id else []
-            )
-
+            customer_name = (
+                customer_name.strip().capitalize()
+            )  # Trim whitespace from customer_name
             context = {
                 "MenuData": "",
                 "CurrentOrder": json.dumps(order_details, indent=2),
-                "PreviousOrders": json.dumps(
-                    previous_orders,
-                    indent=2,
-                ),
+                "CustomerName": customer_name,
             }
             timings["process_context_include_get_previous_orders"] = round(
                 (time.perf_counter() - start_process_context) * 1000, 2
@@ -129,7 +135,13 @@ class FeedbackService:
             )
 
             invoke_bedrock = time.perf_counter()
-            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            chat_history = []
+            agent_response_text = self.bedrock.invoke_bedrock_model(
+                chat_history, formatted_prompt
+            )
+
+            agent_response = json.loads(agent_response_text)
+
             timings["bedrock_processing"] = round(
                 (time.perf_counter() - invoke_bedrock) * 1000, 2
             )
@@ -153,6 +165,8 @@ class FeedbackService:
                         "question": agent_response["MSG"],
                         "options": self.split_the_options(agent_response["KEYWORDS"]),
                         "step": "start",
+                        "ai": agent_response_text,
+                        "human": formatted_prompt,
                         "selections": [],
                     }
                 ],
@@ -177,6 +191,7 @@ class FeedbackService:
             return self.dynamodb.remove_pattern_keys(feedback)
 
         except Exception as e:
+            current_app.logger.error(traceback.format_exc())
             timings["total_duration"] = round(
                 (time.perf_counter() - start_total) * 1000, 2
             )
@@ -214,15 +229,19 @@ class FeedbackService:
                 (time.perf_counter() - start_get_prompt) * 1000, 2
             )
 
+            existing_feedback = self.dynamodb.get_feedback(order_id)
+            data = existing_feedback.get("data", [])
+
+            history = self.get_history(data)
             # Invoke agent
             start_invoke = time.perf_counter()
-            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            agent_response_text = self.bedrock.invoke_bedrock_model(
+                history, formatted_prompt
+            )
+            agent_response = json.loads(agent_response_text)
             timings["invoke_agent"] = round(
                 (time.perf_counter() - start_invoke) * 1000, 2
             )
-
-            existing_feedback = self.dynamodb.get_feedback(order_id)
-            data = existing_feedback.get("data", [])
 
             for item in data:
                 if item["step"] == "start":
@@ -233,6 +252,8 @@ class FeedbackService:
                 "options": self.split_the_options(agent_response["KEYWORDS"]),
                 "step": "positive_chat",
                 "selections": [],
+                "human": formatted_prompt,
+                "ai": agent_response_text,
                 "isStepIgnored": False,
             }
 
@@ -301,6 +322,8 @@ class FeedbackService:
                     if item["step"] == "positive_chat":
                         item["selections"] = positive_selections
 
+            history = self.get_history(data)
+
             # Get and process prompt
             start_prompt = time.perf_counter()
             saved_prompt = self.bedrock.get_prompt("feedback-q3-negative")
@@ -314,7 +337,10 @@ class FeedbackService:
                 (time.perf_counter() - start_prompt) * 1000, 2
             )
             invoke_bedrock = time.perf_counter()
-            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            agent_response_text = self.bedrock.invoke_bedrock_model(
+                history, formatted_prompt
+            )
+            agent_response = json.loads(agent_response_text)
             timings["bedrock_process_invoke"] = round(
                 (time.perf_counter() - invoke_bedrock) * 1000, 2
             )
@@ -324,6 +350,8 @@ class FeedbackService:
                 "options": self.split_the_options(agent_response["KEYWORDS"]),
                 "step": "negative_chat",
                 "selections": [],
+                "human": formatted_prompt,
+                "ai": agent_response_text,
             }
             updated_data = self.update_step_data(data, negative_step_data)
             updated_feedback = {
@@ -399,9 +427,13 @@ class FeedbackService:
                     item["selections"] = negative_selections
                     break
 
+            history = self.get_history(data)
             # Invoke agent
             start_invoke = time.perf_counter()
-            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            agent_response_text = self.bedrock.invoke_bedrock_model(
+                history, formatted_prompt
+            )
+            agent_response = json.loads(agent_response_text)
             timings["bedrock_invoke_agent"] = round(
                 (time.perf_counter() - start_invoke) * 1000, 2
             )
@@ -411,6 +443,7 @@ class FeedbackService:
                 "data": data,
                 "last_pending_step": "review",
                 "review_choices": agent_response,
+                "review_human": formatted_prompt,
             }
 
             # Store feedback
@@ -451,9 +484,15 @@ class FeedbackService:
                 (time.perf_counter() - start_prompt) * 1000, 2
             )
 
+            existing_feedback = self.dynamodb.get_feedback(order_id)
+            data = existing_feedback.get("data", [])
+            history = self.get_history(data)
             # Invoke agent
             start_invoke = time.perf_counter()
-            agent_response = self.bedrock.invoke_bedrock_model(formatted_prompt)
+            agent_response_text = self.bedrock.invoke_bedrock_model(
+                history, formatted_prompt
+            )
+            agent_response = json.loads(agent_response_text)
             timings["invoke_agent"] = round(
                 (time.perf_counter() - start_invoke) * 1000, 2
             )

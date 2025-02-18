@@ -59,6 +59,8 @@ export interface FeedbackSetting {
   color: string;
   locations: FeedbackLocationSetting[];
   notificationEnabled: boolean;
+  smsEnabled: boolean;
+  emailEnabled: boolean;
 }
 
 export interface UpdateFeedbackSettingInput {
@@ -68,6 +70,8 @@ export interface UpdateFeedbackSettingInput {
   color: string;
   locations: FeedbackLocationSetting[];
   notificationEnabled: boolean;
+  smsEnabled: boolean;
+  emailEnabled: boolean;
   actionType?: UpdateFeedbackSettingType;
 }
 
