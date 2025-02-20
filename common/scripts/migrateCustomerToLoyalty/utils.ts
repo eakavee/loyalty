@@ -11,7 +11,11 @@ function extractPhoneComponents(data: PhoneData): [string, string] {
   }
   // Remove any non-digit characters from both phone numbers
   const fullPhone = data.phone.replace(/\D/g, '');
-  const localPhone = data.phoneNumber.replace(/\D/g, '');
+  let localPhone = data.phoneNumber.replace(/\D/g, '');
+
+  if (localPhone.startsWith('0')) {
+    localPhone = localPhone.slice(1);
+  }
 
   // Check if the full phone number ends with the local phone number
   if (fullPhone.endsWith(localPhone)) {
@@ -40,7 +44,9 @@ const getSearchableString = (
   const phone =
     countryCode && phoneNumber ? `${countryCode}${phoneNumber}` : '';
 
-  return `${firstName}${lastName} ${lastName}${firstName} ${email} ${phone} ${code.toLowerCase()}`;
+  return `${firstName || ''}${lastName || ''} ${lastName || ''}${
+    firstName || ''
+  } ${email || ''} ${phone || ''} ${code?.toLowerCase() || ''}`.trim();
 };
 
 const generateUniqueCode = (): string => {
@@ -50,8 +56,6 @@ const generateUniqueCode = (): string => {
   return `LY${code.toString().padStart(10, '0')}`;
 };
 
-const code = generateUniqueCode();
-
 export const mapCustomerToLoyaltyMember = (customer: CustomerModel) => {
   const phoneData: PhoneData = {
     phone: customer.phone,
@@ -59,6 +63,8 @@ export const mapCustomerToLoyaltyMember = (customer: CustomerModel) => {
   };
   const result = extractPhoneComponents(phoneData);
   const [countryCode, phoneNumber] = result;
+
+  const code = generateUniqueCode();
 
   let member = {
     pk: `org#${customer.organization}`,
