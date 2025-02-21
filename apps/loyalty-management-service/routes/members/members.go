@@ -449,7 +449,8 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if member.Enrolled == input.Enrolled {
-		w.WriteHeader(http.StatusAccepted)
+		render.Status(r, http.StatusOK)
+		render.JSON(w, r, member)
 		return
 	}
 
