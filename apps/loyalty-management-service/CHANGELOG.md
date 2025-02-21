@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.18
+
+### Patch Changes
+
+- [#447](https://github.com/oolio-group/loyalty/pull/447) [`65f275e`](https://github.com/oolio-group/loyalty/commit/65f275eb919d4f77f1ebbb44c568ebd511dfe477) Thanks [@adityanagar10](https://github.com/adityanagar10)! - fix(loyalty-management-service): return member body for already enrolled members
+
 ## 0.3.17
 
 ### Patch Changes
