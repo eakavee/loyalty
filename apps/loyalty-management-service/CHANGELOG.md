@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.21
+
+### Patch Changes
+
+- [`d2cbaa8`](https://github.com/oolio-group/loyalty/commit/d2cbaa80bee780a6bd1fe88d85846c7cd5ccd259) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore(datalake): add order type to payload
+
 ## 0.3.20
 
 ### Patch Changes
