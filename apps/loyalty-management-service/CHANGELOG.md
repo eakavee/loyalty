@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.19
+
+### Patch Changes
+
+- [#450](https://github.com/oolio-group/loyalty/pull/450) [`db9be1c`](https://github.com/oolio-group/loyalty/commit/db9be1ca5e913610ed458522bea84aa2c683c45c) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: correct birthday reward period time use current year
+
 ## 0.3.18
 
 ### Patch Changes

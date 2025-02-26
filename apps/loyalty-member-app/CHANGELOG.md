@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.64
+
+### Patch Changes
+
+- [#450](https://github.com/oolio-group/loyalty/pull/450) [`db9be1c`](https://github.com/oolio-group/loyalty/commit/db9be1ca5e913610ed458522bea84aa2c683c45c) Thanks [@vantruong1810](https://github.com/vantruong1810)! - chore: move birthday unlock message to payload for cuztomization
+
 ## 0.0.63
 
 ### Patch Changes
