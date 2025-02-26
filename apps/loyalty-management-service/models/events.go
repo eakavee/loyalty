@@ -31,6 +31,7 @@ type CombinedEvent struct {
 	DeviceId        string  `json:"deviceId"`
 	DueAt           string  `json:"dueAt"`
 	AcceptedAt      string  `json:"acceptedAt"`
+	Type            string  `json:"type"`
 
 	// Aggregated fields
 	TotalRedemptionCount int32 `json:"totalRedemptionCount"`

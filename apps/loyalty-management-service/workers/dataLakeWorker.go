@@ -130,6 +130,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		UpdatedAt:       orderEvent.UpdatedAt,
 		AcceptedAt:      orderEvent.AcceptedAt,
 		DueAt:           orderEvent.DueAt,
+		Type:            orderEvent.Type,
 
 		// Aggregated fields
 		TotalRedemptionCount: totalRedemptionCount,

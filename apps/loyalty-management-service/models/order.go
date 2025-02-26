@@ -88,4 +88,5 @@ type OrderEvent struct {
 	AcceptedAt           string
 	DueAt                string
 	DeviceId             *string
+	Type                 string
 }

@@ -207,6 +207,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			AcceptedAt:      order.AcceptedAt,
 			DueAt:           order.DueAt,
 			DeviceId:        order.DeviceId,
+			Type:            order.Type,
 		}
 
 		dataBytes, err := json.Marshal(event)
