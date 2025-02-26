@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"log/slog"
 	"oolio/loyalty-management-service/models"
+	oomResponse "oolio/loyalty-management-service/models/res"
 	"oolio/loyalty-management-service/repositories"
+	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
 	"time"
 
@@ -20,6 +22,19 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 	if err := json.Unmarshal([]byte(event.EventData), &orderEvent); err != nil {
 		slog.Error("Could not unmarshal event data", "error", err)
 		return err
+	}
+
+	orgId := orderEvent.OrganizationId
+
+	locations, err := services.GetLocations(orgId)
+	if err != nil {
+		slog.Error("Error fetching locations", "error", err)
+		return err
+	}
+	locationMap := utils.MapBy(*locations, func(element oomResponse.Data) string { return element.PosLocationId })
+	var storeName string
+	if store, found := locationMap[orderEvent.StoreId]; found {
+		storeName = store.Name
 	}
 
 	var totalRedemptionCount int32 = 0
@@ -71,6 +86,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 			OrderId:              orderEvent.OrderId,
 			OrganizationId:       orderEvent.OrganizationId,
 			StoreId:              orderEvent.StoreId,
+			StoreName:            storeName,
 			MemberId:             orderEvent.Loyalty.MemberId,
 			Quantity:             int32(reward.Quantity),
 			RewardName:           rewardDetails.Name,
@@ -97,8 +113,12 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		// Order event fields
 		OrderId:         orderEvent.OrderId,
 		StoreId:         orderEvent.StoreId,
+		StoreName:       storeName,
 		OrganizationId:  orderEvent.OrganizationId,
 		MemberId:        orderEvent.MemberId,
+		MemberName:      orderEvent.MemberName,
+		MemberEmail:     orderEvent.MemberEmail,
+		MemberPhone:     orderEvent.MemberPhone,
 		CreatedAt:       orderEvent.CreatedAt,
 		StartingPoints:  orderEvent.StartingPoints,
 		RedeemedPoints:  orderEvent.RedeemedPoints,
@@ -106,6 +126,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		RemainingPoints: orderEvent.RemainingPoints,
 		TotalSales:      orderEvent.TotalSales,
 		Source:          orderEvent.Source,
+		Partner:         orderEvent.Partner,
 		UpdatedAt:       orderEvent.UpdatedAt,
 		AcceptedAt:      orderEvent.AcceptedAt,
 		DueAt:           orderEvent.DueAt,

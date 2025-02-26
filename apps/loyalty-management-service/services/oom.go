@@ -21,7 +21,7 @@ func TransformOOMResponse(body []byte) (data *[]oomResponse.Data) {
 	return &response.Data
 }
 
-func RequestToOOM(w http.ResponseWriter, method string, orgId string, endPoint string) ([]byte, error) {
+func RequestToOOM(method string, orgId string, endPoint string) ([]byte, error) {
 	oomServiceUrl := os.Getenv("OOM_SERVICE_HOST")
 	oomLocationUrl := fmt.Sprintf("%s/management/org/%s/%s", oomServiceUrl, orgId, endPoint)
 
@@ -37,22 +37,20 @@ func RequestToOOM(w http.ResponseWriter, method string, orgId string, endPoint s
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
 		slog.Error("Error fetching location: %s", err)
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return nil, err
 	}
 	defer res.Body.Close()
 	body, readErr := io.ReadAll(res.Body)
 	if readErr != nil {
 		slog.Error("Error reading response body: %s", err)
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return nil, err
 	}
 
 	return body, nil
 }
 
-func GetLocations(w http.ResponseWriter, orgId string) (*[]oomResponse.Data, error) {
-	body, err := RequestToOOM(w, "GET", orgId, "locations")
+func GetLocations(orgId string) (*[]oomResponse.Data, error) {
+	body, err := RequestToOOM("GET", orgId, "locations")
 	if err != nil {
 		return nil, err
 	}

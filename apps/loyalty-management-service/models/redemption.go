@@ -21,6 +21,7 @@ type RedemptionEvent struct {
 	OrderId              string  `json:"orderId"`
 	OrganizationId       string  `json:"organizationId"`
 	StoreId              string  `json:"storeId"`
+	StoreName            string  `json:"storeName"`
 	MemberId             string  `json:"memberId"`
 	Quantity             int32   `json:"quantity"`
 	RewardName           string  `json:"rewardName"`

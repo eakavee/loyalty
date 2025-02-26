@@ -18,6 +18,7 @@ type Order struct {
 	Organization         string       `json:"organization"`
 	UpdatedAt            string       `json:"updatedAt"`
 	Source               string       `json:"source"`
+	Partner              *string      `json:"partner,omitempty"`
 	DeviceId             *string      `json:"deviceId"`
 	DueAt                string       `json:"dueAt"`
 	AcceptedAt           string       `json:"acceptedAt"`
@@ -67,6 +68,9 @@ type OrderEvent struct {
 	OrganizationId       string
 	StoreId              string
 	MemberId             string
+	MemberName           string
+	MemberEmail          string
+	MemberPhone          string
 	CreatedAt            string
 	TotalSales           float64
 	StartingPoints       *int32
@@ -79,6 +83,7 @@ type OrderEvent struct {
 	TotalRedemptionValue int32
 	UpdatedAt            string
 	Source               string
+	Partner              *string
 	Surcounts            []Surcounts
 	AcceptedAt           string
 	DueAt                string

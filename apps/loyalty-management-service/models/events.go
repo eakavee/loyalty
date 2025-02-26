@@ -13,8 +13,12 @@ type CombinedEvent struct {
 	// Order Event fields
 	OrderId         string  `json:"orderId"`
 	StoreId         string  `json:"storeId"`
+	StoreName       string  `json:"storeName"`
 	OrganizationId  string  `json:"organizationId"`
 	MemberId        string  `json:"memberId"`
+	MemberName      string  `json:"memberName"`
+	MemberEmail     string  `json:"memberEmail"`
+	MemberPhone     string  `json:"memberPhone"`
 	CreatedAt       string  `json:"createdAt"`
 	StartingPoints  *int32  `json:"startingPoints"`
 	RedeemedPoints  *int32  `json:"redeemedPoints"`
@@ -22,6 +26,7 @@ type CombinedEvent struct {
 	RemainingPoints *int32  `json:"remainingPoints"`
 	TotalSales      float64 `json:"totalSales"`
 	Source          string  `json:"source"`
+	Partner         *string `json:"partner,omitempty"`
 	UpdatedAt       string  `json:"updatedAt"`
 	DeviceId        string  `json:"deviceId"`
 	DueAt           string  `json:"dueAt"`

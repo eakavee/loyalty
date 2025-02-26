@@ -1502,9 +1502,15 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	locationsFromOOM, err := services.GetLocations(w, orgId)
+	locationsFromOOM, err := services.GetLocations(orgId)
 
 	if err != nil {
+		slog.Error("Error getting locations from OOM:", "error", err)
+		render.Render(w, r, models.ErrorMessageResponse{
+			StatusCode: 500,
+			Status:     http.StatusText(http.StatusInternalServerError),
+			Message:    "An error occurred while trying to get locations. Try again later!",
+		})
 		return
 	}
 
