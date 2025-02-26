@@ -35,7 +35,9 @@ func (r MemberRewardRepository) GetAllMemberRewards(ctx context.Context, memberI
 		":now":       dynago.NumberValue(time.Now().UnixMilli()),
 	}
 
-	filter := "isClaimed = :isClaimed AND isActive <> :isActive AND (attribute_not_exists(expiresAt) OR expiresAt = :nullValue OR expiresAt > :now)"
+	filter := `isClaimed = :isClaimed AND isActive <> :isActive
+    AND (attribute_not_exists(awardedAt) OR awardedAt = :nullValue OR awardedAt <= :now)
+    AND (attribute_not_exists(expiresAt) OR expiresAt = :nullValue OR expiresAt > :now)`
 
 	var out []models.MemberReward
 

@@ -67,3 +67,8 @@ type BirthdayPayload struct {
 	Member    MemberForBirthday `json:"member"`
 	RewardUrl string            `json:"rewardUrl"`
 }
+
+type UnlockBirthdayPayload struct {
+	BirthdayPayload
+	BirthdayMsg string `json:"birthdayMsg"`
+}

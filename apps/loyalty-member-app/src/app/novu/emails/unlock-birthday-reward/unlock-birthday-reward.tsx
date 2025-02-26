@@ -1,5 +1,8 @@
 import { StandardEmailLayout } from '../common';
-import { ControlSchema, PayloadSchema } from '../../workflows/birthday';
+import {
+  ControlSchema,
+  PayloadSchema,
+} from '../../workflows/unlock-birthday-reward';
 import {
   Container,
   Img,

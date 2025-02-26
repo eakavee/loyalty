@@ -252,14 +252,7 @@ export default function EngagementSettings() {
               eventType={EventType.BIRTHDAY}
               isEventBased={true}
               disableEdit={!enableRewards[EventType.BIRTHDAY]}
-              expiryOptions={[
-                'NO_EXPIRY',
-                'BIRTHDAY_WEEK',
-                'BIRTHDAY_MONTH',
-                'BIRTHDAY_DATE',
-                'SPECIFIC_DATE',
-                'DATE_RANGE',
-              ]}
+              expiryOptions={['BIRTHDAY_MONTH', 'BIRTHDAY_DATE']}
             />
           </div>
         </div>

@@ -115,57 +115,28 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventE
 			RewardRuleID: rewardRule.ID,
 		}
 
-		if rewardRule.Expiry != nil {
-			BIRTHDAY_MONTH := "BIRTHDAY_MONTH"
-			BIRTHDAY_WEEK := "BIRTHDAY_WEEK"
-			BIRTHDAY_DATE := "BIRTHDAY_DATE"
+		var durationStr string
+		if rewardRule.Expiry != nil && rewardRule.Expiry.DynamicOption != nil {
+			// Expire on dynamic option
+			switch *rewardRule.Expiry.DynamicOption {
+			default: // default and BIRTHDAY_MONTH
+				// Expiry on the end of the birthday range (org timezone)
+				input.ExpiresAt = &eventData.BirthdayRange.End
 
-			if rewardRule.Expiry.DynamicOption != nil {
-				// Expire on dynamic option
-				switch *rewardRule.Expiry.DynamicOption {
-				case BIRTHDAY_MONTH:
-					// Expiry on the end of the birthday range (org timezone)
-					input.ExpiresAt = &eventData.BirthdayRange.End
-				case BIRTHDAY_WEEK:
-					// Expiry on 1 week before until 1 week after the birthday
-					dobTime := time.UnixMilli(*member.DOB)
+				durationStr = "month"
+			case "BIRTHDAY_DATE":
+				// On the birthday
+				dobTime := time.UnixMilli(*member.DOB)
+				currentYear := time.Now().Year()
 
-					awardedAtTime := dobTime.AddDate(0, 0, -7).UnixMilli()
-					expiresAtTime := dobTime.AddDate(0, 0, 7).UnixMilli()
+				awardedAtTime := time.Date(currentYear, dobTime.Month(), dobTime.Day(), dobTime.Hour(), dobTime.Minute(), dobTime.Second(), dobTime.Nanosecond(), dobTime.Location()).UnixMilli()
+				birthdayEndTime := dobTime.Add(24*time.Hour - 1*time.Nanosecond)
+				expiresAtTime := time.Date(currentYear, birthdayEndTime.Month(), birthdayEndTime.Day(), birthdayEndTime.Hour(), birthdayEndTime.Minute(), birthdayEndTime.Second(), birthdayEndTime.Nanosecond(), dobTime.Location()).UnixMilli()
 
-					input.AwardedAt = &awardedAtTime
-					input.ExpiresAt = &expiresAtTime
-				case BIRTHDAY_DATE:
-					// On the birthday
-					dobTime := time.UnixMilli(*member.DOB)
+				input.AwardedAt = &awardedAtTime
+				input.ExpiresAt = &expiresAtTime
 
-					awardedAtTime := dobTime.UnixMilli()
-					expiresAtTime := dobTime.Add(24*time.Hour - 1*time.Nanosecond).UnixMilli()
-
-					input.AwardedAt = &awardedAtTime
-					input.ExpiresAt = &expiresAtTime
-				}
-			} else {
-				now := time.Now().UnixMilli()
-				// Expire on the end and/or start date (org timezone)
-				if rewardRule.Expiry.StartDate != nil {
-					input.AwardedAt = &now
-				}
-				if rewardRule.Expiry.EndDate != nil {
-					if *rewardRule.Expiry.EndDate < now {
-						slog.Info("Reward expiry end date is in the past, skipping reward", "reward", rewardRule.ID)
-						// Update member task status to CANCELLED
-						slog.Info("CANCELLING unlock member birthday task", "orgId", orgId, "memberId", *memberId)
-						updateCancelledTaskError := taskRepo.UpdateMemberBirthdayTaskStatus(ctx, orgId, memberIdentifierKey, constants.IN_PROGRESS, constants.CANCELLED)
-						if updateCancelledTaskError != nil {
-							slog.Error("CANCELLED unlock member birthday task status error", "error", updateCancelledTaskError)
-							return updateCancelledTaskError
-						}
-
-						return nil
-					}
-					input.ExpiresAt = rewardRule.Expiry.EndDate
-				}
+				durationStr = "date"
 			}
 		}
 		_, error := memberRewardRepo.CreateMemberReward(ctx, input)
@@ -187,22 +158,22 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventE
 		err = core.MemberActivities(ctx, orgId, member.ID, "", memberActivity)
 		if err != nil {
 			slog.Error("Error creating member activity", "error", err)
-      return err
+			return err
 		}
 
 		if member.Email != "" {
 			// Send birthday email to member
-			payload := models.BirthdayPayload{
-				Program: models.ProgramRewards{
-					Name:    org.Name,
-					Rewards: []string{},
+			payload := models.UnlockBirthdayPayload{
+				BirthdayPayload: models.BirthdayPayload{Program: models.ProgramRewards{
+					Name: org.Name,
 				},
-				Member: models.MemberForBirthday{
-					ID:        member.Code,
-					Email:     member.Email,
-					FirstName: member.FirstName,
-					LastName:  member.LastName,
-				},
+					Member: models.MemberForBirthday{
+						ID:        member.Code,
+						Email:     member.Email,
+						FirstName: member.FirstName,
+						LastName:  member.LastName,
+					}},
+				BirthdayMsg: fmt.Sprintf("Here’s a special birthday reward for you! You can redeem it anytime during your birthday %s. Thank you for being a valued member!", durationStr),
 			}
 
 			if org.PageSlug != nil {
