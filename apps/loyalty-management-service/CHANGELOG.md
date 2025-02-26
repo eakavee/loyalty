@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.20
+
+### Patch Changes
+
+- [#453](https://github.com/oolio-group/loyalty/pull/453) [`4d31e58`](https://github.com/oolio-group/loyalty/commit/4d31e581cce669ee3ce4cfaf7a34835b036a65ba) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: enrich and add store name + partner name in datalake upload
+
 ## 0.3.19
 
 ### Patch Changes
