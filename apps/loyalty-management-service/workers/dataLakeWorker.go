@@ -82,6 +82,17 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 			totalRedemptionValue -= surcount.Value
 		}
 
+		var (
+			maximumDiscount int32
+			eventType       string
+		)
+		if rewardDetails.MaximumDiscount != nil {
+			maximumDiscount = int32(*rewardDetails.MaximumDiscount)
+		}
+		if rewardDetails.EventType != nil {
+			eventType = string(*rewardDetails.EventType)
+		}
+
 		redemptionEvent := models.RedemptionEvent{
 			OrderId:              orderEvent.OrderId,
 			OrganizationId:       orderEvent.OrganizationId,
@@ -95,14 +106,14 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 			TotalSales:           int32(orderEvent.TotalSales),
 			RedemptionValue:      redemptionValue / int32(reward.Quantity),
 			TotalRedemptionValue: redemptionValue,
-			PointsRequired:       *rewardDetails.PointsRequired,
-			MaximumDiscount:      int32(*rewardDetails.MaximumDiscount),
+			PointsRequired:       points,
+			MaximumDiscount:      maximumDiscount,
 			DiscountAmount:       float32(amount),
 			DiscountAmountType:   discountType,
 			RewardType:           rewardDetails.RewardType,
 			CreatedAt:            orderEvent.CreatedAt,
 			UpdatedAt:            orderEvent.UpdatedAt,
-			EventType:            string(*rewardDetails.EventType),
+			EventType:            eventType,
 		}
 
 		redemptions = append(redemptions, redemptionEvent)
