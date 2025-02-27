@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.22
+
+### Patch Changes
+
+- [#456](https://github.com/oolio-group/loyalty/pull/456) [`5043920`](https://github.com/oolio-group/loyalty/commit/5043920a46ba91706206fe4195c4ff79ff998531) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: null pointer reference in data lake upload
+
 ## 0.3.21
 
 ### Patch Changes
