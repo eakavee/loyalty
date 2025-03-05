@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.12
+
+### Patch Changes
+
+- [#451](https://github.com/oolio-group/loyalty/pull/451) [`4178517`](https://github.com/oolio-group/loyalty/commit/4178517a958920cd088711134d54577401c4682d) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: embedded order detail into feedback response
+
 ## 0.0.11
 
 ### Patch Changes
