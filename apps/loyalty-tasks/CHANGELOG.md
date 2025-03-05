@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.10
+
+### Patch Changes
+
+- [#459](https://github.com/oolio-group/loyalty/pull/459) [`b03e85a`](https://github.com/oolio-group/loyalty/commit/b03e85a0c461d8a79363ddad0dda6fe131864f88) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: improve org task retrieval by updating gsi1sk with execution time for precise latest record
+
 ## 0.0.9
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.23
+
+### Patch Changes
+
+- [#462](https://github.com/oolio-group/loyalty/pull/462) [`66a0a92`](https://github.com/oolio-group/loyalty/commit/66a0a926af325e04202e6d74d14ed8b23a9264c1) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: total sales in order always return whole numbers
+
+- [#459](https://github.com/oolio-group/loyalty/pull/459) [`b03e85a`](https://github.com/oolio-group/loyalty/commit/b03e85a0c461d8a79363ddad0dda6fe131864f88) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: improve org task retrieval by updating gsi1sk with execution time for precise latest record
+
 ## 0.3.22
 
 ### Patch Changes
