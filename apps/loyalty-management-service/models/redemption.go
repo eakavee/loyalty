@@ -27,7 +27,7 @@ type RedemptionEvent struct {
 	RewardName           string  `json:"rewardName"`
 	RewardId             string  `json:"rewardId"`
 	TotalPointsRedeemed  int32   `json:"totalPointsRedeemed"`
-	TotalSales           int32   `json:"totalSales"`
+	TotalSales           float64 `json:"totalSales"`
 	RedemptionValue      int32   `json:"redemptionValue"`
 	TotalRedemptionValue int32   `json:"totalRedemptionValue"`
 	PointsRequired       int32   `json:"pointsRequired"`

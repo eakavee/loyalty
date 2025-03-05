@@ -191,7 +191,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			MemberName:      member.GetFullName(),
 			MemberEmail:     member.Email,
 			MemberPhone:     member.Phone,
-			TotalSales:      float64(order.TotalAfterSurcounts / 100),
+			TotalSales:      float64(order.TotalAfterSurcounts),
 			EarnedPoints:    &earnedPoints,
 			RedeemedPoints:  &positivePoints,
 			StartingPoints:  &memberBal.AvailableBalance,

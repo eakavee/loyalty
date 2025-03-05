@@ -37,6 +37,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		storeName = store.Name
 	}
 
+	totalSalesInDollars := utils.CentsToDollars(orderEvent.TotalSales)
 	var totalRedemptionCount int32 = 0
 	var totalRedemptionValue int32 = 0
 	var redemptions []models.RedemptionEvent
@@ -103,7 +104,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 			RewardName:           rewardDetails.Name,
 			RewardId:             reward.RewardId,
 			TotalPointsRedeemed:  totalPointsRedeemed,
-			TotalSales:           int32(orderEvent.TotalSales),
+			TotalSales:           totalSalesInDollars,
 			RedemptionValue:      redemptionValue / int32(reward.Quantity),
 			TotalRedemptionValue: redemptionValue,
 			PointsRequired:       points,
@@ -135,7 +136,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		RedeemedPoints:  orderEvent.RedeemedPoints,
 		EarnedPoints:    orderEvent.EarnedPoints,
 		RemainingPoints: orderEvent.RemainingPoints,
-		TotalSales:      orderEvent.TotalSales,
+		TotalSales:      totalSalesInDollars,
 		Source:          orderEvent.Source,
 		Partner:         orderEvent.Partner,
 		UpdatedAt:       orderEvent.UpdatedAt,
