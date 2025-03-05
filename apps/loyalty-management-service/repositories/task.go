@@ -52,7 +52,7 @@ func (r TaskRepository) BatchCreateMemberTasks(ctx context.Context, memberTasks 
 }
 
 func (r TaskRepository) GetOrgTask(ctx context.Context, orgId string, taskType constants.TaskType) (*models.Task, error) {
-	conditions := "gs1pk = :gs1pk AND gs1sk = :gs1sk"
+	conditions := "gs1pk = :gs1pk AND begins_with (gs1sk, :gs1sk)"
 	values := map[string]dynago.Attribute{
 		":gs1pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
 		":gs1sk": dynago.StringValue(fmt.Sprintf("%s#org#%s", string(taskType), orgId)),
@@ -60,6 +60,7 @@ func (r TaskRepository) GetOrgTask(ctx context.Context, orgId string, taskType c
 	var out []models.Task
 	opts := []dynago.QueryOptions{
 		dynago.WithIndex("gsi1"),
+		dynago.SortByAsc(false),
 		dynago.WithLimit(1),
 	}
 	_, err := db.Query(ctx, conditions, values, &out, opts...)
@@ -148,7 +149,7 @@ func (r TaskRepository) CreateOrgTask(ctx context.Context, status constants.Task
 	}
 
 	gs1pk := fmt.Sprintf("org#%s", orgId)
-	gs1sk := fmt.Sprintf("%s#org#%s", string(taskType), orgId)
+	gs1sk := fmt.Sprintf("%s#org#%s#%d", string(taskType), orgId, startOfToday)
 	indices := models.BaseModel{
 		Gs1pk: &gs1pk,
 		Gs1sk: &gs1sk,

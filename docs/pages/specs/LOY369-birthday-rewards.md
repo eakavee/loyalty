@@ -20,18 +20,18 @@ Our goal is to implement a system that sends timely notifications for birthday r
   - `pk`: Partition Key, which groups tasks (e.g., TASKS for all tasks).
   - `sk`: Sort Key, which indicates the task's scheduled execution time. The format usually includes the task status and a timestamp or unique identifier to order tasks.
   - `gs1pk`: Global Secondary Index Partition Key, used to enable queries on a secondary attribute (e.g., organization ID). This key allows you to perform lookups based on organization-specific contexts.
-  - `gs1sk`: Global Secondary Index Sort Key, used alongside `gs1pk` to allow detailed querying within the context of the global secondary index. It often combines additional attributes, such as event type, org ID or member ID.
+  - `gs1sk`: Global Secondary Index Sort Key, used alongside `gs1pk` to allow detailed querying within the context of the global secondary index. It often combines additional attributes, such as event type, org ID or member ID or execution time.
   - `executedAt`: The timestamp when the task is executed.
   - `status`: Represents the current state of the task. Possible values include PENDING, IN_PROGRESS, CANCELLED, COMPLETED, and FAILED, indicating where the task stands in its lifecycle.
   - `data`: Encapsulates metadata necessary for processing the task, such as information related to specific events or conditions (e.g., birthday_range for birthday-related tasks). This field is typically serialized in JSON format to structure complex data.
 
-| pk    | sk                                       | gs1pk        | gs1sk                              | executedAt | status      | data                                                  |
-| ----- | ---------------------------------------- | ------------ | ---------------------------------- | ---------- | ----------- | ----------------------------------------------------- |
-| TASKS | PENDING#1733106052#org<org_id>           | org#<org_id> | MEMBER_BIRTHDAY#org#<org_id>       | 1733106052 | PENDING     | { "startDate": "2025-01-01", "endDate": "2025-01-31"} |
-| TASKS | CANCELLED#1733106052#org<org_id>         | org#<org_id> | MEMBER_BIRTHDAY#org#<org_id>       | 1733106052 | CANCELLED   | { "startDate": "2025-01-01", "endDate": "2025-01-31"} |
-| TASKS | FAILED#1733106052#member<member_id>      | org#<org_id> | MEMBER_BIRTHDAY#member#<member_id> | 1733106052 | FAILED      |                                                       |
-| TASKS | IN_PROGRESS#1733106052#member<member_id> | org#<org_id> | MEMBER_BIRTHDAY#member#<member_id> | 1733106052 | IN_PROGRESS |                                                       |
-| TASKS | COMPLETED#1733106052#member<member_id>   | org#<org_id> | MEMBER_BIRTHDAY#member#<member_id> | 1733106052 | COMPLETED   |                                                       |
+| pk    | sk                                       | gs1pk        | gs1sk                                         | executedAt | status      | data                                                  |
+| ----- | ---------------------------------------- | ------------ | --------------------------------------------- | ---------- | ----------- | ----------------------------------------------------- |
+| TASKS | PENDING#1733106052#org<org_id>           | org#<org_id> | MEMBER_BIRTHDAY#org#<org_id>#<execution_time> | 1733106052 | PENDING     | { "startDate": "2025-01-01", "endDate": "2025-01-31"} |
+| TASKS | CANCELLED#1733106052#org<org_id>         | org#<org_id> | MEMBER_BIRTHDAY#org#<org_id>#<execution_time> | 1733106052 | CANCELLED   | { "startDate": "2025-01-01", "endDate": "2025-01-31"} |
+| TASKS | FAILED#1733106052#member<member_id>      | org#<org_id> | MEMBER_BIRTHDAY#member#<member_id>            | 1733106052 | FAILED      |                                                       |
+| TASKS | IN_PROGRESS#1733106052#member<member_id> | org#<org_id> | MEMBER_BIRTHDAY#member#<member_id>            | 1733106052 | IN_PROGRESS |                                                       |
+| TASKS | COMPLETED#1733106052#member<member_id>   | org#<org_id> | MEMBER_BIRTHDAY#member#<member_id>            | 1733106052 | COMPLETED   |                                                       |
 
 ## Organization Scan Cron
 
