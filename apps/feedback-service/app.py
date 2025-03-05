@@ -455,7 +455,11 @@ def serve(host, port, debug):
     """Run the feedback service"""
     app = create_app()
     port = int(os.environ.get("PORT", port))
-    app.run(host=host, port=port, debug=debug)
+    # Enable hot reload in development
+    if debug:
+        app.debug = True
+        app.config["TEMPLATES_AUTO_RELOAD"] = True
+    app.run(host=host, port=port, debug=debug, use_reloader=True)
 
 
 @cli.command(name="check-pending-tasks")

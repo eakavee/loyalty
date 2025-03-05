@@ -25,42 +25,10 @@ import { loader as feedbacksLoader } from '~/routes/resources.summaries';
 import { ORDER_TYPE_OPTIONS } from '~/constants/options';
 import { DatePreset } from '~/types/dateRange';
 import Loading from '~/components/Loading/Loading';
-import { getDateRangePresets } from '~/helpers/dateRangePresets';
-
-const dateRangePreset = [
-  {
-    label: 'Today',
-    value: DatePreset.TODAY,
-  },
-  {
-    label: 'Yesterday',
-    value: DatePreset.YESTERDAY,
-  },
-  {
-    label: 'This Week',
-    value: DatePreset.THIS_WEEK,
-  },
-  {
-    label: 'Last Week',
-    value: DatePreset.LAST_WEEK,
-  },
-  {
-    label: 'This Month',
-    value: DatePreset.THIS_MONTH,
-  },
-  {
-    label: 'Last Month',
-    value: DatePreset.LAST_MONTH,
-  },
-  {
-    label: 'This Year',
-    value: DatePreset.THIS_YEAR,
-  },
-  {
-    label: 'Last Year',
-    value: DatePreset.LAST_YEAR,
-  },
-];
+import {
+  dateRangePreset,
+  getDateRangePresets,
+} from '~/helpers/dateRangePresets';
 
 const wcOptions: Partial<Options> = {
   rotations: 2,

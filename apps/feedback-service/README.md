@@ -27,7 +27,7 @@ uv pip install -e .
 2. Start Service:
 
 ```bash
-uv run python app.py
+uv run app.py serve --debug
 ```
 
 ## working with packages

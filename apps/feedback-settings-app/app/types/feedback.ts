@@ -1,3 +1,5 @@
+import { OrderProps } from '@oolio-group/design-ui-react';
+
 export interface Feedback {
   feedback_id: string;
   customer_id: string;
@@ -7,6 +9,7 @@ export interface Feedback {
   order_type: string;
   organization: string;
   feedback_start: string;
+  feedback_end: string;
   status: FeedbackStatus;
   oom_location_name: string;
   oom_location_id: string;
@@ -19,6 +22,7 @@ export interface Feedback {
     MSG: string;
     TONE: string;
   }[];
+  order: OrderProps['order'];
 }
 
 export interface CustomerFeedbackInfo {
@@ -26,6 +30,7 @@ export interface CustomerFeedbackInfo {
   options: string[];
   step: FeedbackStep;
   selections: string[];
+  response_at: string;
 }
 
 export enum FeedbackStep {

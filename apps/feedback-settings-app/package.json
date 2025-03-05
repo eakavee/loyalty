@@ -13,7 +13,7 @@
     "docker-build": "../../common/scripts/docker-build.sh node feedback settings-app"
   },
   "dependencies": {
-    "@oolio-group/design-ui-react": "0.16.22",
+    "@oolio-group/design-ui-react": "0.16.34",
     "@oolio-group/sso-sdk": "^0.6.7",
     "@remix-run/node": "2.12.1",
     "@remix-run/react": "2.12.1",

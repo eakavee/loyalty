@@ -170,6 +170,7 @@ class FeedbackService:
                         "selections": [],
                     }
                 ],
+                "order": order_details,
             }
 
             if order_details.get("consumer"):
@@ -246,6 +247,7 @@ class FeedbackService:
             for item in data:
                 if item["step"] == "start":
                     item["selections"] = start_selections
+                    item["response_at"] = int(datetime.now().timestamp() * 1000)
 
             positive_step_data = {
                 "question": agent_response["MSG"],
@@ -321,6 +323,7 @@ class FeedbackService:
                 for item in data:
                     if item["step"] == "positive_chat":
                         item["selections"] = positive_selections
+                        item["response_at"] = int(datetime.now().timestamp() * 1000)
 
             history = self.get_history(data)
 
@@ -425,6 +428,7 @@ class FeedbackService:
             for item in data:
                 if item["step"] == "negative_chat":
                     item["selections"] = negative_selections
+                    item["response_at"] = int(datetime.now().timestamp() * 1000)
                     break
 
             history = self.get_history(data)
@@ -469,62 +473,36 @@ class FeedbackService:
 
     def end_session(self, order_id: str, feedback_text: str) -> Dict:
         """End feedback session"""
-        timings = {}
-        start_total = time.perf_counter()
-
         try:
             # Get and process prompt
-            start_prompt = time.perf_counter()
             saved_prompt = self.bedrock.get_prompt("feedback-q5-summary")
             formatted_prompt = saved_prompt["variants"][0]["templateConfiguration"][
                 "text"
             ]["text"]
             formatted_prompt = formatted_prompt.replace("{UserReview}", feedback_text)
-            timings["get_prompt"] = round(
-                (time.perf_counter() - start_prompt) * 1000, 2
-            )
 
             existing_feedback = self.dynamodb.get_feedback(order_id)
             data = existing_feedback.get("data", [])
             history = self.get_history(data)
             # Invoke agent
-            start_invoke = time.perf_counter()
             agent_response_text = self.bedrock.invoke_bedrock_model(
                 history, formatted_prompt
             )
             agent_response = json.loads(agent_response_text)
-            timings["invoke_agent"] = round(
-                (time.perf_counter() - start_invoke) * 1000, 2
-            )
-
             # Update feedback
-            start_update = time.perf_counter()
             update_data = {
                 "feedback_text": feedback_text,
                 "summary": agent_response["SUMMARY"],
                 "score": agent_response["SCORE"],
-                "feedback_end": datetime.now().isoformat(),
+                "feedback_end": int(datetime.now().timestamp() * 1000),
                 "last_pending_step": "completed",
                 "status": "completed",
             }
             updated_feedback = self.dynamodb.update_feedback(order_id, update_data)
-            timings["update_feedback"] = round(
-                (time.perf_counter() - start_update) * 1000, 2
-            )
-
-            timings["total_duration"] = round(
-                (time.perf_counter() - start_total) * 1000, 2
-            )
-            updated_feedback["performance_metrics"] = {"durations_ms": timings}
-            updated_feedback["formatted_prompt"] = formatted_prompt
-
             return self.dynamodb.remove_pattern_keys(updated_feedback)
 
         except Exception as e:
-            timings["total_duration"] = round(
-                (time.perf_counter() - start_total) * 1000, 2
-            )
-            raise Exception(f"End session failed: {str(e)}, durations: {timings}")
+            raise Exception(f"End session failed: {str(e)}")
 
     def get_feedbacks(self, input: Dict[str, Any]) -> List[Dict]:
         """Get feedback list from DynamoDB"""

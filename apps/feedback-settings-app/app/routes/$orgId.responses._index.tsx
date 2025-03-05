@@ -26,6 +26,11 @@ import { getLocationsFromOOM } from '~/services/oom.server';
 import { loader as feedbacksLoader } from '~/routes/resources.feedbacks';
 import { processAuth } from '~/services/authentication.server';
 import { SSO_LOGOUT_URL } from '~/config.server';
+import {
+  dateRangePreset,
+  getDateRangePresets,
+} from '~/helpers/dateRangePresets';
+import { DatePreset } from '~/types/dateRange';
 
 export const meta: MetaFunction = () => {
   return [{ title: 'Responses | Oolio Feedback' }];
@@ -138,6 +143,11 @@ export default function Responses() {
     setDateRange(dates);
   }, []);
 
+  const selectPresets = useCallback((value: string | number) => {
+    const { start, end } = getDateRangePresets(value as DatePreset);
+    setDateRange({ start, end });
+  }, []);
+
   const paginatedFeedbacks = filteredItems.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
@@ -151,6 +161,8 @@ export default function Responses() {
             id="select-dateRange"
             value={dateRange}
             onChange={onChangeDateRange}
+            presets={dateRangePreset}
+            onSelectPreset={selectPresets}
           />
           <Select
             id="select-locations"

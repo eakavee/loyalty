@@ -9,3 +9,5 @@ export const formatDate = (dateString: string) => {
     hour12: false,
   });
 };
+
+export * from './prices';
