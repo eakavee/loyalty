@@ -77,6 +77,11 @@ export default function ProfileForm({
   const onSubmit = handleSubmit(async data => {
     try {
       setLoading(true);
+      if (data.dob) {
+        // Get exact birthday date as selected by the member on the form
+        data.dob = dayjs(data.dob).format('YYYY-MM-DD');
+      }
+
       const response = await updateMember(
         program.orgId,
         member.id,
