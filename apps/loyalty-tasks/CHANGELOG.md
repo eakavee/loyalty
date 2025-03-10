@@ -1,5 +1,11 @@
 # @oolio/loyalty-tasks
 
+## 0.0.11
+
+### Patch Changes
+
+- [#467](https://github.com/oolio-group/loyalty/pull/467) [`5042097`](https://github.com/oolio-group/loyalty/commit/5042097631a6a5f12b382cf180b38aed0c19f77a) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix: correct checking pending org task level to be proceed
+
 ## 0.0.10
 
 ### Patch Changes
