@@ -1,5 +1,11 @@
 # @oolio/feedback-service
 
+## 0.0.13
+
+### Patch Changes
+
+- [#465](https://github.com/oolio-group/loyalty/pull/465) [`7db564f`](https://github.com/oolio-group/loyalty/commit/7db564fc02ff4d5e8826c140216b098ddc5a28e3) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - fix: fixing error when color is not being set
+
 ## 0.0.12
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @oolio/loyalty-member-app
 
+## 0.0.65
+
+### Patch Changes
+
+- [#460](https://github.com/oolio-group/loyalty/pull/460) [`81517b2`](https://github.com/oolio-group/loyalty/commit/81517b2b416973c64ce966b5dd7d2ce5c8034938) Thanks [@vantruong1810](https://github.com/vantruong1810)! - fix(member-app): format date of birth in profile form submission to store exact member birthday date
+
 ## 0.0.64
 
 ### Patch Changes
