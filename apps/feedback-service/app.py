@@ -298,10 +298,12 @@ def create_app():
                 return jsonify({"error": "location_id is required"}), 400
 
             location_setting = dynamodb_client.get_setting_by_location(location_id)
-            org_id = location_setting["orgId"]
+            if not location_setting:
+                return jsonify({"error": "location setting not found"}), 404
+            org_id = location_setting.get("orgId")
             org_setting = dynamodb_client.get_setting(org_id)
-            location_setting["logoUrl"] = org_setting["logoUrl"]
-            location_setting["themeColor"] = org_setting["color"]
+            location_setting["logoUrl"] = org_setting.get("logoUrl")
+            location_setting["themeColor"] = org_setting.get("color")
             return jsonify(location_setting), 200
 
         except Exception as e:
