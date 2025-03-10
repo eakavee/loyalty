@@ -49,12 +49,14 @@ func TaskScanCmd(rootFlags *ff.FlagSet) *ff.Command {
 					break // No more tasks
 				}
 
+				slog.Info("Number of pending tasks to be processed", "tasks", len(tasks.Items))
+
 				for _, task := range tasks.Items {
 					orgId := task.GetOrgId()
 					// TODO: Improve performance by publishing tasks to NATS asynchronously
 					// Update status task to IN_PROGRESS
 					if task.Gs1pk != nil && fmt.Sprintf("org#%s", orgId) == *task.Gs1pk {
-						if fmt.Sprintf("%s#%s", constants.MEMBER_BIRTHDAY, *task.Gs1pk) == *task.Gs1sk {
+						if strings.HasPrefix(*task.Gs1sk, fmt.Sprintf("%s#org#%s", constants.MEMBER_BIRTHDAY, orgId)) {
 							// Org task level
 							eventData := messages.EventData{
 								OrgId: orgId,
