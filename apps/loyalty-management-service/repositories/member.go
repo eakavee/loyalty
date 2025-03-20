@@ -117,6 +117,10 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 		member.EnrolledAt = &now
 	}
 
+	if input.Metadata != nil {
+		member.Metadata = *input.Metadata
+	}
+
 	// indices for looking up by member ID, email, or phone no across orgs
 	gs3sk := fmt.Sprintf("loyaltymember#%d", now)
 	indices := models.BaseModel{
@@ -428,6 +432,9 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 	}
 	if input.Preferences != nil {
 		member.Preferences = input.Preferences
+	}
+	if input.Metadata != nil {
+		member.Metadata = *input.Metadata
 	}
 	now := time.Now().UnixMilli()
 	// update searchable on data change

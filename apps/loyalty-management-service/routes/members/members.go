@@ -3,6 +3,7 @@ package members
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"log/slog"
@@ -12,7 +13,9 @@ import (
 	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
+	oomResponse "oolio/loyalty-management-service/models/res"
 	"oolio/loyalty-management-service/notifications"
+	"oolio/loyalty-management-service/providers"
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
@@ -25,47 +28,90 @@ import (
 	"github.com/go-chi/render"
 )
 
-func Routes(router chi.Router) {
+func (s *service) Routes(router chi.Router) {
 	router.Group(func(r chi.Router) {
-		r.Get("/", getMemberList)
-		r.Get("/search", searchMembers)
-		r.Get("/lookup", lookupMember)
-		r.Get("/{memberId}", getMember)
-		r.Get("/get-all", getAllMembers)
-		r.Get("/{memberId}/balance", getMemberBalance)
-		r.Get("/{memberId}/rewards", getAvailableRewards)
-		r.Get("/{memberId}/redemptions", getMemberRedemptions)
-		r.Get("/{memberId}/redemptions/search", searchMemberRedemptions)
-		r.Get("/{memberId}/activities", getMemberActivity)
+		r.Get("/", s.getMemberList)
+		r.Get("/search", s.searchMembers)
+		r.Get("/lookup", s.lookupMember)
+		r.Get("/{memberId}", s.getMember)
+		r.Get("/get-all", s.getAllMembers)
+		r.Get("/{memberId}/balance", s.getMemberBalance)
+		r.Get("/{memberId}/rewards", s.getAvailableRewards)
+		r.Get("/{memberId}/redemptions", s.getMemberRedemptions)
+		r.Get("/{memberId}/redemptions/search", s.searchMemberRedemptions)
+		r.Get("/{memberId}/activities", s.getMemberActivity)
 	})
 
 	router.Group(func(r chi.Router) {
-		r.Post("/", createAndEnrollMember)
-		r.Post("/{memberId}/enroll", enrollMember)
-		r.Post("/{memberId}/deactivate", deactivateMember)
-		r.Post("/{memberId}/estimate-points", estimatePointEarned)
-		r.Post("/{memberId}/estimate-redemption", getEstimatedRedeemedPoints)
-		r.Post("/{memberId}/estimate", estimateSnapshot)
-		r.Post("/reward-summary", sendMemberRewardSummary)
+		r.Post("/", s.createAndEnrollMember)
+		r.Post("/{memberId}/enroll", s.enrollMember)
+		r.Post("/{memberId}/deactivate", s.deactivateMember)
+		r.Post("/{memberId}/estimate-points", s.estimatePointEarned)
+		r.Post("/{memberId}/estimate-redemption", s.getEstimatedRedeemedPoints)
+		r.Post("/{memberId}/estimate", s.estimateSnapshot)
+		r.Post("/reward-summary", s.sendMemberRewardSummary)
 	})
 
 	router.Group(func(r chi.Router) {
-		r.Patch("/{memberId}", updateMember)
-		r.Patch("/{memberId}/balance", updateBalance)
+		r.Patch("/{memberId}", s.updateMember)
+		r.Patch("/{memberId}/balance", s.updateBalance)
 	})
 
 	router.Group(func(r chi.Router) {
-		r.Delete("/{memberId}", deleteMember)
+		r.Delete("/{memberId}", s.deleteMember)
 	})
 }
 
-func getMember(w http.ResponseWriter, r *http.Request) {
+func NewService(bepoz providers.LoyaltyProvider, oolio providers.LoyaltyProvider) *service {
+	return &service{
+		BepozProvider: bepoz,
+		OolioProvider: oolio,
+	}
+}
+
+type service struct {
+	BepozProvider providers.LoyaltyProvider
+	OolioProvider providers.LoyaltyProvider
+}
+
+func (s *service) getProvider(locationId string, orgId string) (providers.LoyaltyProvider, error) {
+	if len(locationId) > 0 {
+		// 1. whether to use bepoz provider or not
+		// 2. bepoz settings
+		loc, err := services.RetrieveLocation(orgId, locationId)
+		if err != nil {
+			return nil, err
+		}
+
+		if loc.POSBrand == oomResponse.BEPOZ_POS {
+			if loc.PosConnectionSettings == nil {
+				return nil, errors.New("config not found")
+			}
+
+			return s.BepozProvider, nil
+		}
+
+		return nil, errors.New("config not found")
+	}
+
+	return s.OolioProvider, nil
+}
+
+func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
 
-	repo := repositories.GetMemberRepository()
-	member, err := repo.GetMemberById(ctx, orgId, memberId)
+	// retrieve locationId via QueryString
+	locationId := r.URL.Query().Get("locationId")
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 
 	if err != nil {
 		log.Printf("Error getting member: %s", err.Error())
@@ -81,7 +127,7 @@ func getMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	balance, err := repo.GetMemberBalance(ctx, memberId)
+	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member balance: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -100,12 +146,21 @@ func getMember(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, member)
 }
 
-func getMemberBalance(w http.ResponseWriter, r *http.Request) {
+func (s *service) getMemberBalance(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
 
-	repo := repositories.GetMemberRepository()
-	balance, err := repo.GetMemberBalance(ctx, memberId)
+	// retrieve posLocationId via QueryString
+	locationId := r.URL.Query().Get("locationId")
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member balance: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -124,7 +179,7 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 	if err != nil {
-		slog.Error("Error getting program", err)
+		slog.Error("Error getting program", slog.Any("errors", err))
 		return
 	}
 
@@ -135,7 +190,7 @@ func sendWelcomeNotifications(ctx context.Context, orgId string, member models.M
 	earningRepo := repositories.GetEarningRuleRepository()
 	rules, err := earningRepo.GetAllEarningRules(ctx, orgId, "")
 	if err != nil {
-		slog.Error("Error getting earning rules", err)
+		slog.Error("Error getting earning rules", slog.Any("errors", err))
 		return
 	}
 	ruleNames := utils.Map(rules, func(rule models.EarningRule) string { return rule.Name })
@@ -176,7 +231,7 @@ func SendUnlockRewardNotifications(ctx context.Context, orgId string, member mod
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 	if err != nil {
-		slog.Error("Error getting program", err)
+		slog.Error("Error getting program", slog.Any("errors", err))
 		return
 	}
 
@@ -301,7 +356,7 @@ func DeActivateAllRewardsForMember(ctx context.Context, memberRewardRepo *reposi
 	}
 }
 
-func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
+func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	var input inputs.CreateCustomerInput
 	validationError := utils.ValidateRequestBody(r, &input)
 	if validationError != nil {
@@ -312,11 +367,17 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	locationId := r.URL.Query().Get("locationId")
-	repo := repositories.GetMemberRepository()
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
 	rewardRuleRepo := repositories.GetRewardRuleRepository()
 	memberRewardRepo := repositories.GetMemberRewardRepository()
 
-	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, input.Email, input.Phone, input.Code)
+	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, locationId, input.Email, input.Phone, input.Code)
 	if err != nil {
 		log.Printf("Error checking member duplication: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -339,7 +400,7 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	member, err := repo.CreateMember(ctx, orgId, input)
+	member, err := repo.CreateMember(ctx, orgId, locationId, input)
 
 	if err != nil {
 		log.Printf("Error creating member: %s", err.Error())
@@ -359,7 +420,7 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error tracking enrol event", "error", err)
 	}
 
-	balance, err := repo.CreateNewBalance(ctx, member.ID)
+	balance, err := repo.CreateNewBalance(ctx, orgId, locationId, member.ID)
 	if err != nil {
 		log.Printf("Error creating member balance: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -382,7 +443,7 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 			ctx, orgId, constants.SIGN_UP)
 
 		if err != nil {
-			slog.Error("Error getting rewards when creating and enrolling member", err)
+			slog.Error("Error getting rewards when creating and enrolling member", slog.Any("errors", err))
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -418,16 +479,23 @@ func createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, member)
 }
 
-func enrollMember(w http.ResponseWriter, r *http.Request) {
+func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
 
-	repo := repositories.GetMemberRepository()
+	locationId := r.URL.Query().Get("locationId")
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
 	rewardRuleRepo := repositories.GetRewardRuleRepository()
 	memberRewardRepo := repositories.GetMemberRewardRepository()
 
-	member, err := repo.GetMemberById(ctx, orgId, memberId)
+	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 	var input inputs.EnrollCustomerInput
 	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
 		render.JSON(w, r, validationError)
@@ -435,7 +503,7 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		slog.Error("Error getting member:", err)
+		slog.Error("Error getting member:", slog.Any("errors", err))
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -454,18 +522,18 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	member, err = repo.EnrolMember(ctx, member, input)
+	member, err = repo.EnrolMember(ctx, orgId, locationId, member, input)
 
 	if err != nil {
 		if input.Enrolled {
-			slog.Error("Error enrolling customer: ", err)
+			slog.Error("Error enrolling customer: ", slog.Any("errors", err))
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Status:  http.StatusText(http.StatusInternalServerError),
 				Message: "Error enrolling customer",
 			})
 			return
 		} else {
-			slog.Error("Error delisting customer: ", err)
+			slog.Error("Error delisting customer: ", slog.Any("errors", err))
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Status:  http.StatusText(http.StatusInternalServerError),
 				Message: "Error delisting customer",
@@ -476,27 +544,27 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 
 	analyticsService, err := analytics.NewAnalyticsService()
 	if err != nil {
-		slog.Error("Analytics unavailable:", "error", err)
+		slog.Error("Analytics unavailable:", "error", slog.Any("errors", err))
 	}
 	// Track enrol event
 	if err := analyticsService.TrackEvent(member, analytics.EVENT_ENROLL_TO_LOYALTY, orgId, map[string]interface{}{
 		"source":    member.EnrolledThrough,
 		"timestamp": member.EnrolledAt,
 	}); err != nil {
-		slog.Error("Error tracking enrol event", "error", err)
+		slog.Error("Error tracking enrol event", "error", slog.Any("errors", err))
 	}
 
-	balance, err := repo.GetMemberBalance(ctx, member.ID)
+	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, member.ID)
 	if balance == nil || err != nil {
-		slog.Error("Error getting member balance:", err)
+		slog.Error("Error getting member balance:", slog.Any("errors", err))
 	}
 	if balance != nil && !input.Enrolled {
 		balance.AvailableBalance = 0
 		balance.LifeTimeBalance = 0
 
-		balance, err = repo.UpdateMemberBalance(ctx, balance)
+		balance, err = repo.UpdateMemberBalance(ctx, orgId, locationId, balance)
 		if balance == nil || err != nil {
-			slog.Error("Error clearing member balance:", err)
+			slog.Error("Error clearing member balance:", slog.Any("errors", err))
 		}
 	}
 
@@ -514,7 +582,7 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 
 	err = core.MemberActivities(ctx, orgId, member.ID, "", memberActivity)
 	if err != nil {
-		slog.Error("Error creating member activity:", err)
+		slog.Error("Error creating member activity:", slog.Any("errors", err))
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
 			Message: "Error creating member activity",
@@ -529,7 +597,7 @@ func enrollMember(w http.ResponseWriter, r *http.Request) {
 			ctx, orgId, constants.SIGN_UP)
 
 		if err != nil {
-			slog.Error("", err)
+			slog.Error("", slog.Any("errors", err))
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
 		}
@@ -602,7 +670,7 @@ func bulkGetMembersBalance(ctx context.Context, members []models.Member) {
 	}
 }
 
-func getMemberList(w http.ResponseWriter, r *http.Request) {
+func (s *service) getMemberList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	cursor := r.URL.Query().Get("cursor")
@@ -627,7 +695,7 @@ func getMemberList(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, memberList)
 }
 
-func getAllMembers(w http.ResponseWriter, r *http.Request) {
+func (s *service) getAllMembers(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	getBalance := true
@@ -639,7 +707,7 @@ func getAllMembers(w http.ResponseWriter, r *http.Request) {
 
 	allMembers, err := repo.GetAllMembers(ctx, orgId)
 	if err != nil {
-		slog.Error("Error getting all members: ", err)
+		slog.Error("Error getting all members: ", slog.Any("errors", err))
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
 			Message: "Error getting all members",
@@ -653,7 +721,7 @@ func getAllMembers(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, allMembers)
 }
 
-func searchMembers(w http.ResponseWriter, r *http.Request) {
+func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	query := r.URL.Query().Get("query")
@@ -679,13 +747,14 @@ func searchMembers(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, memberList)
 }
 
-func lookupMember(w http.ResponseWriter, r *http.Request) {
+func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	email := r.URL.Query().Get("email")
 	phone := r.URL.Query().Get("phone")
 
 	repo := repositories.GetMemberRepository()
+
 	member, err := repo.GetMemberByPhoneOrEmail(ctx, orgId, phone, email)
 	if err != nil {
 		slog.Error("Error looking up member:", slog.Any("err", err))
@@ -708,7 +777,7 @@ func lookupMember(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, member)
 }
 
-func updateMember(w http.ResponseWriter, r *http.Request) {
+func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -718,8 +787,15 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	repo := repositories.GetMemberRepository()
-	member, err := repo.GetMemberById(ctx, orgId, memberId)
+	// retrieve locationId via QueryString
+	locationId := r.URL.Query().Get("locationId")
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 
 	if err != nil {
 		log.Printf("Error getting member: %s", err.Error())
@@ -745,7 +821,7 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		code = *input.Code
 	}
 
-	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, email, phone, code, memberId)
+	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, locationId, email, phone, code, memberId)
 	if err != nil {
 		log.Printf("Error checking duplication: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -761,7 +837,7 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	member, err = repo.UpdateMember(ctx, member, input)
+	member, err = repo.UpdateMember(ctx, orgId, locationId, member, input)
 	if err != nil {
 		log.Printf("Error updating member: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -779,7 +855,7 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error tracking update member event", "error", err)
 	}
 
-	balance, err := repo.GetMemberBalance(ctx, memberId)
+	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member balance: %s", err.Error())
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -798,7 +874,7 @@ func updateMember(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, member)
 }
 
-func deactivateMember(w http.ResponseWriter, r *http.Request) {
+func (s *service) deactivateMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -846,7 +922,7 @@ func deactivateMember(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, member)
 }
 
-func getAvailableRewards(w http.ResponseWriter, r *http.Request) {
+func (s *service) getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -902,7 +978,7 @@ func getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, rewards)
 }
 
-func estimatePointEarned(w http.ResponseWriter, r *http.Request) {
+func (s *service) estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -983,7 +1059,7 @@ func estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Request) {
+func (s *service) getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -1051,7 +1127,7 @@ func getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func getMemberRedemptions(w http.ResponseWriter, r *http.Request) {
+func (s *service) getMemberRedemptions(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId, memberId := chi.URLParam(r, "orgId"), chi.URLParam(r, "memberId")
 	cursor := r.URL.Query().Get("cursor")
@@ -1076,7 +1152,7 @@ func getMemberRedemptions(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, result)
 }
 
-func searchMemberRedemptions(w http.ResponseWriter, r *http.Request) {
+func (s *service) searchMemberRedemptions(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId, memberId := chi.URLParam(r, "orgId"), chi.URLParam(r, "memberId")
 	orderId := r.URL.Query().Get("orderId")
@@ -1104,7 +1180,7 @@ func searchMemberRedemptions(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, result)
 }
 
-func getMemberActivity(w http.ResponseWriter, r *http.Request) {
+func (s *service) getMemberActivity(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -1168,12 +1244,17 @@ func getMemberActivity(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, activities)
 }
 
-func updateBalance(w http.ResponseWriter, r *http.Request) {
+func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
 	locationId := r.URL.Query().Get("locationId")
-	memberRepo := repositories.GetMemberRepository()
+	memberRepo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
 	var input inputs.UpdatePoints
 	validationError := utils.ValidateRequestBody(r, &input)
 	if validationError != nil {
@@ -1200,7 +1281,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	memberRewardRepo := repositories.GetMemberRewardRepository()
-	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	member, err := memberRepo.GetMemberById(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
@@ -1219,7 +1300,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	bal, err := memberRepo.GetMemberBalance(ctx, memberId)
+	bal, err := memberRepo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member balance: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
@@ -1237,7 +1318,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	if pointsChanged > 0 {
 		prevAvailableRewards, err = core.GetAvailableRewards(ctx, orgId, memberId, "")
 		if err != nil {
-			slog.Error("Error fetching old rewards:", err)
+			slog.Error("Error fetching old rewards:", slog.Any("errors", err))
 			render.Status(r, http.StatusInternalServerError)
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Message: "Error fetching old rewards",
@@ -1257,7 +1338,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error creating update balance activity: %s", err.Error())
 	}
 
-	balance, err := memberRepo.UpdateMemberBalance(ctx, bal)
+	balance, err := memberRepo.UpdateMemberBalance(ctx, orgId, locationId, bal)
 
 	if err != nil {
 		log.Printf("Error updating member balance: %s", err.Error())
@@ -1272,7 +1353,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, orgId, memberId, "")
 
 	if err != nil {
-		slog.Error("Error fetching newly available rewards:", err)
+		slog.Error("Error fetching newly available rewards:", slog.Any("errors", err))
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Message: "Error fetching newly available rewards",
@@ -1311,7 +1392,7 @@ func updateBalance(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, balance)
 }
 
-func deleteMember(w http.ResponseWriter, r *http.Request) {
+func (s *service) deleteMember(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -1320,7 +1401,7 @@ func deleteMember(w http.ResponseWriter, r *http.Request) {
 	member, err := repo.GetMemberById(ctx, orgId, memberId)
 
 	if err != nil {
-		slog.Error("Error getting member:", err)
+		slog.Error("Error getting member:", slog.Any("errors", err))
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -1335,7 +1416,7 @@ func deleteMember(w http.ResponseWriter, r *http.Request) {
 
 	err = repo.DeleteMember(ctx, *member)
 	if err != nil {
-		slog.Error("Error deleting member:", err)
+		slog.Error("Error deleting member:", slog.Any("errors", err))
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -1343,7 +1424,7 @@ func deleteMember(w http.ResponseWriter, r *http.Request) {
 	render.Status(r, 200)
 }
 
-func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
+func (s *service) estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -1397,7 +1478,7 @@ func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 
 	snapshot, err := core.EstimateSnapshot(ctx, orgId, estimateRequest, memberId)
 	if err != nil {
-		slog.Error("Error estimating snapshot:", err)
+		slog.Error("Error estimating snapshot:", slog.Any("errors", err))
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
 			Message: "Error estimating snapshot",
@@ -1407,7 +1488,7 @@ func estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 	render.JSON(w, r, snapshot)
 }
 
-func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
+func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	identifier := r.URL.Query().Get("identifier")
@@ -1427,7 +1508,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	program, err := programRepo.GetProgram(ctx, orgId)
 
 	if err != nil {
-		slog.Error("Error getting program:", err)
+		slog.Error("Error getting program:", slog.Any("errors", err))
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Message: "An error occurred while trying to get loyalty program. Try again later!",
@@ -1489,7 +1570,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	balance, err := memberRepo.GetMemberBalance(ctx, foundMember.ID)
 
 	if err != nil {
-		slog.Error("Error getting member balance: %s", err)
+		slog.Error("Error getting member balance: %s", slog.Any("errors", err))
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
@@ -1497,7 +1578,7 @@ func sendMemberRewardSummary(w http.ResponseWriter, r *http.Request) {
 	rewards, err := core.GetAvailableRewards(ctx, orgId, foundMember.ID, "")
 
 	if err != nil {
-		slog.Error("An error occurred while trying to fetch available rewards: %s", err)
+		slog.Error("An error occurred while trying to fetch available rewards: %s", slog.Any("errors", err))
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}

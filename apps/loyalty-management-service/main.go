@@ -11,6 +11,8 @@ import (
 	"oolio/loyalty-management-service/handlers"
 	"oolio/loyalty-management-service/middlewares"
 	"oolio/loyalty-management-service/models"
+	"oolio/loyalty-management-service/providers/bepoz"
+	"oolio/loyalty-management-service/providers/oolio"
 	applewallets "oolio/loyalty-management-service/routes/appleWallets"
 	authotp "oolio/loyalty-management-service/routes/authOtp"
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
@@ -111,9 +113,11 @@ func main() {
 	}
 	defer analytics.Close()
 
+	svc := members.NewService(bepoz.NewProvider(), oolio.OolioProvider{})
+
 	r.Get("/metrics", handlers.Metrics)
 	// Note: split different routes into separate files for route management
-	r.Route("/organization/{orgId}/members", members.Routes)
+	r.Route("/organization/{orgId}/members", svc.Routes)
 	r.Route("/organization/{orgId}/program", programs.Routes)
 	r.Route("/organization/{orgId}/earning-rule", earningrules.Routes)
 	r.Route("/organization/{orgId}/reward-rule", rewardrules.Routes)

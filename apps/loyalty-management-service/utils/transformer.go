@@ -53,3 +53,4 @@ func TransformPayload(inputType string, payloadJSON interface{}) (any, *models.V
 
 	return payload, nil, nil
 }
+
