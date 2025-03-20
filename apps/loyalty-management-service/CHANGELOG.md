@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.24
+
+### Patch Changes
+
+- [#385](https://github.com/oolio-group/loyalty/pull/385) [`ec69a57`](https://github.com/oolio-group/loyalty/commit/ec69a57de1ba75138171df6a9e84127b30dccd19) Thanks [@wllm-alx](https://github.com/wllm-alx)! - feat: add bepoz integration
+
 ## 0.3.23
 
 ### Patch Changes
