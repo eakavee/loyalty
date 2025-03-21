@@ -1,5 +1,11 @@
 # @oolio/feedback-settings-app
 
+## 0.0.12
+
+### Patch Changes
+
+- [#470](https://github.com/oolio-group/loyalty/pull/470) [`1ab2a0b`](https://github.com/oolio-group/loyalty/commit/1ab2a0bf3452bbf1cfd6a735fa1982a8ca215c76) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - feat: OC-4654 implement google review setting for location
+
 ## 0.0.11
 
 ### Patch Changes
