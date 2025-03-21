@@ -49,8 +49,8 @@ export default function Home({
   >({} as Record<FeedbackStep, string[]>);
 
   const originalSelectionsMapsRef = useRef<Record<FeedbackStep, string[]>>();
-
   const isOrderFeedbackCompleted =
+    step === FeedbackStep.COMPLETED &&
     feedback?.status === FeedbackStatus.COMPLETED;
   const storeName = feedback?.oom_location_name || 'Oolio';
 
@@ -236,8 +236,9 @@ export default function Home({
   const handleSubmit = useCallback(async () => {
     setIsSubmitting(true);
     try {
-      await feedbackAPIs.feedbackFinish(reviewText);
+      const data = await feedbackAPIs.feedbackFinish(reviewText);
       setStep(FeedbackStep.FINISH);
+      setFeedback(data);
     } catch (error) {
       console.error('Error submitting feedback:', error);
     } finally {
@@ -284,6 +285,11 @@ export default function Home({
     [feedback.review_choices],
   );
 
+  const onCopyAndRedirect = useCallback(() => {
+    navigator.clipboard.writeText(reviewText);
+    window.location.href = locationSetting?.googleReviewLink || '';
+  }, [locationSetting?.googleReviewLink, reviewText]);
+
   const onSelectOption = useCallback(
     (value: string) => {
       setSelectionsMaps(pre => {
@@ -307,6 +313,8 @@ export default function Home({
     [step],
   );
 
+  const feedbackScore = feedback?.score || '';
+
   const disableContinueBtn = useMemo(() => {
     return selections.length === 0 && step !== FeedbackStep.REVIEW;
   }, [selections.length, step]);
@@ -325,16 +333,34 @@ export default function Home({
     }
 
     if (step === FeedbackStep.FINISH) {
+      const shouldShowGoogleReview =
+        locationSetting.googleReviewEnabled &&
+        locationSetting.googleReviewLink != '' &&
+        parseInt(feedbackScore) >= 4;
       return (
-        <FeedbackInfo
-          message={
-            <>
-              Thank you for your feedback! We'll work on improving
-              <br />
-              and hope to see you again soon!
-            </>
-          }
-        />
+        <div>
+          <FeedbackInfo
+            message={
+              <>
+                Thank you for your feedback! We'll work on improving
+                <br />
+                and hope to see you again soon!
+              </>
+            }
+          />
+          {shouldShowGoogleReview && (
+            <button
+              id="btn-continue"
+              className={styles.redirectBtn}
+              style={{
+                backgroundColor: locationSetting.themeColor || 'var(--primary)',
+              }}
+              onClick={onCopyAndRedirect}
+            >
+              Copy & Share on Google
+            </button>
+          )}
+        </div>
       );
     }
 
@@ -359,17 +385,22 @@ export default function Home({
       />
     );
   }, [
-    currentOptions,
-    handleToneChange,
-    isOrderFeedbackCompleted,
-    isSubmitting,
     locationSettingEnabled,
+    error,
+    isOrderFeedbackCompleted,
+    step,
+    currentOptions,
     onSelectOption,
     question,
+    locationSetting?.googleReviewEnabled,
+    locationSetting?.googleReviewLink,
+    locationSetting?.themeColor,
+    feedbackScore,
+    onCopyAndRedirect,
     reviewText,
     selectedTone,
-    step,
-    error,
+    isSubmitting,
+    handleToneChange,
   ]);
 
   return (

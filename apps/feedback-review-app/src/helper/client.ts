@@ -71,7 +71,7 @@ export const getFeedbackAPIs = (orderId: string) => {
 
   const feedbackFinish = async (feedback_text: string) => {
     const payload: FinishPayload = { feedback_text };
-    return apiFetch(`/api/feedback/order/${orderId}/finish`, {
+    return apiFetch<Feedback>(`/api/feedback/order/${orderId}/finish`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });

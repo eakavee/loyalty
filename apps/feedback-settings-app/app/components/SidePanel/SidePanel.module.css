@@ -22,7 +22,7 @@
 }
 
 .header {
-  background-color: var(--grey1);
+  background-color: transparent;
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -109,4 +109,8 @@
 
 .dot.active {
   background-color: var(--primary);
+}
+
+.date {
+  color: var(--text-light);
 }

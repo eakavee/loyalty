@@ -139,6 +139,9 @@ class FeedbackService:
             agent_response_text = self.bedrock.invoke_bedrock_model(
                 chat_history, formatted_prompt
             )
+            print("agent_response_text", agent_response_text)
+
+            print("agent_response_text", agent_response_text)
 
             agent_response = json.loads(agent_response_text)
 

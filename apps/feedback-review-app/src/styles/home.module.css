@@ -81,3 +81,14 @@
     box-shadow: none;
   }
 }
+
+.redirectBtn {
+  width: 100%;
+  height: 52px;
+  display: grid;
+  place-content: center;
+  color: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-drop);
+  margin-top: 32px;
+}

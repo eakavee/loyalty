@@ -26,7 +26,7 @@
   height: unset;
   padding: 12px;
   padding-right: 0;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .row > h3 {
@@ -61,4 +61,8 @@
 .messageGroup {
   width: 100%;
   max-width: 540px;
+}
+
+.googleReviewLinkInput {
+  margin-top: 20px;
 }

@@ -23,6 +23,7 @@ export interface Feedback {
     TONE: string;
   }[];
   order: OrderProps['order'];
+  feedback_text?: string;
 }
 
 export interface CustomerFeedbackInfo {
@@ -55,6 +56,8 @@ export interface FeedbackLocationSetting {
   id: string;
   name: string;
   enabled: boolean;
+  googleReviewEnabled: boolean;
+  googleReviewLink: string;
 }
 
 export interface FeedbackSetting {

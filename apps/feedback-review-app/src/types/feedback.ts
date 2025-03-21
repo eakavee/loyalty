@@ -19,6 +19,7 @@ export interface Feedback {
     MSG: string;
     TONE: string;
   }[];
+  feedback_text: string;
 }
 
 export interface CustomerFeedbackInfo {

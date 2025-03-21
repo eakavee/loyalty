@@ -149,12 +149,12 @@ export function SidePanel({ open, feedback, onClose }: Props) {
       };
     });
     items.push({
-      title: 'Feedback Summary',
-      subtitle: feedback?.summary as string,
+      title: 'Customer Review',
+      subtitle: feedback?.feedback_text as string,
       description: formatDate(feedback?.feedback_end as string),
     });
     return <Timeline items={items} />;
-  }, [data, feedback?.feedback_end, feedback?.summary]);
+  }, [data, feedback?.feedback_end, feedback?.feedback_text]);
 
   if (!open || !feedback) return null;
 

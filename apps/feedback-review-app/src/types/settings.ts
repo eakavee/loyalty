@@ -3,4 +3,6 @@ export interface LocationSetting {
   enabled: boolean;
   logoUrl: string;
   themeColor: string;
+  googleReviewEnabled: boolean;
+  googleReviewLink: string;
 }

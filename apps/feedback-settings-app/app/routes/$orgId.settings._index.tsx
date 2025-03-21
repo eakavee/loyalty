@@ -8,6 +8,7 @@ import {
   Search,
   Section,
   SelectFile,
+  Sticker,
   Switch,
 } from '@oolio-group/design-ui-react';
 import Layout from '../components/Layout/Layout';
@@ -29,8 +30,9 @@ import styles from '../styles/settings.module.css';
 import Loading from '~/components/Loading/Loading';
 import Preview from '~/components/Preview/Preview';
 import isEqual from 'lodash.isequal';
+import { GoogleReviewModal } from '~/components/GoogleReviewModal/GoogleReviewModal';
 
-const COLUMN_WIDTHS = '50px 1fr';
+const COLUMN_WIDTHS = '50px 1fr 70px';
 const pageSize = 10;
 
 interface FormData {
@@ -140,18 +142,23 @@ export default function Settings() {
   const originalFormDataRef = useRef<FormData | undefined>();
   const [file, setFile] = useState<File | null>();
   const [searchText, setSearchText] = useState('');
-  const [activeLocationMaps, setActiveLocationMaps] = useState<
-    Record<string, boolean>
+  const [locationSettingMaps, setLocationSettingMaps] = useState<
+    Record<string, FeedbackLocationSetting>
   >({});
-  const originalActiveLocationMapsRef = useRef<
-    Record<string, boolean> | undefined
-  >();
+  const originalLocationSettingMapsRef =
+    useRef<Record<string, FeedbackLocationSetting>>();
+  const [editingLocation, setEditingLocation] =
+    useState<FeedbackLocationSetting | null>(null);
 
   const [isSubmittingNotificationState, setIsSubmittingNotificationState] =
     useState(false);
   const [notificationEnabled, setNotificationEnabled] = useState(
     setting?.notificationEnabled,
   );
+
+  const [errors, setErrors] = useState<
+    Record<keyof FeedbackLocationSetting, string>
+  >({} as Record<keyof FeedbackLocationSetting, string>);
 
   const activatedLocations = useMemo(() => {
     return (setting?.locations || []).filter(location => location.enabled);
@@ -164,21 +171,22 @@ export default function Settings() {
     );
   }, [oomLocations, searchText]);
 
-  const handleToggle = (locationId: string, state: boolean) => {
-    setActiveLocationMaps(prevLocations => ({
-      ...prevLocations,
-      [locationId]: state,
-    }));
-  };
-
-  const locationSettingMaps = useMemo(() => {
-    return (setting?.locations || []).reduce((acc, location) => {
-      return {
-        ...acc,
-        [location.id]: location,
-      };
-    }, {} as Record<string, FeedbackLocationSetting>);
-  }, [setting.locations]);
+  const onChangeLocationSetting = useCallback(
+    (
+      locationId: string,
+      key: keyof FeedbackLocationSetting,
+      state: boolean | string,
+    ) => {
+      setLocationSettingMaps(prev => ({
+        ...prev,
+        [locationId]: {
+          ...prev[locationId],
+          [key]: state,
+        },
+      }));
+    },
+    [],
+  );
 
   const onChange = useCallback(
     (key: keyof FormData, value: string | boolean) => {
@@ -190,50 +198,59 @@ export default function Settings() {
     [],
   );
 
-  const handleSaveSetting = useCallback(async () => {
-    let base64data = '';
-    if (file) {
-      base64data = await encodeImageToBase64(file);
-    }
+  const handleSaveSetting = useCallback(
+    async (
+      overrideLocationSettingMaps?: Record<string, FeedbackLocationSetting>,
+    ) => {
+      let base64data = '';
+      if (file) {
+        base64data = await encodeImageToBase64(file);
+      }
 
-    const updatedLocations = oomLocations.map(location => {
-      return {
-        ...locationSettingMaps[location.id],
-        id: location.id,
-        name: location.name,
-        enabled: activeLocationMaps[location.id],
-      };
-    });
+      const locationSettings =
+        overrideLocationSettingMaps || locationSettingMaps;
 
-    fetcher.submit(
-      {
-        color: form.color,
-        logoUrl: form.logoUrl,
-        logoName: file ? file.name : (form.logoName as string),
-        imageData: base64data,
-        locations: updatedLocations,
-        notificationEnabled: notificationEnabled,
-        smsEnabled: form.smsEnabled,
-        emailEnabled: form.emailEnabled,
-      },
-      {
-        method: 'POST',
-        encType: 'application/json',
-      },
-    );
-  }, [
-    activeLocationMaps,
-    fetcher,
-    file,
-    form.color,
-    form.emailEnabled,
-    form.logoName,
-    form.logoUrl,
-    form.smsEnabled,
-    locationSettingMaps,
-    notificationEnabled,
-    oomLocations,
-  ]);
+      const updatedLocations = oomLocations.map(location => {
+        const locationSetting = locationSettings[location.id];
+        return {
+          id: location.id,
+          name: location.name,
+          enabled: locationSetting?.enabled,
+          googleReviewEnabled: locationSetting?.googleReviewEnabled,
+          googleReviewLink: locationSetting?.googleReviewLink,
+        };
+      });
+
+      fetcher.submit(
+        {
+          color: form.color,
+          logoUrl: form.logoUrl,
+          logoName: file ? file.name : (form.logoName as string),
+          imageData: base64data,
+          locations: updatedLocations,
+          notificationEnabled: notificationEnabled,
+          smsEnabled: form.smsEnabled,
+          emailEnabled: form.emailEnabled,
+        },
+        {
+          method: 'POST',
+          encType: 'application/json',
+        },
+      );
+    },
+    [
+      fetcher,
+      file,
+      form.color,
+      form.emailEnabled,
+      form.logoName,
+      form.logoUrl,
+      form.smsEnabled,
+      locationSettingMaps,
+      notificationEnabled,
+      oomLocations,
+    ],
+  );
 
   const onChangeImage = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -276,26 +293,67 @@ export default function Settings() {
     setIsSubmittingNotificationState(false);
   }, [handleSaveSetting]);
 
+  const onSubmitGoogleReview = useCallback(
+    (isEnabledState: boolean) => {
+      const locationId = editingLocation?.id as string;
+
+      // verify the google review link is not empty
+      const locationSetting = locationSettingMaps[locationId];
+      const googleReviewLink = locationSetting?.googleReviewLink;
+
+      if (isEnabledState) {
+        if (!googleReviewLink) {
+          setErrors(prev => ({
+            ...prev,
+            googleReviewLink: 'Google Review Link is required',
+          }));
+          return;
+        }
+        if (!googleReviewLink.startsWith('https://g.page/r/')) {
+          setErrors(prev => ({
+            ...prev,
+            googleReviewLink:
+              'Google Review Link must start with https://g.page/r/',
+          }));
+          return;
+        }
+      }
+
+      const newLocationSettingMaps = {
+        ...locationSettingMaps,
+        [locationId]: {
+          ...locationSetting,
+          googleReviewEnabled: isEnabledState,
+        },
+      };
+      handleSaveSetting(newLocationSettingMaps);
+      setErrors({} as Record<keyof FeedbackLocationSetting, string>);
+      setEditingLocation(null);
+    },
+    [editingLocation?.id, handleSaveSetting, locationSettingMaps],
+  );
+
   const hasDataChanged = useMemo(() => {
     const hasSettingChange = !isEqual(form, originalFormDataRef.current);
-    const hasLocationChange = !isEqual(
-      activeLocationMaps,
-      originalActiveLocationMapsRef.current,
+    const hasLocationSettingChange = !isEqual(
+      locationSettingMaps,
+      originalLocationSettingMapsRef.current,
     );
-    return hasSettingChange || hasLocationChange;
-  }, [form, activeLocationMaps]);
+    return hasSettingChange || hasLocationSettingChange;
+  }, [form, locationSettingMaps]);
 
   const storeName = useMemo(() => oomLocations?.[0]?.name, [oomLocations]);
 
   useEffect(() => {
     if (isSubmittingNotificationState || !setting) return;
-    const locationMap = (setting.locations || []).reduce((acc, location) => {
+    const locationMaps = (setting.locations || []).reduce((acc, location) => {
       return {
         ...acc,
-        [location.id]: location.enabled,
+        [location.id]: location,
       };
-    }, {} as Record<string, boolean>);
-    setActiveLocationMaps(locationMap);
+    }, {} as Record<string, FeedbackLocationSetting>);
+    setLocationSettingMaps(locationMaps);
+    originalLocationSettingMapsRef.current = locationMaps;
     const formData = {
       logoUrl: setting.logoUrl,
       color: setting.color,
@@ -305,7 +363,6 @@ export default function Settings() {
       smsEnabled: setting.smsEnabled,
     };
     setForm(formData);
-    originalActiveLocationMapsRef.current = locationMap;
     originalFormDataRef.current = formData;
   }, [isSubmittingNotificationState, setting]);
 
@@ -316,7 +373,7 @@ export default function Settings() {
 
   const loading = fetcher.state === 'submitting' || fetcher.state === 'loading';
 
-  const paginatedFeedbacks = filteredLocations.slice(
+  const paginatedLocations = filteredLocations.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
@@ -337,7 +394,6 @@ Feedback" if you'd like to pause this.`
 Customers will receive emails to share their thoughts on recent orders.`;
 
     const style = notificationEnabled ? 'positive' : 'negative';
-
     return (
       <Loading loading={loading} width={540} height={200}>
         <MessageStatus
@@ -360,6 +416,13 @@ Customers will receive emails to share their thoughts on recent orders.`;
     loading,
     onSubmitNotificationState,
   ]);
+
+  const onEditGoogleReview = useCallback(
+    (location: FeedbackLocationSetting) => {
+      setEditingLocation(location);
+    },
+    [],
+  );
 
   return (
     <Layout
@@ -437,22 +500,50 @@ Customers will receive emails to share their thoughts on recent orders.`;
         >
           <div />
           <p className="tableHeaderText">Location</p>
+          <p className="tableHeaderText">Google Reviews</p>
         </div>
         <Loading loading={loading} width={800} height={400}>
-          {paginatedFeedbacks.map(location => {
-            const isActive = activeLocationMaps[location.id];
+          {paginatedLocations.map(location => {
+            const locationSetting = locationSettingMaps[location.id];
             return (
-              <div
-                key={`settings-location-${location.id}`}
-                className={`tableRow ${styles.row}`}
-                style={{ gridTemplateColumns: COLUMN_WIDTHS }}
-              >
-                <Switch
-                  id={`switch-${location.id}`}
-                  toggled={isActive}
-                  onToggle={() => handleToggle(location.id, !isActive)}
-                />
-                <h3>{location.name}</h3>
+              <div key={`settings-location-${location.id}`}>
+                <div
+                  key={`settings-location-${location.id}`}
+                  className={`tableRow ${styles.row}`}
+                  style={{ gridTemplateColumns: COLUMN_WIDTHS }}
+                >
+                  <Switch
+                    id={`switch-${location.id}`}
+                    toggled={locationSetting?.enabled}
+                    onToggle={() =>
+                      onChangeLocationSetting(
+                        location.id,
+                        'enabled',
+                        !locationSetting?.enabled,
+                      )
+                    }
+                  />
+                  <h3>{location.name}</h3>
+                  <button
+                    id="btn-toggleGoogleReviews"
+                    type="button"
+                    onClick={() => onEditGoogleReview(locationSetting)}
+                    style={{ textAlign: 'center' }}
+                  >
+                    <Sticker
+                      id={`edit-google-review-${location.id}`}
+                      height={26}
+                      type={
+                        locationSetting?.googleReviewEnabled
+                          ? 'neutralLight'
+                          : 'positive'
+                      }
+                      label={
+                        locationSetting?.googleReviewEnabled ? 'Edit' : 'Enable'
+                      }
+                    />
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -507,6 +598,17 @@ Customers will receive emails to share their thoughts on recent orders.`;
           />
         </Loading>
       </Section>
+      <GoogleReviewModal
+        editingLocation={editingLocation}
+        locationSettingMaps={locationSettingMaps}
+        errors={errors}
+        onDismiss={() => {
+          setEditingLocation(null);
+          setErrors({} as Record<keyof FeedbackLocationSetting, string>);
+        }}
+        onSubmit={onSubmitGoogleReview}
+        onChangeLocationSetting={onChangeLocationSetting}
+      />
     </Layout>
   );
 }
