@@ -131,6 +131,7 @@ def create_app():
             current_app.logger.error(
                 f"error in review for order_id {order_id} - error: {str(e)}"
             )
+            current_app.logger.error(traceback.format_exc())
             return jsonify({"error": str(e)}), 500
 
     @app.route("/order/<order_id>/finish", methods=["POST"])

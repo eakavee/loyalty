@@ -139,9 +139,6 @@ class FeedbackService:
             agent_response_text = self.bedrock.invoke_bedrock_model(
                 chat_history, formatted_prompt
             )
-            print("agent_response_text", agent_response_text)
-
-            print("agent_response_text", agent_response_text)
 
             agent_response = json.loads(agent_response_text)
 
@@ -469,6 +466,7 @@ class FeedbackService:
             return self.dynamodb.remove_pattern_keys(updated_feedback)
 
         except Exception as e:
+            current_app.logger.error(traceback.format_exc())
             timings["total_duration"] = round(
                 (time.perf_counter() - start_total) * 1000, 2
             )

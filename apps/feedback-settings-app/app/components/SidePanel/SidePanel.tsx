@@ -138,16 +138,18 @@ export function SidePanel({ open, feedback, onClose }: Props) {
   }, [orderData]);
 
   const chatDetail = useMemo(() => {
-    const items = data.map(item => {
-      const { question, selections, response_at } = item;
-      const responses = selections.join(', ');
-      const repliedAt = response_at ? formatDate(response_at) : '';
-      return {
-        title: `Q: ${question}`,
-        subtitle: responses,
-        ...(repliedAt && { description: repliedAt }),
-      };
-    });
+    const items = data
+      .filter(item => item.question && item.selections?.length)
+      .map(item => {
+        const { question, selections, response_at } = item;
+        const responses = selections.join(', ');
+        const repliedAt = response_at ? formatDate(response_at) : '';
+        return {
+          title: `Q: ${question}`,
+          subtitle: responses,
+          ...(repliedAt && { description: repliedAt }),
+        };
+      });
     items.push({
       title: 'Customer Review',
       subtitle: feedback?.feedback_text as string,
