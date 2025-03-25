@@ -1409,8 +1409,6 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 
 		if len(newRewards) > 0 {
-			go CreateRewardsForMember(context.Background(), orgId, *member, newRewards)
-
 			for _, reward := range newRewards {
 				activity := models.Activity{
 					Action: string(constants.UNLOCK_REWARD),
