@@ -1,5 +1,11 @@
 # @oolio/feedback-settings-app
 
+## 0.0.13
+
+### Patch Changes
+
+- [#475](https://github.com/oolio-group/loyalty/pull/475) [`bf29c3e`](https://github.com/oolio-group/loyalty/commit/bf29c3ebc8bc55c2d6bfc9164c12523b4186fd88) Thanks [@quangthanh0909](https://github.com/quangthanh0909)! - fix: error when doing review generative
+
 ## 0.0.12
 
 ### Patch Changes
