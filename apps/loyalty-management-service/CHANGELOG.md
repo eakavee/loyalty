@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.25
+
+### Patch Changes
+
+- [#474](https://github.com/oolio-group/loyalty/pull/474) [`303e7fc`](https://github.com/oolio-group/loyalty/commit/303e7fc5177e71b6a21cf2ca8cdcb8ea12b51b68) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat(data-lake): collect unlock events for event-based reward (signup/birthday)
+
 ## 0.3.24
 
 ### Patch Changes
