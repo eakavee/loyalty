@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.26
+
+### Patch Changes
+
+- [`5e12dea`](https://github.com/oolio-group/loyalty/commit/5e12dead5053699a2b38f1a7e37b73dad308c253) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: remove member-reward association for non-event-based rewards
+
 ## 0.3.25
 
 ### Patch Changes
