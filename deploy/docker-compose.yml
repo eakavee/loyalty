@@ -36,7 +36,7 @@ services:
       LOYALTY_SERVICE_API_URL: https://loyalty.oolio.dev/api/v0
       EVENT_BROKER_URL: http://nats:4222
       STORAGE_BUCKET: oolio-loyalty-storage-test
-      DATA_LAKE_BUCKET: oolio-loyalty-data-lake-prod
+      DATA_LAKE_BUCKET: oolio-loyalty-data-lake-test
       OOM_SERVICE_HOST: https://orders.oolio.dev/api/v0
       OOM_SERVICE_HOST_API_TOKEN: ${OOM_SERVICE_HOST_API_TOKEN}
       APPLE_PASS_TYPE_ID: pass.io.oolio.loyalty.test

@@ -11,6 +11,7 @@ import (
 	"oolio/loyalty-management-service/analytics"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/core"
+	"oolio/loyalty-management-service/eventbroker"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	oomResponse "oolio/loyalty-management-service/models/res"
@@ -19,10 +20,14 @@ import (
 	"oolio/loyalty-management-service/repositories"
 	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
+	"oolio/loyalty-management-service/workers"
 	"os"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
+
+	eventsLib "github.com/oolio-group/pkg/eventstreaming/events"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/render"
@@ -264,12 +269,13 @@ func SendUnlockRewardNotifications(ctx context.Context, orgId string, member mod
 	}
 }
 
-func CreateRewardsForMember(ctx context.Context, memberRewardRepo *repositories.MemberRewardRepository, memberId string, rewards []models.RewardRule) {
+func CreateRewardsForMember(ctx context.Context, orgId string, member models.Member, rewards []models.RewardRule) {
 	// Early return if no rewards to process
 	if len(rewards) == 0 {
-		slog.Info("Successfully created rewards for member", "memberId", memberId)
+		slog.Info("Successfully created rewards for member", "memberId", member.ID)
 		return
 	}
+	memberRewardRepo := repositories.GetMemberRewardRepository()
 
 	// Create error channel to collect errors from goroutines
 	errChan := make(chan error, len(rewards))
@@ -287,23 +293,63 @@ func CreateRewardsForMember(ctx context.Context, memberRewardRepo *repositories.
 				return
 			default:
 				// Check if reward already exists
-				existingMap, err := memberRewardRepo.GetMemberRewardsById(ctx, memberId, reward.ID)
+				existingMap, err := memberRewardRepo.GetMemberRewardsById(ctx, member.ID, reward.ID)
 				if err != nil {
-					errChan <- fmt.Errorf("failed to check existing reward for member %s: %w", memberId, err)
+					errChan <- fmt.Errorf("failed to check existing reward for member %s: %w", member.ID, err)
 					return
 				}
 
 				// Only create if reward doesn't exist
 				if existingMap == nil {
 					input := inputs.CreateMemberReward{
-						MemberID:     memberId,
+						MemberID:     member.ID,
 						RewardRuleID: reward.ID,
 					}
 
 					if _, err := memberRewardRepo.CreateMemberReward(ctx, input); err != nil {
 						errChan <- fmt.Errorf("failed to create reward %s for member %s: %w",
-							reward.ID, memberId, err)
+							reward.ID, member.ID, err)
 						return
+					}
+
+					if eb := eventbroker.GetEventBroker(); eb != nil {
+						unlockedAt := time.Now()
+						unlockedRewards := []models.UnlockRewardEvent{
+							{
+								UnlockId:       fmt.Sprintf("%s-%d", reward.ID, unlockedAt.UnixMilli()),
+								MemberId:       member.ID,
+								RewardId:       reward.ID,
+								RewardName:     reward.Name,
+								OrganizationId: orgId,
+								UnlockedAt:     unlockedAt.UTC(),
+								RewardType:     reward.RewardType,
+								EventType:      string(*reward.EventType),
+							},
+						}
+
+						event := models.OrderEvent{
+							MemberId:        member.ID,
+							MemberName:      member.GetFullName(),
+							MemberEmail:     member.Email,
+							MemberPhone:     member.Phone,
+							OrganizationId:  orgId,
+							UnlockedRewards: unlockedRewards,
+						}
+
+						dataBytes, err := json.Marshal(event)
+						if err != nil {
+							slog.Error("Error serializing order event:", "error", err)
+						} else {
+							orderErr := eb.Publish(context.Background(), eventsLib.Message{
+								AggregateId:   fmt.Sprintf("org#%s#member#%s#unlock#%s", orgId, member.ID, reward.ID),
+								AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.orders"),
+								Data:          dataBytes,
+							})
+
+							if orderErr != nil {
+								slog.Error("Error publishing order event:", "error", orderErr)
+							}
+						}
 					}
 				}
 			}
@@ -322,13 +368,13 @@ func CreateRewardsForMember(ctx context.Context, memberRewardRepo *repositories.
 	// Log results
 	if len(errors) > 0 {
 		errMsg := fmt.Sprintf("Encountered %d errors while creating rewards for member %s:",
-			len(errors), memberId)
+			len(errors), member.ID)
 		for _, err := range errors {
 			errMsg += "\n" + err.Error()
 		}
 		slog.Error(errMsg)
 	} else {
-		slog.Info("Successfully created rewards for member", "memberId", memberId)
+		slog.Info("Successfully created rewards for member", "memberId", member.ID)
 	}
 }
 
@@ -375,7 +421,6 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 	}
 
 	rewardRuleRepo := repositories.GetRewardRuleRepository()
-	memberRewardRepo := repositories.GetMemberRewardRepository()
 
 	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, locationId, input.Email, input.Phone, input.Code)
 	if err != nil {
@@ -451,7 +496,7 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 		// send notification in non-blocking fashion
 		go sendWelcomeNotifications(context.Background(), orgId, *member)
 		if len(rewardRules) > 0 {
-			go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, rewardRules)
+			go CreateRewardsForMember(context.Background(), orgId, *member, rewardRules)
 
 			for _, reward := range rewardRules {
 				activity := models.Activity{
@@ -639,7 +684,7 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 
 			if len(filteredRewards) > 0 {
 				// create rewards for member
-				go CreateRewardsForMember(context.Background(), memberRewardRepo, member.ID, filteredRewards)
+				go CreateRewardsForMember(context.Background(), orgId, *member, filteredRewards)
 				rewardNames := utils.Map(filteredRewards, func(reward models.RewardRule) string { return reward.Name })
 				go SendUnlockRewardNotifications(context.Background(), orgId, *member, rewardNames)
 			}
@@ -1280,7 +1325,6 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	memberRewardRepo := repositories.GetMemberRewardRepository()
 	member, err := memberRepo.GetMemberById(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member: %s", err.Error())
@@ -1365,7 +1409,7 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 
 		if len(newRewards) > 0 {
-			go CreateRewardsForMember(context.Background(), memberRewardRepo, memberId, newRewards)
+			go CreateRewardsForMember(context.Background(), orgId, *member, newRewards)
 
 			for _, reward := range newRewards {
 				activity := models.Activity{

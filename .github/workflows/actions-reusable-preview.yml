@@ -50,7 +50,7 @@ jobs:
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.CHANGESETS_TOKEN }}
           EOF
 
       - name: Check for changesets
@@ -68,12 +68,12 @@ jobs:
       - name: Version changed packages (based on changesets)
         run: nix develop --command bun changeset version --snapshot ${{ inputs.name }} --no-git-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
 
       - name: Published versioned packages (pre release snapshot)
         run: nix develop --command bun changeset publish --tag ${{ inputs.name }} --no-git-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
 
       - name: Upload package.json artifacts
         uses: actions/upload-artifact@v4

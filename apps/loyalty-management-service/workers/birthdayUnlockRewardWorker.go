@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/core"
+	"oolio/loyalty-management-service/eventbroker"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/notifications"
@@ -14,10 +15,10 @@ import (
 	"os"
 	"time"
 
-	eventstreaming "github.com/oolio-group/pkg/eventstreaming/events"
+	eventLib "github.com/oolio-group/pkg/eventstreaming/events"
 )
 
-func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventEnvelope) error {
+func UnlockBirthdayRewardWorker(ctx context.Context, event eventLib.EventEnvelope) error {
 	// Get OrgId and MemberId from event data
 	slog.Info(fmt.Sprintf("UnlockBirthdayRewardWorker received event data %s", string(event.EventData)))
 
@@ -159,6 +160,47 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventstreaming.EventE
 		if err != nil {
 			slog.Error("Error creating member activity", "error", err)
 			return err
+		}
+
+		if eb := eventbroker.GetEventBroker(); eb != nil {
+			// Publish reward unlock event
+			unlockedAt := time.Now()
+			unlockedRewards := []models.UnlockRewardEvent{
+				{
+					UnlockId:       fmt.Sprintf("%s-%d", rewardRule.ID, unlockedAt.UnixMilli()),
+					MemberId:       member.ID,
+					RewardId:       rewardRule.ID,
+					RewardName:     rewardRule.Name,
+					OrganizationId: member.GetOrgId(),
+					UnlockedAt:     unlockedAt.UTC(),
+					RewardType:     rewardRule.RewardType,
+					EventType:      string(*rewardRule.EventType),
+				},
+			}
+
+			event := models.OrderEvent{
+				MemberId:        member.ID,
+				MemberName:      member.GetFullName(),
+				MemberEmail:     member.Email,
+				MemberPhone:     member.Phone,
+				OrganizationId:  member.GetOrgId(),
+				UnlockedRewards: unlockedRewards,
+			}
+
+			dataBytes, err := json.Marshal(event)
+			if err != nil {
+				slog.Error("Error serializing order event:", "error", err)
+			} else {
+				orderErr := eb.Publish(context.Background(), eventLib.Message{
+					AggregateId:   fmt.Sprintf("org#%s#member#%s#unlock#%s", member.GetOrgId(), member.ID, rewardRule.ID),
+					AggregateType: GetEventSubjectWithPrefix("Loyalty.orders"),
+					Data:          dataBytes,
+				})
+
+				if orderErr != nil {
+					slog.Error("Error publishing order event:", "error", orderErr)
+				}
+			}
 		}
 
 		if member.Email != "" {

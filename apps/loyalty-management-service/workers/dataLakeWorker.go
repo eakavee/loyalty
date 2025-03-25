@@ -154,13 +154,21 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 	}
 
 	now := time.Now()
+	storePath := orderEvent.StoreId
+	if len(storePath) == 0 {
+		storePath = "common"
+	}
+	objId := orderEvent.OrderId
+	if len(objId) == 0 {
+		objId = fmt.Sprintf("%s_%d", orderEvent.MemberId, now.UnixMilli())
+	}
 	path := fmt.Sprintf("raw_transactions/%s/%s/%d/%02d/%02d/%s.json",
 		orderEvent.OrganizationId,
-		orderEvent.StoreId,
+		storePath,
 		now.Year(),
 		now.Month(),
 		now.Day(),
-		orderEvent.OrderId)
+		objId)
 	slog.Info("Uploading combined event to S3", "path", path)
 	if err := utils.UploadToDataLake(ctx, path, combinedEvent); err != nil {
 		slog.Error("error writing combined event to S3", "error", err)

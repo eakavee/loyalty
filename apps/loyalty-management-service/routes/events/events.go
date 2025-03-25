@@ -236,7 +236,6 @@ func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailabl
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	memberRewardRepo := repositories.GetMemberRewardRepository()
 	memberId := member.ID
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 
@@ -249,8 +248,6 @@ func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailabl
 		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 
 		if len(newRewards) > 0 {
-			members.CreateRewardsForMember(ctx, memberRewardRepo, memberId, newRewards)
-
 			rewardNames := utils.Map(newRewards, func(reward models.RewardRule) string { return reward.Name })
 
 			ctx = core.EnsureActivitiesCtx(ctx)
