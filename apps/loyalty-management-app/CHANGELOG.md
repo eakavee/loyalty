@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.37
+
+### Patch Changes
+
+- [#473](https://github.com/oolio-group/loyalty/pull/473) [`33e4bf3`](https://github.com/oolio-group/loyalty/commit/33e4bf344e640ac0a81fd1c9823d54eedf03699a) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add toggle to disable program
+
 ## 0.0.36
 
 ### Patch Changes
