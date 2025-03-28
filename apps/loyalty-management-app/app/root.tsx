@@ -1,6 +1,6 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
-import '@oolio-group/design-ui-react/index.css';
-import '@oolio-group/design-ui-react/style.css';
+import '@oolio-group/design-ui-react/global.css';
+import '@oolio-group/design-ui-react/components.css';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

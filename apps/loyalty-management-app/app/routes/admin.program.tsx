@@ -1,5 +1,14 @@
-import { ActionFunction, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { ShouldRevalidateFunction, useFetcher, useLoaderData, useRouteLoaderData } from 'react-router';
+import {
+  ActionFunction,
+  type LoaderFunctionArgs,
+  type MetaFunction,
+} from 'react-router';
+import {
+  ShouldRevalidateFunction,
+  useFetcher,
+  useLoaderData,
+  useRouteLoaderData,
+} from 'react-router';
 import { Controller, ControllerRenderProps, useForm } from 'react-hook-form';
 import Layout from '~/components/Layout/AdminLayout';
 import { processAuth } from '~/services/authentication.server';
@@ -21,6 +30,8 @@ import {
   SelectImage,
   SelectMultiple,
   showNotification,
+  ModalConfirmation,
+  MessageToggle,
 } from '@oolio-group/design-ui-react';
 import { convertFileToBase64, transformData } from '~/utils/common';
 import styles from '~/styles/admin.program.module.css';
@@ -104,6 +115,7 @@ export default function ProgramSettings() {
   });
   const formRef = useRef<HTMLFormElement>(null);
   const [message, setMessage] = useState<string>('');
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const locations = useRouteLoaderData<typeof adminLoader>('routes/admin')
     ?.locations as Location[];
 
@@ -165,7 +177,7 @@ export default function ProgramSettings() {
   };
 
   return (
-    (<Layout
+    <Layout
       data-test-id="layout-program-settings"
       title="Program Settings"
       footer={
@@ -331,6 +343,58 @@ export default function ProgramSettings() {
                   )}
                 />
               </div>
+              <div className="formRow" data-test-id="row-enrollment-page-slug">
+                <Controller
+                  name="enabled"
+                  control={control}
+                  render={({ field }) => (
+                    <MessageToggle
+                      {...field}
+                      message={
+                        program.enabled
+                          ? 'Program is currently active - toggle switch to deactivate'
+                          : 'Program is currently inactive - toggle switch to activate'
+                      }
+                      containerStyles="inputFluid"
+                      toggled={program.enabled ? true : false}
+                      type={program.enabled ? 'positive' : 'negative'}
+                      icon={program.enabled ? 'active' : 'inactive'}
+                      id="input-description"
+                      onToggle={() => {
+                        field.onChange(!field.value);
+                        setShowConfirmationModal(prev => !prev);
+                      }}
+                    />
+                  )}
+                />
+              </div>
+              <ModalConfirmation
+                id="program-toggle-modal"
+                title={
+                  program.enabled
+                    ? 'Deactivate Loyalty Program'
+                    : 'Activate Loyalty Program'
+                }
+                show={showConfirmationModal}
+                type={program.enabled ? 'negative' : 'positive'}
+                onDismiss={{
+                  label: 'Dismiss',
+                  action: () =>
+                    setShowConfirmationModal(prevState => !prevState),
+                }}
+                message={
+                  program.enabled
+                    ? `Deactivating the Loyalty Program will stop your customers from earning points and rewards on future purchases, and any existing rewards will no longer be redeemable. This action may impact customer engagement. Are you sure that you want to deactivate this loyalty program?`
+                    : `Activating the Loyalty Program will allow your customers to earn points and rewards on their purchases, increasing customer engagement and loyalty. This change will take effect immediately. Are you sure you want to activate this loyalty program?`
+                }
+                onConfirm={{
+                  label: 'Confirm',
+                  action: () => {
+                    formRef.current?.requestSubmit();
+                    setShowConfirmationModal(prev => !prev);
+                  },
+                }}
+              />
             </form>
           </Section>
           <Section id="connections" title="Connections">
@@ -345,6 +409,6 @@ export default function ProgramSettings() {
           </Section>
         </>
       )}
-    </Layout>)
+    </Layout>
   );
 }
