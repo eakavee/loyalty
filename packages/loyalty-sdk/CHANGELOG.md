@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.9
+
+### Patch Changes
+
+- [#483](https://github.com/oolio-group/loyalty/pull/483) [`d4119eb`](https://github.com/oolio-group/loyalty/commit/d4119eb07a7714aa15cb96877aec04b1d137fb08) Thanks [@snehithv](https://github.com/snehithv)! - feat: add location input to loyalty sdk
+
 ## 0.1.8
 
 ### Patch Changes
