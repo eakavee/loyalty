@@ -142,18 +142,20 @@ export class LoyaltyApi {
     throw new ApiError(response.statusText, errorBody);
   }
 
-  public getMember(memberId: string) {
+  public getMember(memberId: string, locationId?: string) {
     if (!memberId) {
       throw new Error('Member ID is required');
     }
-    return this.request<Member>(`/members/${memberId}`);
+    return this.request<Member>(`/members/${memberId}`, 'GET', { locationId });
   }
 
-  public getMemberBalance(memberId: string) {
+  public getMemberBalance(memberId: string, locationId?: string) {
     if (!memberId) {
       throw new Error('Member ID is required');
     }
-    return this.request<MemberBalance>(`/members/${memberId}/balance`);
+    return this.request<MemberBalance>(`/members/${memberId}/balance`, 'GET', {
+      locationId,
+    });
   }
 
   public getMemberAvailableRewards(memberId: string, locationId?: string) {
@@ -234,6 +236,7 @@ export class LoyaltyApi {
     memberId: string,
     enroll: boolean,
     source?: EnrollmentSource,
+    locationId?: string,
   ) {
     if (!memberId) {
       throw new Error('Member ID is required');
@@ -248,6 +251,7 @@ export class LoyaltyApi {
       {
         enrolled: enroll,
         enrolledThrough: source,
+        locationId,
       },
     );
   }
@@ -286,15 +290,19 @@ export class LoyaltyApi {
     return this.request<Member>(`/members/lookup`, 'GET', params);
   }
 
-  public createMember(member: Partial<Member>) {
+  public createMember(member: Partial<Member>, locationId?: string) {
     if (!member) {
       throw new Error('Member data is required');
     }
 
-    return this.request<Member>(`/members`, 'POST', undefined, member);
+    return this.request<Member>(`/members`, 'POST', { locationId }, member);
   }
 
-  public updateMember(memberId: string, member: Partial<Member>) {
+  public updateMember(
+    memberId: string,
+    member: Partial<Member>,
+    locationId?: string,
+  ) {
     if (!memberId) {
       throw new Error('Member ID is required');
     }
@@ -306,7 +314,7 @@ export class LoyaltyApi {
     return this.request<Member>(
       `/members/${memberId}`,
       'PATCH',
-      undefined,
+      { locationId },
       member,
     );
   }
