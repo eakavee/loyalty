@@ -279,7 +279,7 @@ export class LoyaltyApi {
     });
   }
 
-  public lookupMember(params: { phone?: string; email?: string }) {
+  public lookupMember(params: { phone?: string; email?: string, locationId?: string }) {
     if (
       !params ||
       (!params.phone && !params.email) ||
