@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.10
+
+### Patch Changes
+
+- [#488](https://github.com/oolio-group/loyalty/pull/488) [`b1f9c3b`](https://github.com/oolio-group/loyalty/commit/b1f9c3b8bb8755e5448f712e8c1b65430e7eb5d0) Thanks [@wllm-alx](https://github.com/wllm-alx)! - feat: add locationId parameter to lookupMember method
+
 ## 0.1.9
 
 ### Patch Changes
