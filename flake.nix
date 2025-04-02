@@ -31,6 +31,9 @@
               bun
               gotools
 
+              # build sdk
+              openapi-generator-cli
+
               # Generic tools
               jq
               gnumake

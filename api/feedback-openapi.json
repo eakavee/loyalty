@@ -1,0 +1,294 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Feedback Service API",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://feedback.oolio.dev/api/v0"
+    },
+    {
+      "url": "https://feedback-pre-prod.oolio.io/api/v0"
+    },
+    {
+      "url": "https://feedback.oolio.io/api/v0"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/organization/{orgId}/setting": {
+      "get": {
+        "tags": [
+          "Feedback"
+        ],
+        "description": "Get organization feedback settings",
+        "operationId": "getFeedbackSettingByOrgId",
+        "summary": "Get organization feedback settings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSetting"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Feedback"
+        ],
+        "description": "Update organization feedback settings",
+        "operationId": "updateFeedbackSettingByOrgId",
+        "summary": "Update organization feedback settings",
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "description": "Organization ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFeedbackSetting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settings saved successfully"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/location/{locationId}/setting": {
+      "get": {
+        "tags": [
+          "Feedback"
+        ],
+        "description": "Get location feedback setting",
+        "operationId": "geSettingByLocationId",
+        "summary": "Get location feedback settings",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "description": "Location ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationFeedbackSetting"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Location setting not found"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/location/{locationId}/enabled": {
+      "get": {
+        "tags": [
+          "Feedback"
+        ],
+        "description": "Check if feedback is enabled for a location",
+        "operationId": "verifyFeedbackEnabled",
+        "summary": "Verify if feedback is enabled for a location",
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "description": "Location ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "FeedbackSetting": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "logoName": {
+            "type": "string"
+          },
+          "notificationEnabled": {
+            "type": "boolean"
+          },
+          "smsEnabled": {
+            "type": "boolean"
+          },
+          "emailEnabled": {
+            "type": "boolean"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationFeedbackSetting"
+            }
+          }
+        },
+        "required": [
+          "orgId"
+        ]
+      },
+      "LocationFeedbackSetting": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "logoUrl": {
+            "type": "string"
+          },
+          "themeColor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orgId"
+        ]
+      },
+      "UpdateFeedbackSetting": {
+        "type": "object",
+        "properties": {
+          "actionType": {
+            "type": "string",
+            "enum": [
+              "notification_state_change"
+            ]
+          },
+          "notificationEnabled": {
+            "type": "boolean"
+          },
+          "imageData": {
+            "type": "string"
+          },
+          "logoName": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "smsEnabled": {
+            "type": "boolean"
+          },
+          "emailEnabled": {
+            "type": "boolean"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

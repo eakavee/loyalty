@@ -313,6 +313,18 @@ def create_app():
             )
             return jsonify({"error": str(e)}), 500
 
+    @app.route("/location/<location_id>/enabled", methods=["GET"])
+    def verify_store_enabled(location_id):
+        try:
+            location_setting = dynamodb_client.get_setting_by_location(location_id)
+            is_enabled = location_setting and location_setting.get("enabled", False)
+            return jsonify({"enabled": is_enabled}), 200
+        except Exception as e:
+            current_app.logger.error(
+                f"error in verifying store enabled for location {location_id} - error: {str(e)}"
+            )
+            return jsonify({"error": str(e)}), 500
+
     @app.route("/webhooks/order/complete", methods=["POST"])
     def order_complete_notification():
         try:
