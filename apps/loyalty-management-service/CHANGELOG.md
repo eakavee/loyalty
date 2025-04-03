@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.27
+
+### Patch Changes
+
+- [#491](https://github.com/oolio-group/loyalty/pull/491) [`402d7a4`](https://github.com/oolio-group/loyalty/commit/402d7a40353fd1e28fa22a2fa362fc8380a86156) Thanks [@wllm-alx](https://github.com/wllm-alx)! - fix: remove unnecessary error return in getProvider method
+
 ## 0.3.26
 
 ### Patch Changes
