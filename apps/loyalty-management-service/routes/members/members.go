@@ -95,8 +95,6 @@ func (s *service) getProvider(locationId string, orgId string) (providers.Loyalt
 
 			return s.BepozProvider, nil
 		}
-
-		return nil, errors.New("config not found")
 	}
 
 	return s.OolioProvider, nil
