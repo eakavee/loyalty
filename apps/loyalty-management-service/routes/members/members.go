@@ -92,7 +92,6 @@ func (s *service) getProvider(locationId string, orgId string) (providers.Loyalt
 			if loc.PosConnectionSettings == nil {
 				return nil, errors.New("config not found")
 			}
-
 			return s.BepozProvider, nil
 		}
 	}

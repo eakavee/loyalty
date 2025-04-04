@@ -27,7 +27,7 @@ func (accountFull *AccountFull) MapAccountProfile() map[string]interface{} {
 		},
 		"externalId":      accountFull.AccountID,
 		"status":          accountFull.Status,
-		"enrolledThrough": "Bepoz",
+		"enrolledThrough": "Online Store",
 		"enrolledAt":      accountFull.DateTimeJoined,
 		"createdAt":       accountFull.DateTimeCreated,
 		"updatedAt":       accountFull.DateUpdated,
@@ -55,7 +55,7 @@ func (accountFull *AccountFull) MapMember() models.Member {
 		LastName:        *accountFull.LastName,
 		Email:           *accountFull.Email1st,
 		Phone:           *accountFull.Mobile,
-		EnrolledThrough: "Bepoz",
+		EnrolledThrough: "Online Store",
 		Enrolled:        true,
 		Status:          "active",
 		Balance: &models.Balance{
@@ -76,7 +76,7 @@ func (accountFull *AccountFull) MapMemberInput() inputs.CreateCustomerInput {
 		LastName:        *accountFull.LastName,
 		Email:           *accountFull.Email1st,
 		Phone:           *accountFull.Mobile,
-		EnrolledThrough: "Bepoz",
+		EnrolledThrough: "Online Store",
 		ExternalId:      strconv.Itoa(accountFull.AccountID),
 		Metadata: &map[string]string{
 			"groupID":       strconv.Itoa(*accountFull.GroupID),

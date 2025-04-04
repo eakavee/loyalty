@@ -169,7 +169,7 @@ Add support for storing this information in loyalty:
   },
   "externalId": "…",
   "status": "…",
-  "enrolledThrough": "BEPOZ",
+  "enrolledThrough": "Online Store",
   "enrolledAt": "…",
   "createdAt": "…",
   "updatedAt": "…",
@@ -303,7 +303,6 @@ Add support for storing this information in loyalty:
 </Header>
 ```
 
-
 ### AccountFind
 
 ```xml
@@ -350,7 +349,6 @@ Add support for storing this information in loyalty:
   </XMLData>
 <AccountFull>
 ```
-
 
 ## Bepoz API - Payload Examples
 

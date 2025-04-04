@@ -32,7 +32,7 @@ func NewProvider() *bepozProvider {
 	return &bepozProvider{}
 }
 
-func (o bepozProvider) getSettings(ctx context.Context, orgId string, locationId string) (*oomResponse.PosConnectionSettings, error) {
+func (o bepozProvider) getSettings(orgId string, locationId string) (*oomResponse.PosConnectionSettings, error) {
 	loc, err := services.RetrieveLocation(orgId, locationId)
 	if err != nil {
 		return nil, err
@@ -50,7 +50,7 @@ func (o bepozProvider) getSettings(ctx context.Context, orgId string, locationId
 }
 
 func (o bepozProvider) GetMemberBalance(ctx context.Context, orgId string, locationId string, id string) (*models.Balance, error) {
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (o bepozProvider) GetMemberBalance(ctx context.Context, orgId string, locat
 		return nil, errors.New("member not found")
 	}
 
-	return o.getBepozBalance(*conf, orgId, *member)
+	return o.getBepozBalance(*conf, *member)
 }
 
 func (o bepozProvider) GetMemberById(ctx context.Context, orgId string, locationId string, id string) (*models.Member, error) {
@@ -78,12 +78,12 @@ func (o bepozProvider) GetMemberById(ctx context.Context, orgId string, location
 		return nil, errors.New("member not found")
 	}
 
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
 
-	out, err := o.getBepozAccountById(*conf, orgId, *member)
+	out, err := o.getBepozAccountById(*conf, *member)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +102,6 @@ func (o bepozProvider) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId stri
 	filtered := []string{}
 
 	if len(exceptIds) > 0 {
-		re, _ := regexp.Compile(`[^\w]`)
 		for _, val := range exceptIds {
 			member, err := repositories.GetMemberRepository().GetMemberById(ctx, orgId, val)
 			if err != nil {
@@ -110,8 +109,8 @@ func (o bepozProvider) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId stri
 			}
 
 			if member != nil {
-				phone := re.ReplaceAllString(member.Phone, "")
-				filtered = append(filtered, phone)
+				cleanedPhone := sanitizePhone(member.Phone)
+				filtered = append(filtered, cleanedPhone)
 				filtered = append(filtered, strings.ToLower(member.Email))
 				if len(member.ExternalId) > 0 {
 					filtered = append(filtered, member.ExternalId)
@@ -120,12 +119,12 @@ func (o bepozProvider) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId stri
 		}
 	}
 
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
 
-	memberFound, err := o.validateAccountFull(*conf, orgId, email, phone, filtered...)
+	memberFound, err := o.validateAccountFull(*conf, email, phone, filtered...)
 	if err != nil {
 		return nil, err
 	}
@@ -138,12 +137,12 @@ func (o bepozProvider) ExistByEmailOrPhoneOrCode(ctx context.Context, orgId stri
 }
 
 func (o bepozProvider) CreateMember(ctx context.Context, orgId string, locationId string, input inputs.CreateCustomerInput) (*models.Member, error) {
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
 
-	accFull, err := o.createOrUpdateAccountFull(*conf, orgId, input)
+	accFull, err := o.createOrUpdateAccountFull(*conf, input)
 	if err != nil {
 		return nil, err
 	}
@@ -156,6 +155,7 @@ func (o bepozProvider) CreateMember(ctx context.Context, orgId string, locationI
 	}
 
 	newInput.Enrolled = &enrolled
+	newInput.Phone = input.Phone
 
 	return repositories.GetMemberRepository().CreateMember(ctx, orgId, newInput)
 }
@@ -171,7 +171,7 @@ func (o bepozProvider) CreateNewBalance(ctx context.Context, orgId string, locat
 		return nil, errors.New("member not found")
 	}
 
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
@@ -210,7 +210,7 @@ func (o bepozProvider) CreateNewBalance(ctx context.Context, orgId string, locat
 }
 
 func (o bepozProvider) EnrolMember(ctx context.Context, orgId string, locationId string, member *models.Member, input inputs.EnrollCustomerInput) (*models.Member, error) {
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
@@ -235,21 +235,22 @@ func (o bepozProvider) EnrolMember(ctx context.Context, orgId string, locationId
 	member.FirstName = out.FirstName
 	member.LastName = out.LastName
 	member.Balance = out.Balance
-	return member, nil
+
+	return repositories.GetMemberRepository().EnrolMember(ctx, member, input)
 }
 
 func (o bepozProvider) UpdateMemberBalance(ctx context.Context, orgId string, locationId string, input *models.Balance) (*models.Balance, error) {
 	// >> using oolio repo to UpdateMemberBalance
-  return repositories.GetMemberRepository().UpdateMemberBalance(ctx, input)
+	return repositories.GetMemberRepository().UpdateMemberBalance(ctx, input)
 }
 
 func (o bepozProvider) GetMemberByPhoneOrEmail(ctx context.Context, orgId string, locationId string, phone string, email string) (*models.Member, error) {
 	// >> using oolio repo to GetMemberByPhoneOrEmail
-  return repositories.GetMemberRepository().GetMemberByPhoneOrEmail(ctx, orgId, phone, email)
+	return repositories.GetMemberRepository().GetMemberByPhoneOrEmail(ctx, orgId, phone, email)
 }
 
 func (o bepozProvider) UpdateMember(ctx context.Context, orgId string, locationId string, member *models.Member, input inputs.UpdateCustomerInput) (*models.Member, error) {
-	conf, err := o.getSettings(ctx, orgId, locationId)
+	conf, err := o.getSettings(orgId, locationId)
 	if err != nil {
 		return nil, err
 	}
@@ -299,13 +300,13 @@ func (o bepozProvider) UpdateMember(ctx context.Context, orgId string, locationI
 	}
 
 	newMember := accFull.MapMember()
-	member.Metadata = newMember.Metadata
+	input.Metadata = &newMember.Metadata
 
 	// then update in loyaltyDB
 	return repositories.GetMemberRepository().UpdateMember(ctx, member, input)
 }
 
-func (o bepozProvider) getBepozBalance(config oomResponse.PosConnectionSettings, orgId string, member models.Member) (*models.Balance, error) {
+func (o bepozProvider) getBepozBalance(config oomResponse.PosConnectionSettings, member models.Member) (*models.Balance, error) {
 	if len(member.ExternalId) == 0 {
 		return nil, errors.New("member not found")
 	}
@@ -330,7 +331,7 @@ func (o bepozProvider) getBepozBalance(config oomResponse.PosConnectionSettings,
   Private functions, just available for bepoz-provider only
 */
 
-func (o bepozProvider) getBepozAccountById(config oomResponse.PosConnectionSettings, orgId string, member models.Member) (*models.Member, error) {
+func (o bepozProvider) getBepozAccountById(config oomResponse.PosConnectionSettings, member models.Member) (*models.Member, error) {
 	// Use ExternalId for accountId
 	if len(member.ExternalId) == 0 {
 		return nil, errors.New("member not found")
@@ -358,8 +359,8 @@ func (o bepozProvider) getBepozAccountById(config oomResponse.PosConnectionSetti
 }
 
 // Create or Update AccountFull in Bepoz
-func (o bepozProvider) createOrUpdateAccountFull(config oomResponse.PosConnectionSettings, orgId string, input inputs.CreateCustomerInput) (*accounts.AccountFull, error) {
-	accountProfile, err := o.findAccountFullByPhoneAndEmail(config, orgId, input.Phone, input.Email)
+func (o bepozProvider) createOrUpdateAccountFull(config oomResponse.PosConnectionSettings, input inputs.CreateCustomerInput) (*accounts.AccountFull, error) {
+	accountProfile, err := o.findAccountFullByPhoneAndEmail(config, input.Phone, input.Email)
 	if err != nil {
 		return nil, err
 	}
@@ -405,9 +406,10 @@ func (o bepozProvider) createOrUpdateAccountFull(config oomResponse.PosConnectio
 	return &acc, nil
 }
 
-func (o bepozProvider) validateAccountFull(config oomResponse.PosConnectionSettings, orgId string, email string, phone string, filtered ...string) (*models.Member, error) {
+func (o bepozProvider) validateAccountFull(config oomResponse.PosConnectionSettings, email string, phone string, filtered ...string) (*models.Member, error) {
+	cleanPhone := sanitizePhone(phone)
 
-	accountProfile, err := accounts.Get(config, &phone, nil)
+	accountProfile, err := accounts.Get(config, &cleanPhone, nil)
 	if err != nil && err.Error() != "account not found" {
 		return nil, err
 	}
@@ -436,9 +438,8 @@ func (o bepozProvider) validateAccountFull(config oomResponse.PosConnectionSetti
 	}
 
 	if (accounts.AccountFull{}) != accountProfile {
-		re, _ := regexp.Compile(`[^\w]`)
-		cleanPhone := re.ReplaceAllString(phone, "")
-		cleanMobile := re.ReplaceAllString(*accountProfile.Mobile, "")
+		cleanPhone := sanitizePhone(phone)
+		cleanMobile := sanitizePhone(*accountProfile.Mobile)
 
 		// update mode
 		if len(filtered) > 0 {
@@ -473,8 +474,7 @@ func (o bepozProvider) retrieveAccountBalance(config oomResponse.PosConnectionSe
 }
 
 func (o bepozProvider) createAccountFull(config oomResponse.PosConnectionSettings, input bepozAccountInput) (accounts.AccountFull, error) {
-	re, _ := regexp.Compile(`[^\w]`)
-	phone := re.ReplaceAllString(*input.Mobile, "")
+	phone := sanitizePhone(*input.Mobile)
 
 	var accFull accounts.AccountFull
 	accFull.Email1st = input.Email1st
@@ -495,8 +495,7 @@ func (o bepozProvider) createAccountFull(config oomResponse.PosConnectionSetting
 }
 
 func (o bepozProvider) updateAccountFull(config oomResponse.PosConnectionSettings, input bepozAccountInput) (accounts.AccountFull, error) {
-	re, _ := regexp.Compile(`[^\w]`)
-	phone := re.ReplaceAllString(*input.Mobile, "")
+	phone := sanitizePhone(*input.Mobile)
 
 	var accFull accounts.AccountFull
 	accFull.Email1st = input.Email1st
@@ -517,8 +516,10 @@ func (o bepozProvider) updateAccountFull(config oomResponse.PosConnectionSetting
 	return accountProfile, nil
 }
 
-func (o bepozProvider) findAccountFullByPhoneAndEmail(config oomResponse.PosConnectionSettings, orgId string, phone string, email string) (*accounts.AccountFull, error) {
-	accountProfile, err := accounts.Get(config, &phone, nil)
+func (o bepozProvider) findAccountFullByPhoneAndEmail(config oomResponse.PosConnectionSettings, phone string, email string) (*accounts.AccountFull, error) {
+	cleanPhone := sanitizePhone(phone)
+
+	accountProfile, err := accounts.Get(config, &cleanPhone, nil)
 	if err != nil && err.Error() != "account not found" {
 		return nil, err
 	}
@@ -535,12 +536,19 @@ func (o bepozProvider) findAccountFullByPhoneAndEmail(config oomResponse.PosConn
 	}
 
 	if (accounts.AccountFull{}) != accountProfile {
-		if accountProfile.Mobile == &phone {
+		cleanAccountPhone := sanitizePhone(*accountProfile.Mobile)
+		if cleanAccountPhone == cleanPhone {
 			return &accountProfile, nil
 		}
 	}
 
 	return nil, nil
+}
+
+func sanitizePhone(phone string) string {
+	re, _ := regexp.Compile(`[^\w]`)
+	cleanPhone := re.ReplaceAllString(phone, "")
+	return cleanPhone
 }
 
 func convertStringToInt(str *string) *int {
@@ -563,8 +571,7 @@ func transformMemberToBepozInput(member models.Member) bepozAccountInput {
 	}
 
 	AccountID := convertStringToInt(&member.ExternalId)
-	re, _ := regexp.Compile(`[^\w]`)
-	phone := re.ReplaceAllString(member.Phone, "")
+	phone := sanitizePhone(member.Phone)
 
 	return bepozAccountInput{
 		FirstName: &member.FirstName,
