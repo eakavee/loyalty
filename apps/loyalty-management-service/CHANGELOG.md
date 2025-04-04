@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.28
+
+### Patch Changes
+
+- [#493](https://github.com/oolio-group/loyalty/pull/493) [`17cdcdd`](https://github.com/oolio-group/loyalty/commit/17cdcddde86362b2b5f0ee9bba3f936b8e05c1b3) Thanks [@wllm-alx](https://github.com/wllm-alx)! - refactor: [Bepoz] add phone sanitize before creating, updating, searching
+
 ## 0.3.27
 
 ### Patch Changes
