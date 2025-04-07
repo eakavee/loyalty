@@ -244,14 +244,17 @@ export class LoyaltyApi {
     if (enroll == null) {
       throw new Error('Enrollment flag is required');
     }
+    const params: Params = {};
+    if (locationId) {
+      params.locationId = locationId;
+    }
     return this.request<Member>(
       `/members/${memberId}/enroll`,
       'POST',
-      undefined,
+      params,
       {
         enrolled: enroll,
         enrolledThrough: source,
-        locationId,
       },
     );
   }
