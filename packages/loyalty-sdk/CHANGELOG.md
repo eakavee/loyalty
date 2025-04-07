@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.11
+
+### Patch Changes
+
+- [#495](https://github.com/oolio-group/loyalty/pull/495) [`52eff1a`](https://github.com/oolio-group/loyalty/commit/52eff1a92661394a69b13188c7d68383bd87dc5a) Thanks [@wllm-alx](https://github.com/wllm-alx)! - fix: add locationId parameter to enroll member request
+
 ## 0.1.10
 
 ### Patch Changes
