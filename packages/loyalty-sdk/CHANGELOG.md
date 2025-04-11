@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.12
+
+### Patch Changes
+
+- [#498](https://github.com/oolio-group/loyalty/pull/498) [`04a7fa9`](https://github.com/oolio-group/loyalty/commit/04a7fa92d426d2f2591f881334179abc7ced4db7) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: add support for additional fetch options
+
 ## 0.1.11
 
 ### Patch Changes
