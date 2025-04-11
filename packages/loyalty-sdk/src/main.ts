@@ -32,6 +32,7 @@ export interface TokenStore {
 export type LoyaltyApiOptions = {
   baseUrl: string;
   organization: string;
+  fetchOptions?: Omit<RequestInit, 'method' | 'body' | 'headers'>;
 } & ( // require either token or tokenStore
   | { token: string; tokenStore?: never; authorizationHeader?: never }
   | {
@@ -69,15 +70,18 @@ export class LoyaltyApi {
   private token?: string;
   private tokenStore?: TokenStore;
   private authorizationHeader?: string;
+  private fetchOptions?: Omit<RequestInit, 'method' | 'body' | 'headers'>;
   constructor({
     baseUrl,
     organization,
     token,
     tokenStore,
     authorizationHeader,
+    fetchOptions,
   }: LoyaltyApiOptions) {
     this.baseUrl = baseUrl;
     this.organization = organization;
+    this.fetchOptions = fetchOptions;
     if (authorizationHeader) {
       this.authorizationHeader = authorizationHeader;
     } else if (tokenStore) {
@@ -126,6 +130,7 @@ export class LoyaltyApi {
     }
 
     const response = await fetch(this.buildUrl(path, params), {
+      ...this.fetchOptions,
       method,
       headers: {
         'Content-Type': 'application/json',
@@ -248,15 +253,10 @@ export class LoyaltyApi {
     if (locationId) {
       params.locationId = locationId;
     }
-    return this.request<Member>(
-      `/members/${memberId}/enroll`,
-      'POST',
-      params,
-      {
-        enrolled: enroll,
-        enrolledThrough: source,
-      },
-    );
+    return this.request<Member>(`/members/${memberId}/enroll`, 'POST', params, {
+      enrolled: enroll,
+      enrolledThrough: source,
+    });
   }
 
   public getMemberActivity(memberId: string, limit?: number, cursor?: string) {
@@ -282,7 +282,11 @@ export class LoyaltyApi {
     });
   }
 
-  public lookupMember(params: { phone?: string; email?: string, locationId?: string }) {
+  public lookupMember(params: {
+    phone?: string;
+    email?: string;
+    locationId?: string;
+  }) {
     if (
       !params ||
       (!params.phone && !params.email) ||
