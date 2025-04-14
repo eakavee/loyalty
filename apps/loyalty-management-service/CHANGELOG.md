@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.29
+
+### Patch Changes
+
+- [#500](https://github.com/oolio-group/loyalty/pull/500) [`fb083f8`](https://github.com/oolio-group/loyalty/commit/fb083f8b6b32ede2127830af26174675874bca23) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: nil pointer reference for event type, causing missing activities
+
 ## 0.3.28
 
 ### Patch Changes
