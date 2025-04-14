@@ -165,6 +165,10 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventLib.EventEnvelop
 		if eb := eventbroker.GetEventBroker(); eb != nil {
 			// Publish reward unlock event
 			unlockedAt := time.Now()
+			eventType := "NONE"
+			if rewardRule.EventType != nil {
+				eventType = string(*rewardRule.EventType)
+			}
 			unlockedRewards := []models.UnlockRewardEvent{
 				{
 					UnlockId:       fmt.Sprintf("%s-%d", rewardRule.ID, unlockedAt.UnixMilli()),
@@ -174,7 +178,7 @@ func UnlockBirthdayRewardWorker(ctx context.Context, event eventLib.EventEnvelop
 					OrganizationId: member.GetOrgId(),
 					UnlockedAt:     unlockedAt.UTC(),
 					RewardType:     rewardRule.RewardType,
-					EventType:      string(*rewardRule.EventType),
+					EventType:      eventType,
 				},
 			}
 

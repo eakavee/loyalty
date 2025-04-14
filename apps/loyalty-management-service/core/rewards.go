@@ -111,12 +111,12 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32,
 func GetNewlyAvailableRewards(prevAvailableRewards, newlyAvailableRewards []models.RewardRule) []models.RewardRule {
 	prevRewardMap := make(map[string]struct{})
 	for _, rule := range prevAvailableRewards {
-		prevRewardMap[rule.Name] = struct{}{}
+		prevRewardMap[rule.ID] = struct{}{}
 	}
 
 	var result []models.RewardRule
 	for _, rule := range newlyAvailableRewards {
-		if _, found := prevRewardMap[rule.Name]; !found {
+		if _, found := prevRewardMap[rule.ID]; !found {
 			result = append(result, rule)
 		}
 	}

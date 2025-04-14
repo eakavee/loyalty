@@ -311,6 +311,10 @@ func CreateRewardsForMember(ctx context.Context, orgId string, member models.Mem
 
 					if eb := eventbroker.GetEventBroker(); eb != nil {
 						unlockedAt := time.Now()
+						eventType := "NONE"
+						if reward.EventType != nil {
+							eventType = string(*reward.EventType)
+						}
 						unlockedRewards := []models.UnlockRewardEvent{
 							{
 								UnlockId:       fmt.Sprintf("%s-%d", reward.ID, unlockedAt.UnixMilli()),
@@ -320,7 +324,7 @@ func CreateRewardsForMember(ctx context.Context, orgId string, member models.Mem
 								OrganizationId: orgId,
 								UnlockedAt:     unlockedAt.UTC(),
 								RewardType:     reward.RewardType,
-								EventType:      string(*reward.EventType),
+								EventType:      eventType,
 							},
 						}
 

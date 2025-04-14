@@ -145,11 +145,16 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		// TODO: decompose this from the main thread, avoid throwing errors in the request
 		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
 		if err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
 			newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 			unlockedAt := time.Now()
 			for _, reward := range newRewards {
+				eventType := "NONE"
+				if reward.EventType != nil {
+					eventType = string(*reward.EventType)
+				}
 				unlockedRewards = append(unlockedRewards, models.UnlockRewardEvent{
 					UnlockId:       fmt.Sprintf("%s-%d", reward.ID, unlockedAt.UnixMilli()),
 					MemberId:       memberId,
@@ -159,7 +164,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 					StoreId:        order.PosLocationId,
 					UnlockedAt:     unlockedAt.UTC(),
 					RewardType:     reward.RewardType,
-					EventType:      string(*reward.EventType),
+					EventType:      eventType,
 				})
 			}
 		}
