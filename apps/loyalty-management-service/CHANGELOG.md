@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.31
+
+### Patch Changes
+
+- [#505](https://github.com/oolio-group/loyalty/pull/505) [`3400759`](https://github.com/oolio-group/loyalty/commit/340075973a6f96dd18eb8c50c00cc5497e104080) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: enhance logging for data lake workflow processing
+
 ## 0.3.30
 
 ### Patch Changes
