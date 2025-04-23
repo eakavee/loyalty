@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.30
+
+### Patch Changes
+
+- [#502](https://github.com/oolio-group/loyalty/pull/502) [`0a97424`](https://github.com/oolio-group/loyalty/commit/0a9742462c9853e7f7d28ea0fdad8319b4f5029f) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - feat: decompose data collector pipeline from main event handler logic
+
 ## 0.3.29
 
 ### Patch Changes
