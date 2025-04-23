@@ -120,7 +120,6 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 	remainingPoints := memberBal.AvailableBalance + earnedPoints + redeemedPoints
 
 	var prevAvailableRewards *models.RewardList
-	var unlockedRewards []models.UnlockRewardEvent
 
 	if totalPoints != 0 {
 		prevAvailableRewards, err = core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
@@ -145,30 +144,6 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		// TODO: decompose this from the main thread, avoid throwing errors in the request
-		newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), memberId, "")
-		if err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
-			newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
-			unlockedAt := time.Now()
-			for _, reward := range newRewards {
-				eventType := "NONE"
-				if reward.EventType != nil {
-					eventType = string(*reward.EventType)
-				}
-				unlockedRewards = append(unlockedRewards, models.UnlockRewardEvent{
-					UnlockId:       fmt.Sprintf("%s-%d", reward.ID, unlockedAt.UnixMilli()),
-					MemberId:       memberId,
-					RewardId:       reward.ID,
-					RewardName:     reward.Name,
-					OrganizationId: member.GetOrgId(),
-					StoreId:        order.PosLocationId,
-					UnlockedAt:     unlockedAt.UTC(),
-					RewardType:     reward.RewardType,
-					EventType:      eventType,
-				})
-			}
-		}
-
 		analyticsService, err := analytics.NewAnalyticsService()
 		if err != nil {
 			slog.Error("Analytics unavailable:", "error", err)
@@ -183,58 +158,88 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		go handleRewardUnlocks(context.Background(), *member, *prevAvailableRewards)
 	}
 
-	if eb := eventbroker.GetEventBroker(); eb != nil {
-
-		positivePoints := -redeemedPoints
-
-		flattenedSurcounts := utils.FlattenOrderSurcounts(order)
-
-		event := models.OrderEvent{
-			OrderId:         order.Id,
-			StoreId:         order.PosLocationId,
-			MemberId:        order.Loyalty.MemberId,
-			MemberName:      member.GetFullName(),
-			MemberEmail:     member.Email,
-			MemberPhone:     member.Phone,
-			TotalSales:      float64(order.TotalAfterSurcounts),
-			EarnedPoints:    &earnedPoints,
-			RedeemedPoints:  &positivePoints,
-			StartingPoints:  &memberBal.AvailableBalance,
-			CreatedAt:       order.CreatedAt,
-			OrganizationId:  order.Organization,
-			Loyalty:         order.Loyalty,
-			RemainingPoints: &remainingPoints,
-			UnlockedRewards: unlockedRewards,
-			UpdatedAt:       order.UpdatedAt,
-			Source:          order.Source,
-			Partner:         order.Partner,
-			Surcounts:       flattenedSurcounts,
-			AcceptedAt:      order.AcceptedAt,
-			DueAt:           order.DueAt,
-			DeviceId:        order.DeviceId,
-			Type:            order.Type,
-		}
-
-		dataBytes, err := json.Marshal(event)
-
-		if err != nil {
-			slog.Error("Error serializing order event:", "error", err)
-		} else {
-			orderErr := eb.Publish(context.Background(), eventsLib.Message{
-				AggregateId:   fmt.Sprintf("org#%s#order#%s", order.Organization, order.Id),
-				AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.orders"),
-				Data:          dataBytes,
-			})
-
-			if orderErr != nil {
-				slog.Error("Error publishing order event:", "error", orderErr)
-			}
-		}
-	}
+	go publishOrderEvent(context.Background(), *member, *prevAvailableRewards, order, redeemedPoints, earnedPoints, *memberBal, remainingPoints)
 
 	go core.PersistActivitiesFromCtx(ctx)
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func publishOrderEvent(ctx context.Context, member models.Member, prevAvailableRewards models.RewardList, order models.Order, redeemedPoints int32, earnedPoints int32, memberBal models.Balance, remainingPoints int32) {
+	eb := eventbroker.GetEventBroker()
+	if eb == nil {
+		slog.Error("Event broker is not initialized")
+		return
+	}
+
+	newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), member.ID, "")
+	var unlockedRewards []models.UnlockRewardEvent
+	if err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
+		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
+		unlockedAt := time.Now()
+		for _, reward := range newRewards {
+			eventType := "NONE"
+			if reward.EventType != nil {
+				eventType = string(*reward.EventType)
+			}
+			unlockedRewards = append(unlockedRewards, models.UnlockRewardEvent{
+				UnlockId:       fmt.Sprintf("%s-%d", reward.ID, unlockedAt.UnixMilli()),
+				MemberId:       member.ID,
+				RewardId:       reward.ID,
+				RewardName:     reward.Name,
+				OrganizationId: member.GetOrgId(),
+				StoreId:        order.PosLocationId,
+				UnlockedAt:     unlockedAt.UTC(),
+				RewardType:     reward.RewardType,
+				EventType:      eventType,
+			})
+		}
+	}
+	positivePoints := -redeemedPoints
+
+	flattenedSurcounts := utils.FlattenOrderSurcounts(order)
+
+	event := models.OrderEvent{
+		OrderId:         order.Id,
+		StoreId:         order.PosLocationId,
+		MemberId:        order.Loyalty.MemberId,
+		MemberName:      member.GetFullName(),
+		MemberEmail:     member.Email,
+		MemberPhone:     member.Phone,
+		TotalSales:      float64(order.TotalAfterSurcounts),
+		EarnedPoints:    &earnedPoints,
+		RedeemedPoints:  &positivePoints,
+		StartingPoints:  &memberBal.AvailableBalance,
+		CreatedAt:       order.CreatedAt,
+		OrganizationId:  order.Organization,
+		Loyalty:         order.Loyalty,
+		RemainingPoints: &remainingPoints,
+		UnlockedRewards: unlockedRewards,
+		UpdatedAt:       order.UpdatedAt,
+		Source:          order.Source,
+		Partner:         order.Partner,
+		Surcounts:       flattenedSurcounts,
+		AcceptedAt:      order.AcceptedAt,
+		DueAt:           order.DueAt,
+		DeviceId:        order.DeviceId,
+		Type:            order.Type,
+	}
+
+	dataBytes, err := json.Marshal(event)
+
+	if err != nil {
+		slog.Error("Error serializing order event:", "error", err)
+	} else {
+		orderErr := eb.Publish(context.Background(), eventsLib.Message{
+			AggregateId:   fmt.Sprintf("org#%s#order#%s", order.Organization, order.Id),
+			AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.orders"),
+			Data:          dataBytes,
+		})
+
+		if orderErr != nil {
+			slog.Error("Error publishing order event:", "error", orderErr)
+		}
+	}
 }
 
 func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailableRewards models.RewardList) {
