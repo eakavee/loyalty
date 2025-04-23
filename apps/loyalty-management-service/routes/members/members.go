@@ -701,6 +701,9 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 }
 
 func bulkGetMembersBalance(ctx context.Context, members []models.Member) {
+	if len(members) == 0 {
+		return
+	}
 	repo := repositories.GetMemberRepository()
 	balances, err := repo.BulkGetMemberBalances(ctx, utils.Map(members, func(member models.Member) string { return member.ID }))
 	if err != nil {
