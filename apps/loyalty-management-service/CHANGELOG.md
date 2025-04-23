@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.32
+
+### Patch Changes
+
+- [#507](https://github.com/oolio-group/loyalty/pull/507) [`b797b31`](https://github.com/oolio-group/loyalty/commit/b797b310d88b33bdecebc1265bc58432186fab96) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - chore: get rid of empty slice error in bulkGetMembersBalance
+
 ## 0.3.31
 
 ### Patch Changes
