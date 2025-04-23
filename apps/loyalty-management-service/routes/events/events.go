@@ -172,6 +172,8 @@ func publishOrderEvent(ctx context.Context, member models.Member, prevAvailableR
 		return
 	}
 
+	slog.Info("Composing data lake order event", "order ID", order.Id, "member ID", member.ID)
+
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), member.ID, "")
 	var unlockedRewards []models.UnlockRewardEvent
 	if err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
@@ -226,20 +228,21 @@ func publishOrderEvent(ctx context.Context, member models.Member, prevAvailableR
 	}
 
 	dataBytes, err := json.Marshal(event)
-
 	if err != nil {
 		slog.Error("Error serializing order event:", "error", err)
-	} else {
-		orderErr := eb.Publish(context.Background(), eventsLib.Message{
-			AggregateId:   fmt.Sprintf("org#%s#order#%s", order.Organization, order.Id),
-			AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.orders"),
-			Data:          dataBytes,
-		})
-
-		if orderErr != nil {
-			slog.Error("Error publishing order event:", "error", orderErr)
-		}
+		return
 	}
+	slog.Info("Publishing data lake order event", slog.Any("event", event))
+	orderErr := eb.Publish(context.Background(), eventsLib.Message{
+		AggregateId:   fmt.Sprintf("org#%s#order#%s", order.Organization, order.Id),
+		AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.orders"),
+		Data:          dataBytes,
+	})
+
+	if orderErr != nil {
+		slog.Error("Error publishing order event:", "error", orderErr)
+	}
+
 }
 
 func handleRewardUnlocks(ctx context.Context, member models.Member, prevAvailableRewards models.RewardList) {

@@ -24,6 +24,8 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		return err
 	}
 
+	slog.Info("Processing data lake order event", slog.Any("details", orderEvent))
+
 	orgId := orderEvent.OrganizationId
 
 	locations, err := services.GetLocations(orgId)
@@ -46,6 +48,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 		rewardDetails, _ := repositories.GetRewardRuleRepository().GetRewardRuleById(ctx, orderEvent.OrganizationId, reward.RewardId)
 
 		if rewardDetails == nil {
+			slog.Error("Failed to get reward details", "rewardId", reward.RewardId)
 			return errors.New("rewardDetails is nil")
 		}
 
@@ -176,8 +179,7 @@ func DataLakeWorker(ctx context.Context, event eventstreaming.EventEnvelope) err
 	}
 
 	slog.Info("Successfully processed and stored order event",
-		"orderId", orderEvent.OrderId,
-		"orgId", orderEvent.OrganizationId,
+		slog.Any("combinedEvent", combinedEvent),
 	)
 	return nil
 }
