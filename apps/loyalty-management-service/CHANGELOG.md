@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.33
+
+### Patch Changes
+
+- [#510](https://github.com/oolio-group/loyalty/pull/510) [`c4a4620`](https://github.com/oolio-group/loyalty/commit/c4a4620995d3353114b315aca57af8a87326f0af) Thanks [@theoxtillpos](https://github.com/theoxtillpos)! - fix: nil pointer reference on zero points earned
+
+  - Add mechanism to rollback balance on panic
+
 ## 0.3.32
 
 ### Patch Changes
