@@ -16,6 +16,7 @@ import (
 	"oolio/loyalty-management-service/services"
 	"oolio/loyalty-management-service/utils"
 	"oolio/loyalty-management-service/workers"
+	"runtime/debug"
 	"time"
 
 	eventsLib "github.com/oolio-group/pkg/eventstreaming/events"
@@ -73,6 +74,32 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	memberBal, err := memberRepo.GetMemberBalance(ctx, memberId)
+	if err != nil {
+		render.Render(w, r, models.ErrorMessageResponse{
+			Message:    "Error getting member's balance",
+			Status:     http.StatusText(http.StatusInternalServerError),
+			StatusCode: http.StatusInternalServerError,
+		})
+	}
+
+	// try rolling back balance on panic
+	defer func() {
+		if e := recover(); e != nil {
+			slog.Error("Panic from event handler:", slog.Any("error", e))
+			debug.PrintStack()
+			slog.Warn("Rolling back member's balance", slog.String("memberId", memberId), slog.Any("old balance", memberBal))
+			if _, err := repositories.GetMemberRepository().UpdateMemberBalance(ctx, memberBal); err != nil {
+				slog.Error("Error rolling back balance", slog.Any("error", err))
+			}
+			render.Render(w, r, models.ErrorMessageResponse{
+				StatusCode: http.StatusInternalServerError,
+				Status:     http.StatusText(http.StatusInternalServerError),
+				Message:    "Error processing points",
+			})
+		}
+	}()
+
 	var order models.Order
 	json.NewDecoder(r.Body).Decode(&order)
 	// handling point operations parallelly (allocation/deduction)
@@ -115,8 +142,6 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		totalPoints += points
 	}
 
-	memberBal, _ := memberRepo.GetMemberBalance(ctx, memberId)
-
 	remainingPoints := memberBal.AvailableBalance + earnedPoints + redeemedPoints
 
 	var prevAvailableRewards *models.RewardList
@@ -158,14 +183,14 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		go handleRewardUnlocks(context.Background(), *member, *prevAvailableRewards)
 	}
 
-	go publishOrderEvent(context.Background(), *member, *prevAvailableRewards, order, redeemedPoints, earnedPoints, *memberBal, remainingPoints)
+	go publishOrderEvent(context.Background(), *member, prevAvailableRewards, order, redeemedPoints, earnedPoints, *memberBal, remainingPoints)
 
 	go core.PersistActivitiesFromCtx(ctx)
 
 	w.WriteHeader(http.StatusOK)
 }
 
-func publishOrderEvent(ctx context.Context, member models.Member, prevAvailableRewards models.RewardList, order models.Order, redeemedPoints int32, earnedPoints int32, memberBal models.Balance, remainingPoints int32) {
+func publishOrderEvent(ctx context.Context, member models.Member, prevAvailableRewards *models.RewardList, order models.Order, redeemedPoints int32, earnedPoints int32, memberBal models.Balance, remainingPoints int32) {
 	eb := eventbroker.GetEventBroker()
 	if eb == nil {
 		slog.Error("Event broker is not initialized")
@@ -176,7 +201,7 @@ func publishOrderEvent(ctx context.Context, member models.Member, prevAvailableR
 
 	newAvailableRewards, err := core.GetAvailableRewards(ctx, member.GetOrgId(), member.ID, "")
 	var unlockedRewards []models.UnlockRewardEvent
-	if err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
+	if prevAvailableRewards != nil && err == nil && newAvailableRewards != nil && prevAvailableRewards.AvailableRewards != nil {
 		newRewards := core.GetNewlyAvailableRewards(prevAvailableRewards.AvailableRewards, newAvailableRewards.AvailableRewards)
 		unlockedAt := time.Now()
 		for _, reward := range newRewards {
