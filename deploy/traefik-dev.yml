@@ -1,20 +1,16 @@
 http:
   routers:
     secure-app-route:
-      rule: 'PathPrefix(`/`)'
+      rule: 'Host(`loyalty.oolio.localhost`)'
       middlewares:
         - oauth-auth-redirect
       service: management-app
     member-app-route:
-      rule: >-
-        PathPrefix(`/rewards/`) ||
-        PathPrefix(`/_next/`)
-      middlewares:
-        - strip-prefix
+      rule: 'Host(`rewards.oolio.localhost`)'
       service: member-app
 
     oauth2-proxy-route:
-      rule: 'PathPrefix(`/oauth2/`)'
+      rule: 'Host(`oauth2-proxy.oolio.localhost`)'
       service: oauth-backend
       middlewares:
         - auth-headers
@@ -54,7 +50,3 @@ http:
           - X-Auth-Request-User
           - X-Auth-Request-Email
           - X-Auth-Request-Groups
-    strip-prefix:
-      stripPrefix:
-        prefixes:
-          - '/rewards'
