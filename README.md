@@ -66,11 +66,6 @@ git clone git@github.com:oolio-group/loyalty.git
 </details>
 
 <details>
-  <summary>Awscli</summary>
-  [Awscli](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) is a prerequisites for your shell and apps to properly connect and get data from our AWS account
-</details>
-
-<details>
   <summary>Nix</summary>
     > [Nix](https://nixos.org/) is a purely functional package manager that aims to make package management reliable and reproducible.  We use Nix to configure our development environment in combination with [direnv](https://github.com/direnv/direnv)
 
@@ -104,129 +99,36 @@ direnv allow .
 > [!WARNING]
 > Don't forget to follow direnv installtion guide to the end. [Install direnv](https://github.com/direnv/direnv/blob/master/docs/installation.md#from-system-packages)and [configure the shell hoook](https://github.com/direnv/direnv/blob/master/docs/hook.md).
 
-### Building and Running the Project
+### Running the Project
 
-#### Step 1: Setting up Awscli with the correct account
+#### Install dependencies
 
-Before starting with the repo, make sure you have set up a Awscli profile that is correctly pointed to Oolio sso account ([736923576672](https://d-9767594201.awsapps.com/start/#/)), and is active in the current shell session.
-
-If you haven't already, this is a good place to start:
-
-```bash
-aws configure sso
-```
-
-Once we have the account configured, it is best to make sure the sso session to AWS is active by running this after every while:
-
-```bash
-aws sso login
-```
-
-Note: _While working on multiple AWS accounts, this script [awsctx](https://github.com/shidil/awsctx) could be useful to switch between the context._
-
-#### Step 2: Configure .env files
-
-We use `.env` files to store environment variables per application directory. You can see `.env.example` files across all apps and services in this repo. Read the `.env.example` file to understand the variable requirements for an app or service.
-
-<!-- Action item: check all .env.example files, It should be mandatory that all .env.example files work out of the box for dev env-->
-
-Out of the box `.env.example` files should reflect the local development environment configuration, and it should just work for you.
-
-> **Note** > `.env` files are not checked into our VCS for obvious security reasons. To get started, you'll need to copy your `.env.example` files to respective `.env` files.
-
-```bash
-# Copy .env.example to .env file
-cp .env.example .env
-
-# To do this for all apps automatically run configure script. This runs the above command for all apps recursively
-bun run configure
-
-# Allow direnv to load .envrc for the project
-direnv allow .
-```
-
-<!-- # To update environment variable values or ask a peer dev to give you the .env file (pre filled) -->
-
-#### Step 3: Configure build tools with Nix
-
-We can now use the combination of Nix and direnv to automatically configure our development environment for Oolio. direnv loads the `.envrc` file in your oolio folder and tells Nix to instal packages defined in `shell.nix`.
-
-```bash
-# Allow direnv to load .envrc for the project
-direnv allow .
-
-# Wait for Nix installation
-
-# Test node, bun and go
-which node
-which bun
-which go
-```
-
-<!-- # To update environment variable values or ask a peer dev to give you the .env file (pre filled) -->
-
-#### Step 4: Install monorepo dependencies
-
-Now that the above steps are properly followed, we are good to verify by successfully running:
+Ensure all the dependencies are installed, using:
 
 ```bash
 # Do a full install of package dependencies
 bun install
 ```
 
-#### Step 5: Build the monorepo
+Though this does not affect how we run the applications (with Tilt), it helps the local dev environment to work better with your IDE, make it ready to start the editing.
+
+#### Run the apps and services
+
+For Loyalty, run:
 
 ```bash
-# Run a full build
-bun run build
-
-# Experience a full turbo build. This time turbo speeds up the build by using cache from previous build.
-bun run build
-
-# The next time you change something and run `bun run build` again, turbo cache will kick in and speed up the progress by building changed apps/packages only
+tilt up
 ```
 
-### Load environment variables
-
-If you have followed our [direnv ↗](#direnv) guild, you can load environment variables automatically with direnv whenever you enter the application directory.
-Simple do `direnv allow .` when inside the application directory to tell direnv to load the .env files automatically from that directory.
-
-### Play around more
+For Feedback, run:
 
 ```bash
-# Run dev on all apps
-bun turbo run dev
-
-# Run unit tests
-bun run test
-
-# Clean build output
-bun run clean
-
-# Build shared packages only
-bun run build:shared
-
-# Rebuild without turbo cache
-bun rebuild
-
-# Purge node_modules and build output
-bun run purge
-
-# Build a single package and its dependencies
-bun run build --no-deps --filter="@oolio/<package>"
-
-# Build all loyalty apps
-bun run build --filter="@oolio/loyalty-*"
-
-# Run dev server on all loyalty apps
-bun turbo run dev --filter="@oolio/loyalty-*"
+tilt up feedback
 ```
+
+Afterward, the working stack will be available at http://loyalty.oolio.localhost for Loyalty, or http://feedback.oolio.localhost for Feedback
 
 ## How To
-
-### Quick start with docker-compose
-
-See [quickstart readme](./common/local/README.md)
 
 ### Add changesets
 
@@ -260,9 +162,3 @@ In `package.json` specify dev or prod dependency as follows.
 When using free open source software, carefully check their license and requirements. Make note of it's dependencies and choose wisely. Use FOSSA to analyse dependencies and detect problematic licenses.
 
 Make use of GitHub security vulnarability detection and Pull requests by the dependabot to stay up to date on security of our dependencies.
-
-### Running Feedback Service
-
-```bash
-tilt up feedback
-```
