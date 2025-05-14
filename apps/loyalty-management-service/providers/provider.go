@@ -16,4 +16,6 @@ type LoyaltyProvider interface {
 	UpdateMemberBalance(ctx context.Context, orgId string, locationId string, input *models.Balance) (*models.Balance, error)
 	GetMemberByPhoneOrEmail(ctx context.Context, orgId string, locationId string, phone string, email string) (*models.Member, error)
 	UpdateMember(ctx context.Context, orgId string, locationId string, member *models.Member, input inputs.UpdateCustomerInput) (*models.Member, error)
+	GetProgram(ctx context.Context, orgId string, locationId string) (*models.Program, error)
+	GetAvailableRewards(ctx context.Context, orgId string, memberId string, locationId string) (*models.RewardList, error)
 }

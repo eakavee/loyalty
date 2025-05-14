@@ -100,6 +100,8 @@ func (s *service) getProvider(locationId string, orgId string) (providers.Loyalt
 }
 
 func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API getMember")
+
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -109,15 +111,23 @@ func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
 	repo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
 	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if member == nil {
@@ -131,8 +141,12 @@ func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
 
 	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
-		log.Printf("Error getting member balance: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member balance: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if balance == nil {
@@ -149,6 +163,8 @@ func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *service) getMemberBalance(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API getMemberBalance")
+
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -158,14 +174,22 @@ func (s *service) getMemberBalance(w http.ResponseWriter, r *http.Request) {
 	repo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberBalance] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
 	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
-		log.Printf("Error getting member balance: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member balance: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberBalance] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -404,6 +428,8 @@ func DeActivateAllRewardsForMember(ctx context.Context, memberRewardRepo *reposi
 }
 
 func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API createAndEnrollMember")
+
 	var input inputs.CreateCustomerInput
 	validationError := utils.ValidateRequestBody(r, &input)
 	if validationError != nil {
@@ -417,7 +443,11 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 	repo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[createAndEnrollMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -425,8 +455,12 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 
 	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, locationId, input.Email, input.Phone, input.Code)
 	if err != nil {
-		log.Printf("Error checking member duplication: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error checking member duplication: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[createAndEnrollMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if duplicated != nil {
@@ -449,8 +483,12 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 	member, err := repo.CreateMember(ctx, orgId, locationId, input)
 
 	if err != nil {
-		log.Printf("Error creating member: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error creating member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[createAndEnrollMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -468,8 +506,12 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 
 	balance, err := repo.CreateNewBalance(ctx, orgId, locationId, member.ID)
 	if err != nil {
-		log.Printf("Error creating member balance: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error creating member balance: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[createAndEnrollMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	member.Balance = balance
@@ -480,8 +522,13 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 		}
 		err = core.MemberActivities(ctx, orgId, member.ID, locationId, memberActivity)
 		if err != nil {
-			log.Printf("Error creating member enroll activity: %s", err.Error())
-			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			slog.Error("Error creating member enroll activity: ", slog.Any("error", err))
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[createAndEnrollMember] An unexpected error occurred: " + err.Error(),
+			})
+			return
 		}
 
 		//create associations with only event based rules when creating member.
@@ -489,8 +536,12 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 			ctx, orgId, constants.SIGN_UP)
 
 		if err != nil {
-			slog.Error("Error getting rewards when creating and enrolling member", slog.Any("errors", err))
-			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			slog.Error("Error getting rewards when creating and enrolling member: ", slog.Any("error", err))
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[createAndEnrollMember] An unexpected error occurred: " + err.Error(),
+			})
 			return
 		}
 
@@ -526,6 +577,8 @@ func (s *service) createAndEnrollMember(w http.ResponseWriter, r *http.Request) 
 }
 
 func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API enrollMember")
+
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -534,7 +587,11 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 	repo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[enrollMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -549,8 +606,12 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		slog.Error("Error getting member:", slog.Any("errors", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[enrollMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if member == nil {
@@ -575,14 +636,14 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 			slog.Error("Error enrolling customer: ", slog.Any("errors", err))
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Status:  http.StatusText(http.StatusInternalServerError),
-				Message: "Error enrolling customer",
+				Message: "[enrollMember] An unexpected error occurred: " + err.Error(),
 			})
 			return
 		} else {
 			slog.Error("Error delisting customer: ", slog.Any("errors", err))
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Status:  http.StatusText(http.StatusInternalServerError),
-				Message: "Error delisting customer",
+				Message: "[enrollMember] An unexpected error occurred: " + err.Error(),
 			})
 			return
 		}
@@ -631,7 +692,7 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error creating member activity:", slog.Any("errors", err))
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
-			Message: "Error creating member activity",
+			Message: "[enrollMember] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -643,8 +704,12 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 			ctx, orgId, constants.SIGN_UP)
 
 		if err != nil {
-			slog.Error("", slog.Any("errors", err))
-			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			slog.Error("Error getting based reward rules: ", slog.Any("error", err))
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[enrollMember] An unexpected error occurred: " + err.Error(),
+			})
 			return
 		}
 
@@ -734,8 +799,12 @@ func (s *service) getMemberList(w http.ResponseWriter, r *http.Request) {
 
 	memberList, err := repo.GetMemberList(ctx, orgId, cursor, limit, group)
 	if err != nil {
-		log.Printf("Error getting member list: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member list: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberList] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -759,7 +828,7 @@ func (s *service) getAllMembers(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error getting all members: ", slog.Any("errors", err))
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
-			Message: "Error getting all members",
+			Message: "[getAllMembers] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -786,8 +855,12 @@ func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 
 	memberList, err := repo.SearchMember(ctx, orgId, query, cursor, limit, group)
 	if err != nil {
-		log.Printf("Error getting member list: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member list ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[searchMembers] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -797,14 +870,26 @@ func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API lookupMember")
+
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	email := r.URL.Query().Get("email")
 	phone := r.URL.Query().Get("phone")
 
-	repo := repositories.GetMemberRepository()
+	locationId := r.URL.Query().Get("locationId")
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[lookupMember] An unexpected error occurred: " + err.Error(),
+		})
+		return
+	}
 
-	member, err := repo.GetMemberByPhoneOrEmail(ctx, orgId, phone, email)
+	member, err := repo.GetMemberByPhoneOrEmail(ctx, orgId, locationId, phone, email)
 	if err != nil {
 		slog.Error("Error looking up member:", slog.Any("err", err))
 		render.Render(w, r, models.ErrorMessageResponse{
@@ -827,6 +912,8 @@ func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API updateMember")
+
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -841,14 +928,22 @@ func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
 	repo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if member == nil {
@@ -872,8 +967,12 @@ func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
 
 	duplicated, err := repo.ExistByEmailOrPhoneOrCode(ctx, orgId, locationId, email, phone, code, memberId)
 	if err != nil {
-		log.Printf("Error checking duplication: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error checking duplication: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if duplicated != nil {
@@ -888,8 +987,12 @@ func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
 
 	member, err = repo.UpdateMember(ctx, orgId, locationId, member, input)
 	if err != nil {
-		log.Printf("Error updating member: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error updating member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -906,8 +1009,12 @@ func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
 
 	balance, err := repo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
-		log.Printf("Error getting member balance: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member balance: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if balance == nil {
@@ -933,8 +1040,12 @@ func (s *service) deactivateMember(w http.ResponseWriter, r *http.Request) {
 	member, err := repo.GetMemberById(ctx, orgId, memberId)
 
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error updating member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[deactivateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if member == nil {
@@ -953,8 +1064,12 @@ func (s *service) deactivateMember(w http.ResponseWriter, r *http.Request) {
 	}
 	member, err = repo.DeactivateMember(ctx, member, enabled)
 	if err != nil {
-		log.Printf("Error updating member: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error updating member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[deactivateMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -964,8 +1079,13 @@ func (s *service) deactivateMember(w http.ResponseWriter, r *http.Request) {
 
 	err = core.MemberActivities(ctx, orgId, member.ID, locationId, memberActivity)
 	if err != nil {
-		log.Printf("Error creating member delist activity: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error creating member delist activity: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[deactivateMember] An unexpected error occurred: " + err.Error(),
+		})
+		return
 	}
 
 	render.JSON(w, r, member)
@@ -976,15 +1096,25 @@ func (s *service) getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
 	locationId := r.URL.Query().Get("locationId")
-	programRepo := repositories.GetProgramRepository()
-	program, err := programRepo.GetProgram(ctx, orgId)
+	repo, err := s.getProvider(locationId, orgId)
+	if err != nil {
+		slog.Error("Error getting provider: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getAvailableRewards] An unexpected error occurred: " + err.Error(),
+		})
+		return
+	}
+
+	program, err := repo.GetProgram(ctx, orgId, locationId)
 
 	if err != nil {
 		log.Printf("Error getting program: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getAvailableRewards] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -997,14 +1127,13 @@ func (s *service) getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	memberRepo := repositories.GetMemberRepository()
-	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
+	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 	if err != nil {
 		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getAvailableRewards] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1017,11 +1146,15 @@ func (s *service) getAvailableRewards(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rewards, err := core.GetAvailableRewards(ctx, orgId, memberId, locationId)
+	rewards, err := repo.GetAvailableRewards(ctx, orgId, memberId, locationId)
 
 	if err != nil {
-		log.Printf("Error fetching available rewards: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error fetching available rewards: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getAvailableRewards] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	render.JSON(w, r, rewards)
@@ -1038,16 +1171,16 @@ func (s *service) estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error getting program: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[estimatePointEarned] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
 	if program == nil || !program.Enabled {
 		render.Status(r, http.StatusBadRequest)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Loyalty program is not enabled",
 			Status:  http.StatusText(http.StatusBadRequest),
+			Message: "Loyalty program is not enabled",
 		})
 		return
 	}
@@ -1058,8 +1191,8 @@ func (s *service) estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[estimatePointEarned] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1074,11 +1207,10 @@ func (s *service) estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 
 	var order models.Order
 	if err := json.NewDecoder(r.Body).Decode(&order); err != nil {
-		log.Printf("Error parsing order: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error parsing order",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[estimatePointEarned] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1097,8 +1229,8 @@ func (s *service) estimatePointEarned(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Error estimating points: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error estimating points",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[estimatePointEarned] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1116,11 +1248,10 @@ func (s *service) getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Requ
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 	if err != nil {
-		log.Printf("Error getting program: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getEstimatedRedeemedPoints] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1138,8 +1269,8 @@ func (s *service) getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Requ
 		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getEstimatedRedeemedPoints] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1154,20 +1285,22 @@ func (s *service) getEstimatedRedeemedPoints(w http.ResponseWriter, r *http.Requ
 
 	var order models.Order
 	if err := json.NewDecoder(r.Body).Decode(&order); err != nil {
-		log.Printf("Error parsing order: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error parsing order",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getEstimatedRedeemedPoints] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
 
 	points, err := core.EstimatePointsRedeemed(ctx, orgId, order)
-
 	if err != nil {
-		log.Printf("Error while calculating estimated points: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error while calculating estimated points: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getEstimatedRedeemedPoints] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -1189,11 +1322,10 @@ func (s *service) getMemberRedemptions(w http.ResponseWriter, r *http.Request) {
 	redemptionRepo := repositories.GetRedemptionRepository()
 	result, err := redemptionRepo.GetMemberRedemptions(ctx, orgId, memberId, cursor, limit)
 	if err != nil {
-		log.Printf("Error getting member redemptions: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member redemptions",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberRedemptions] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1220,8 +1352,8 @@ func (s *service) searchMemberRedemptions(w http.ResponseWriter, r *http.Request
 		log.Printf("Error getting member redemptions: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member redemptions",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[searchMemberRedemptions] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1243,11 +1375,10 @@ func (s *service) getMemberActivity(w http.ResponseWriter, r *http.Request) {
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 	if err != nil {
-		log.Printf("Error getting program: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberActivity] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1263,11 +1394,10 @@ func (s *service) getMemberActivity(w http.ResponseWriter, r *http.Request) {
 	memberRepo := repositories.GetMemberRepository()
 	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberActivity] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1282,11 +1412,10 @@ func (s *service) getMemberActivity(w http.ResponseWriter, r *http.Request) {
 	activityRepo := repositories.GetActivityRepository()
 	activities, err := activityRepo.GetMemberActivities(ctx, orgId, memberId, cursor, limit)
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting activities",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[getMemberActivity] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1294,6 +1423,8 @@ func (s *service) getMemberActivity(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
+	slog.Info("                       API updateBalance")
+
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	memberId := chi.URLParam(r, "memberId")
@@ -1301,7 +1432,11 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 	memberRepo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	var input inputs.UpdatePoints
@@ -1313,11 +1448,10 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 	if err != nil {
-		log.Printf("Error getting program: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1331,11 +1465,10 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 	}
 	member, err := memberRepo.GetMemberById(ctx, orgId, locationId, memberId)
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1350,11 +1483,10 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 
 	bal, err := memberRepo.GetMemberBalance(ctx, orgId, locationId, memberId)
 	if err != nil {
-		log.Printf("Error getting member balance: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member balance",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1369,8 +1501,8 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 			slog.Error("Error fetching old rewards:", slog.Any("errors", err))
 			render.Status(r, http.StatusInternalServerError)
 			render.JSON(w, r, models.ErrorMessageResponse{
-				Message: "Error fetching old rewards",
 				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
 			})
 		}
 		bal.LifeTimeBalance += pointsChanged
@@ -1383,14 +1515,17 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 
 	err = core.MemberActivities(ctx, orgId, memberId, locationId, memberActivity)
 	if err != nil {
-		log.Printf("Error creating update balance activity: %s", err.Error())
+		slog.Error("Error creating member activity when updating balance:", "error", err)
 	}
 
 	balance, err := memberRepo.UpdateMemberBalance(ctx, orgId, locationId, bal)
 
 	if err != nil {
-		log.Printf("Error updating member balance: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if pointsChanged != 0 {
@@ -1404,8 +1539,8 @@ func (s *service) updateBalance(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error fetching newly available rewards:", slog.Any("errors", err))
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error fetching newly available rewards",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[updateBalance] An unexpected error occurred: " + err.Error(),
 		})
 	}
 
@@ -1447,8 +1582,12 @@ func (s *service) deleteMember(w http.ResponseWriter, r *http.Request) {
 	member, err := repo.GetMemberById(ctx, orgId, memberId)
 
 	if err != nil {
-		slog.Error("Error getting member:", slog.Any("errors", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[deleteMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 	if member == nil {
@@ -1462,8 +1601,12 @@ func (s *service) deleteMember(w http.ResponseWriter, r *http.Request) {
 
 	err = repo.DeleteMember(ctx, *member)
 	if err != nil {
-		slog.Error("Error deleting member:", slog.Any("errors", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error deleting member: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[deleteMember] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -1478,11 +1621,10 @@ func (s *service) estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 	programRepo := repositories.GetProgramRepository()
 	program, err := programRepo.GetProgram(ctx, orgId)
 	if err != nil {
-		log.Printf("Error getting program: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting loyalty program",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[estimateSnapshot] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1498,11 +1640,10 @@ func (s *service) estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 	memberRepo := repositories.GetMemberRepository()
 	member, err := memberRepo.GetMemberById(ctx, orgId, memberId)
 	if err != nil {
-		log.Printf("Error getting member: %s", err.Error())
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "Error getting member",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[estimateSnapshot] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1527,7 +1668,7 @@ func (s *service) estimateSnapshot(w http.ResponseWriter, r *http.Request) {
 		slog.Error("Error estimating snapshot:", slog.Any("errors", err))
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Status:  http.StatusText(http.StatusInternalServerError),
-			Message: "Error estimating snapshot",
+			Message: "[estimateSnapshot] An unexpected error occurred: " + err.Error(),
 		})
 	}
 
@@ -1557,8 +1698,8 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 		slog.Error("Error getting program:", slog.Any("errors", err))
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
-			Message: "An error occurred while trying to get loyalty program. Try again later!",
 			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
@@ -1577,8 +1718,8 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 		if err != nil {
 			slog.Error("Error searching member", "error", err)
 			render.JSON(w, r, models.ErrorMessageResponse{
-				Message: "An error occurred while trying to get member. Try again later!",
 				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
 			})
 			return
 		}
@@ -1588,8 +1729,8 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 		if err != nil {
 			slog.Error("Error searching member", "error", err)
 			render.JSON(w, r, models.ErrorMessageResponse{
-				Message: "An error occurred while trying to get member. Try again later!",
 				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
 			})
 			return
 		}
@@ -1616,16 +1757,24 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 	balance, err := memberRepo.GetMemberBalance(ctx, foundMember.ID)
 
 	if err != nil {
-		slog.Error("Error getting member balance: %s", slog.Any("errors", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member balance: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
 	rewards, err := core.GetAvailableRewards(ctx, orgId, foundMember.ID, "")
 
 	if err != nil {
-		slog.Error("An error occurred while trying to fetch available rewards: %s", slog.Any("errors", err))
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error fetching available rewards: ", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
+		})
 		return
 	}
 
@@ -1634,16 +1783,20 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		slog.Error("Error getting locations from OOM:", "error", err)
 		render.Render(w, r, models.ErrorMessageResponse{
-			StatusCode: 500,
+			StatusCode: http.StatusInternalServerError,
 			Status:     http.StatusText(http.StatusInternalServerError),
-			Message:    "An error occurred while trying to get locations. Try again later!",
+			Message:    "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
 		})
 		return
 	}
 
 	if locationsFromOOM == nil || len(*locationsFromOOM) == 0 {
 		slog.Error("No location available in OOM")
-		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+		render.Render(w, r, models.ErrorMessageResponse{
+			StatusCode: http.StatusBadRequest,
+			Status:     http.StatusText(http.StatusBadRequest),
+			Message:    "No location available in OOM",
+		})
 		return
 	}
 
@@ -1699,7 +1852,7 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 			slog.Error("Error triggering Novu", "error", err)
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Status:  http.StatusText(http.StatusInternalServerError),
-				Message: "An error occurred while trying to end reward summary. Try again later!",
+				Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
 			})
 			return
 		}
@@ -1715,7 +1868,7 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 			slog.Error("Error triggering Novu", "error", err)
 			render.JSON(w, r, models.ErrorMessageResponse{
 				Status:  http.StatusText(http.StatusInternalServerError),
-				Message: "An error occurred while trying to end reward summary. Try again later!",
+				Message: "[sendMemberRewardSummary] An unexpected error occurred: " + err.Error(),
 			})
 			return
 		}

@@ -24,10 +24,12 @@ require (
 	github.com/google/s2a-go v0.1.8 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.4 // indirect
 	github.com/leodido/go-urn v1.4.0 // indirect
+	github.com/nyaruka/phonenumbers v1.5.0 // indirect
 	github.com/oolio-group/pkg/authz v0.0.0-20240821051602-05efb5dcb863 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/posthog/posthog-go v1.2.24 // indirect
 	golang.org/x/crypto v0.28.0 // indirect
+	golang.org/x/exp v0.0.0-20240525044651-4c93da0ed11d // indirect
 	golang.org/x/net v0.30.0 // indirect
 	golang.org/x/text v0.19.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20241007155032-5fefd90f89a9 // indirect
@@ -61,6 +63,7 @@ require (
 	github.com/golang-jwt/jwt/v4 v4.5.0
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	github.com/novuhq/go-novu v0.1.2
+	github.com/pquerna/otp v1.4.0
 	github.com/prometheus/client_model v0.5.0 // indirect
 	github.com/prometheus/common v0.48.0 // indirect
 	github.com/prometheus/procfs v0.12.0 // indirect
@@ -69,5 +72,4 @@ require (
 	golang.org/x/sys v0.26.0 // indirect
 	google.golang.org/api v0.200.0
 	google.golang.org/protobuf v1.35.1 // indirect
-  github.com/pquerna/otp v1.4.0
 )

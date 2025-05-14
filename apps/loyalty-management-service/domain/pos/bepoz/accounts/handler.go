@@ -113,12 +113,12 @@ func generateRange(prefix string, length int) string {
 // Returns:
 // - AccountFull: Provides all the account details of the created account.
 func Create(config oomResponse.PosConnectionSettings, accountFull AccountFull, mode string) (AccountFull, error) {
-	rangeLength := 8
 	prefix := config.MemberAccountPrefix
 	if mode == "guest" {
 		prefix = config.GuestAccountPrefix
 	}
 
+	rangeLength := len(config.GuestAccountTemplate)
 	rangeStr := generateRange(prefix, rangeLength)
 
 	request := fmt.Sprintf(
@@ -128,7 +128,7 @@ func Create(config oomResponse.PosConnectionSettings, accountFull AccountFull, m
 			<Data2>1</Data2>
 			<Data3>%d</Data3>
 			<Data4>%s</Data4>
-			<Data5>0</Data5>
+			<Data5>1</Data5>
 			<Data6>1</Data6>
 			<ClassName>AccountFull</ClassName>
 			<XMLData>
@@ -144,7 +144,7 @@ func Create(config oomResponse.PosConnectionSettings, accountFull AccountFull, m
 					&lt;AccountID&gt;0&lt;/AccountID&gt;
 				&lt;/AccountFull&gt;
 			</XMLData>
-		</Header>`, config.MemberAccountTemplate, rangeLength, rangeStr, *accountFull.FirstName, *accountFull.LastName, *accountFull.Email1st, *accountFull.Mobile, *accountFull.GroupID)
+		</Header>`, config.GuestAccountTemplate, rangeLength, rangeStr, *accountFull.FirstName, *accountFull.LastName, *accountFull.Email1st, *accountFull.Mobile, *accountFull.GroupID)
 
 	response, err := send("account", request, config)
 
@@ -208,24 +208,23 @@ func send(classType string, request string, config oomResponse.PosConnectionSett
 		return AccountFull{}, err
 	}
 
-  slog.Info("Request")
-  slog.Info(request)
-  slog.Info("Response")
-  slog.Info(response)
+	slog.Info("                                                          ------- Request -------")
+	slog.Warn(request)
+	slog.Info("                                                          ------- Response ------")
+	slog.Warn(response)
 
 	var header AccountResponse
 	if err := xml.Unmarshal([]byte(response), &header); err != nil {
-    slog.Error("Error while unmarshaling response from Bepoz: ", slog.Any("error", err))
+		slog.Error("Error while unmarshaling response from Bepoz: ", slog.Any("error", err))
 		return AccountResponse{}, err
+	}
+
+	if *header.ReqType == "ERROR" || *header.ReqType == "Error" {
+		return AccountResponse{}, errors.New(*header.Data1)
 	}
 
 	var decodedXMLData string
 	if header.XMLData == nil {
-
-		if *header.ReqType == "ERROR" || *header.ReqType == "Error" {
-			return AccountResponse{}, errors.New(*header.Data1)
-		}
-
 		if *header.Data2 == "No account found" {
 			return AccountResponse{}, errors.New("account not found")
 		}
@@ -234,13 +233,12 @@ func send(classType string, request string, config oomResponse.PosConnectionSett
 	}
 
 	decodedXMLData = html.UnescapeString(*header.XMLData)
-  slog.Info(decodedXMLData)
 
 	if classType == "account" {
 		// Map response to AccountResponse struct
 		var accountFull AccountFull
 		if err := xml.Unmarshal([]byte(decodedXMLData), &accountFull); err != nil {
-      slog.Error("Error while unmarshaling response from Bepoz: ", slog.Any("error", err))
+			slog.Error("Error while unmarshaling response from Bepoz: ", slog.Any("error", err))
 			return AccountFull{}, err
 		}
 
@@ -248,7 +246,7 @@ func send(classType string, request string, config oomResponse.PosConnectionSett
 	} else {
 		var accBalance AccBalance
 		if err := xml.Unmarshal([]byte(decodedXMLData), &accBalance); err != nil {
-      slog.Error("Error while unmarshaling response from Bepoz: ", slog.Any("error", err))
+			slog.Error("Error while unmarshaling response from Bepoz: ", slog.Any("error", err))
 			return AccBalance{}, err
 		}
 

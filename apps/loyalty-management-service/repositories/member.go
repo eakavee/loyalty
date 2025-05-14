@@ -436,6 +436,9 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 	if input.Metadata != nil {
 		member.Metadata = *input.Metadata
 	}
+	if input.Enrolled != nil {
+		member.Enrolled = *input.Enrolled
+	}
 	now := time.Now().UnixMilli()
 	// update searchable on data change
 	member.Searchable = getSearchableString(*member)

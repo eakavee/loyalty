@@ -2,6 +2,7 @@ package oolio
 
 import (
 	"context"
+	"oolio/loyalty-management-service/core"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
 	"oolio/loyalty-management-service/repositories"
@@ -35,4 +36,10 @@ func (o OolioProvider) GetMemberByPhoneOrEmail(ctx context.Context, orgId string
 }
 func (o OolioProvider) UpdateMember(ctx context.Context, orgId string, locationId string, member *models.Member, input inputs.UpdateCustomerInput) (*models.Member, error) {
 	return repositories.GetMemberRepository().UpdateMember(ctx, member, input)
+}
+func (o OolioProvider) GetProgram(ctx context.Context, orgId string, locationId string) (*models.Program, error) {
+	return repositories.GetProgramRepository().GetProgram(ctx, orgId)
+}
+func (o OolioProvider) GetAvailableRewards(ctx context.Context, orgId string, memberId string, locationId string) (*models.RewardList, error) {
+	return core.GetAvailableRewards(ctx, orgId, memberId, locationId)
 }

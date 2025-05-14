@@ -27,6 +27,7 @@ type UpdateCustomerInput struct {
 	PreferredAddress *models.Address     `json:"preferredAddress,omitempty"`
 	Preferences      *models.Preferences `json:"preferences,omitempty"`
 	Metadata         *map[string]string  `json:"metadata,omitempty"`
+	Enrolled         *bool               `json:"enrolled"`
 }
 
 type EnrollCustomerInput struct {
