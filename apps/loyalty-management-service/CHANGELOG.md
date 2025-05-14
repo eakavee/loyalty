@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.34
+
+### Patch Changes
+
+- [#513](https://github.com/oolio-group/loyalty/pull/513) [`df5fb2a`](https://github.com/oolio-group/loyalty/commit/df5fb2ad92e741fcbf6e2bdbae3ef1af04f7a98b) Thanks [@wllm-alx](https://github.com/wllm-alx)! - feat: [OSO-1003] Account verification for Bepoz Integration with Online order
+
 ## 0.3.33
 
 ### Patch Changes
