@@ -24,7 +24,7 @@ jobs:
         with:
           fetch-depth: 0
           repository: oolio-group/oolio-v2-gitops
-          token: ${{ secrets.NPM_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           persist-credentials: false
 
       - name: Destroy environment
@@ -48,4 +48,4 @@ jobs:
         with:
           branch: main
           repository: oolio-group/oolio-v2-gitops
-          github_token: ${{ secrets.NPM_TOKEN }}
+          github_token: ${{ secrets.GITOPS_TOKEN }}

@@ -44,13 +44,13 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/prepare-ci
         with:
-          npm_token: ${{ secrets.NPM_TOKEN }}
+          npm_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Creating .npmrc
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.CHANGESETS_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
           EOF
 
       - name: Check for changesets
@@ -68,12 +68,12 @@ jobs:
       - name: Version changed packages (based on changesets)
         run: nix develop --command bun changeset version --snapshot ${{ inputs.name }} --no-git-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Published versioned packages (pre release snapshot)
         run: nix develop --command bun changeset publish --tag ${{ inputs.name }} --no-git-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload package.json artifacts
         uses: actions/upload-artifact@v4
@@ -97,8 +97,8 @@ jobs:
       repo_filter: '@oolio/${{ inputs.project }}-*...[origin/main]'
       build_options: ${{ needs.release_packages.outputs.affected_packages }}
     secrets:
-      npm_token: ${{ secrets.NPM_TOKEN }}
-      gitops_token: ${{ secrets.NPM_TOKEN }}
+      npm_token: ${{ secrets.GITHUB_TOKEN }}
+      gitops_token: ${{ secrets.GITHUB_TOKEN }}
       aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
       aws_access_secret: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 

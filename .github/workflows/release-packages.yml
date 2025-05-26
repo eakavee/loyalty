@@ -34,13 +34,13 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/prepare-ci
         with:
-          npm_token: ${{ secrets.NPM_TOKEN }}
+          npm_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Creating .npmrc
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.CHANGESETS_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
           EOF
 
       - name: Configure Git User
@@ -82,7 +82,7 @@ jobs:
       tag_latest: true
       repo_filter: '@oolio/${{ matrix.project }}-*...[origin/main~1]'
     secrets:
-      npm_token: ${{ secrets.NPM_TOKEN }}
-      gitops_token: ${{ secrets.NPM_TOKEN }}
+      npm_token: ${{ secrets.GITHUB_TOKEN }}
+      gitops_token: ${{ secrets.GITOPS_TOKEN }}
       aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
       aws_access_secret: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

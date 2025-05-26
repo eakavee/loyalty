@@ -12,7 +12,7 @@ runs:
   steps:
     - uses: oolio-group/install-nix-action@master
       with:
-        github_access_token: ${{ inputs.npm_token }}
+        github_access_token: ${{ inputs.GITHUB_TOKEN }}
         nix_path: nixpkgs=channel:nixos-unstable
     - name: Get node modules cached data
       id: node_modules_cache
@@ -26,10 +26,10 @@ runs:
       run: |
         nix develop --command bun install --no-save
       env:
-        GITHUB_TOKEN: ${{inputs.npm_token}}
+        GITHUB_TOKEN: ${{inputs.GITHUB_TOKEN}}
     - name: Set GOPRIVATE
       shell: bash
       run: echo "GOPRIVATE=github.com/oolio-group/pkg" >> "$GITHUB_ENV"
     - name: GOPRIVATE authentication using NETRC
       shell: bash
-      run: echo "machine github.com login github-actions password ${{inputs.npm_token}}" > ~/.netrc
+      run: echo "machine github.com login github-actions password ${{inputs.GITHUB_TOKEN}}" > ~/.netrc
