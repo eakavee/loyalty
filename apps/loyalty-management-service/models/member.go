@@ -28,6 +28,7 @@ type Member struct {
 	IsDeleted        *bool             `json:"-" dynamodbav:"isDeleted"`
 	Preferences      *Preferences      `json:"preferences,omitempty" dynamodbav:"preferences,omitempty"`
 	Metadata         map[string]string `json:"metadata,omitempty" dynamodbav:"metadata,omitempty"`
+	GroupIds         *[]string         `json:"groupIds,omitempty" dynamodbav:"-"`
 }
 
 type Balance struct {

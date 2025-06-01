@@ -17,6 +17,11 @@ concurrency:
 jobs:
   release:
     uses: ./.github/workflows/actions-reusable-preview.yml
+    permissions:
+      contents: write
+      packages: write
+      pull-requests: write
+      id-token: write
     if: >
       contains(github.event.pull_request.labels.*.name, 'pr/preview')
       &&

@@ -1,0 +1,73 @@
+.searchContainer {
+  display: grid;
+  grid-template-columns: 1fr 128px auto;
+  grid-gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  width: 100%;
+}
+/* Main layout container */
+.container {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  gap: 16px;
+  margin-top: 20px;
+  height: 100%;
+}
+
+/* Left sidebar */
+.groupsContainer {
+  background-color: var(--grey1);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 100%;
+}
+
+.groupsContainerTitle {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  margin: 12px 16px;
+  color: #333;
+}
+
+/* Group items styling (for nested items in sidebar) */
+.groupsList {
+  margin-top: 12px;
+}
+
+.groupItem {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.groupItem:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.groupItem.active {
+  background-color: rgba(0, 0, 0, 0.08);
+  font-weight: 500;
+}
+
+.groupItem.expanded .icon {
+  transform: rotate(90deg);
+}
+
+.groupItem .icon {
+  margin-right: 8px;
+  transition: transform 0.2s;
+}
+
+.subGroupItem {
+  padding-left: 36px;
+}
+
+/* Right content area - just set width for the DataGrid container */
+.gridContainer {
+  width: 100%;
+  min-width: 0; /* Prevents grid from overflowing */
+}

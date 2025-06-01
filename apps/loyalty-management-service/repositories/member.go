@@ -2,11 +2,14 @@ package repositories
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"oolio/loyalty-management-service/constants"
 	"oolio/loyalty-management-service/models"
 	"oolio/loyalty-management-service/models/inputs"
+	"oolio/loyalty-management-service/utils"
 	"strings"
 	"time"
 
@@ -329,21 +332,40 @@ func (r MemberRepository) GetMemberListWithBirthday(ctx context.Context, orgId s
 	return result, nil
 }
 
-func (r MemberRepository) SearchMember(ctx context.Context, orgId string, query string, cursor string, limit int32, group string) (*models.CursorPage[models.Member], error) {
+func (r MemberRepository) SearchMember(ctx context.Context, orgId string, query string, cursor string, limit int32, group string, enrollmentSource string, marketingSubscribe string, memberIds []string) (*models.CursorPage[models.Member], error) {
 	condition := "pk = :pk AND begins_with(sk,:sk)"
 	values := map[string]dynago.Attribute{
-		":pk":         dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
-		":sk":         dynago.StringValue("loyaltymember#"),
-		":searchable": dynago.StringValue(strings.ToLower(strings.ReplaceAll(query, " ", ""))),
-		":isDeleted":  dynago.BoolValue(true),
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("loyaltymember#"),
+		":isDeleted": dynago.BoolValue(true),
 	}
-	type SearchCursor struct {
+
+	filter := "isDeleted <> :isDeleted"
+
+	// Add search query filter if provided
+	if query != "" {
+		values[":searchable"] = dynago.StringValue(strings.ToLower(strings.ReplaceAll(query, " ", "")))
+		filter = fmt.Sprintf("%s AND contains(searchable, :searchable)", filter)
+	}
+
+	// Standard DynamoDB cursor for normal pagination
+	type DynamoDBCursor struct {
 		Pk         string `dynamodbav:"pk,omitempty"`
 		Sk         string `dynamodbav:"sk,omitempty"`
 		Searchable string `dynamodbav:"searchable,omitempty"`
 	}
+
+	// Custom cursor for member ID filtering
+	type MemberIDCursor struct {
+		Pk          string `json:"pk,omitempty"`
+		Sk          string `json:"sk,omitempty"`
+		Searchable  string `json:"searchable,omitempty"`
+		GroupCursor int    `json:"gc,omitempty"`
+	}
+
 	var out []models.Member
-	filter := "isDeleted <> :isDeleted AND contains(searchable, :searchable)"
+
+	// Group filter (existing)
 	if strings.ToLower(group) == constants.LOYALTY {
 		values[":enrolled"] = dynago.BoolValue(true)
 		filter = fmt.Sprintf("%s AND enrolled = :enrolled", filter)
@@ -351,20 +373,126 @@ func (r MemberRepository) SearchMember(ctx context.Context, orgId string, query 
 		values[":enrolled"] = dynago.BoolValue(true)
 		filter = fmt.Sprintf("%s AND enrolled <> :enrolled", filter)
 	}
+
+	if enrollmentSource != "" && enrollmentSource != "undefined" && enrollmentSource != "null" {
+		mappedSource := utils.MapEnrollmentSource(enrollmentSource)
+		values[":enrollmentSource"] = dynago.StringValue(mappedSource)
+		filter = fmt.Sprintf("%s AND enrolledThrough = :enrollmentSource", filter)
+	}
+
+	if marketingSubscribe != "" && marketingSubscribe != "undefined" && marketingSubscribe != "null" {
+		if marketingSubscribe == "true" {
+			values[":marketingSubscribe"] = dynago.BoolValue(true)
+			filter = fmt.Sprintf("%s AND preferences.marketingEmails = :marketingSubscribe", filter)
+		} else if marketingSubscribe == "false" {
+			values[":marketingSubscribe"] = dynago.BoolValue(false)
+			filter = fmt.Sprintf("%s AND preferences.marketingEmails = :marketingSubscribe", filter)
+		}
+	}
+
+	// Handle member ID filtering case
+	if len(memberIds) > 0 {
+		// Create a map for O(1) lookups
+		memberIdMap := make(map[string]bool)
+		for _, id := range memberIds {
+			memberIdMap[id] = true
+		}
+
+		var groupCursor int = 0
+
+		// Parse the existing cursor if present and we're filtering by member IDs
+		if cursor != "" {
+			cursorBytes, decodeErr := base64.StdEncoding.DecodeString(cursor)
+			if decodeErr != nil {
+				return nil, fmt.Errorf("invalid cursor format: %w", decodeErr)
+			}
+
+			var decodedCursor MemberIDCursor
+			jsonErr := json.Unmarshal(cursorBytes, &decodedCursor)
+			if jsonErr != nil {
+				return nil, fmt.Errorf("invalid cursor data: %w", jsonErr)
+			}
+
+			groupCursor = decodedCursor.GroupCursor
+		}
+
+		// Fetch more items to ensure we have enough after filtering by member IDs
+		opts := []dynago.QueryOptions{
+			dynago.WithFilter(filter),
+			dynago.WithLimit(limit * 3), // Fetch more to account for filtering
+		}
+
+		_, err := db.Query(ctx, condition, values, &out, opts...)
+		if err != nil {
+			return nil, err
+		}
+
+		// Filter results by member ID membership
+		var allMembers []models.Member
+		for _, member := range out {
+			if memberIdMap[member.ID] {
+				allMembers = append(allMembers, member)
+			}
+		}
+
+		// Apply custom pagination based on group cursor
+		var resultMembers []models.Member
+		remainingItems := int(limit)
+
+		if groupCursor < len(allMembers) {
+			endIndex := groupCursor + remainingItems
+			if endIndex > len(allMembers) {
+				endIndex = len(allMembers)
+			}
+			resultMembers = allMembers[groupCursor:endIndex]
+		}
+
+		// Create the next cursor
+		var encodedCursor string
+		if groupCursor+int(limit) < len(allMembers) {
+			newCursor := MemberIDCursor{
+				Pk:          fmt.Sprintf("org#%s", orgId),
+				Sk:          "loyaltymember#",
+				GroupCursor: groupCursor + len(resultMembers),
+			}
+
+			// Marshal to JSON
+			jsonData, jsonErr := json.Marshal(newCursor)
+			if jsonErr != nil {
+				return nil, fmt.Errorf("failed to marshal cursor: %w", jsonErr)
+			}
+
+			// Encode as base64
+			encodedCursor = base64.StdEncoding.EncodeToString(jsonData)
+		}
+
+		// Return paginated results
+		result := &models.CursorPage[models.Member]{
+			NextCursor: encodedCursor,
+			Limit:      limit,
+			Items:      resultMembers,
+		}
+
+		return result, nil
+	}
+
+	// Standard search without member ID filtering - use DynamoDB cursor
 	opts := []dynago.QueryOptions{
 		dynago.WithFilter(filter),
 		dynago.WithLimit(limit),
 	}
+
 	if len(cursor) > 0 {
-		cursorKey, _ := pagination.Decode[SearchCursor](cursor)
+		cursorKey, _ := pagination.Decode[DynamoDBCursor](cursor)
 		opts = append(opts, dynago.WithCursorKey(cursorKey))
 	}
+
 	nextCursor, err := db.Query(ctx, condition, values, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
 
-	encodedCursor, _ := pagination.Encode[SearchCursor](nextCursor)
+	encodedCursor, _ := pagination.Encode[DynamoDBCursor](nextCursor)
 	result := &models.CursorPage[models.Member]{
 		NextCursor: encodedCursor,
 		Limit:      limit,
@@ -436,9 +564,11 @@ func (r MemberRepository) UpdateMember(ctx context.Context, member *models.Membe
 	if input.Metadata != nil {
 		member.Metadata = *input.Metadata
 	}
+
 	if input.Enrolled != nil {
 		member.Enrolled = *input.Enrolled
 	}
+
 	now := time.Now().UnixMilli()
 	// update searchable on data change
 	member.Searchable = getSearchableString(*member)
@@ -610,4 +740,68 @@ func (MemberRepository) GetMemberByPhoneOrEmail(ctx context.Context, orgId strin
 	}
 
 	return nil, nil
+}
+
+func (r MemberRepository) GetFilteredMembersPage(ctx context.Context, orgId string, customerType string, marketingSubscriber *bool, enrollmentSource *string, cursor string, limit int32) (*models.CursorPage[models.Member], error) {
+	condition := "pk = :pk AND begins_with(sk,:sk)"
+	values := map[string]dynago.Attribute{
+		":pk":        dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+		":sk":        dynago.StringValue("loyaltymember#"),
+		":isDeleted": dynago.BoolValue(true),
+	}
+
+	// Define cursor structure
+	type FilteredMembersCursor struct {
+		Pk string `dynamodbav:"pk,omitempty"`
+		Sk string `dynamodbav:"sk,omitempty"`
+	}
+
+	var out []models.Member
+	filter := "isDeleted <> :isDeleted"
+
+	// Customer Type filter
+	if strings.ToLower(customerType) == constants.LOYALTY {
+		values[":enrolled"] = dynago.BoolValue(true)
+		filter = fmt.Sprintf("%s AND enrolled = :enrolled", filter)
+	} else if strings.ToLower(customerType) == constants.REGULAR {
+		values[":enrolled"] = dynago.BoolValue(true)
+		filter = fmt.Sprintf("%s AND enrolled <> :enrolled", filter)
+	}
+
+	// Marketing Subscriber filter
+	if marketingSubscriber != nil {
+		values[":marketingSubscriber"] = dynago.BoolValue(*marketingSubscriber)
+		filter = fmt.Sprintf("%s AND preferences.marketingEmails = :marketingSubscriber", filter)
+	}
+
+	// Enrollment Source filter
+	if enrollmentSource != nil && *enrollmentSource != "" && *enrollmentSource != "undefined" && *enrollmentSource != "null" {
+		mappedSource := utils.MapEnrollmentSource(*enrollmentSource)
+		values[":enrollmentSource"] = dynago.StringValue(mappedSource)
+		filter = fmt.Sprintf("%s AND enrolledThrough = :enrollmentSource", filter)
+	}
+
+	opts := []dynago.QueryOptions{
+		dynago.WithFilter(filter),
+		dynago.WithLimit(limit),
+	}
+
+	if len(cursor) > 0 {
+		cursorKey, _ := pagination.Decode[FilteredMembersCursor](cursor)
+		opts = append(opts, dynago.WithCursorKey(cursorKey))
+	}
+
+	nextCursor, err := db.Query(ctx, condition, values, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	encodedCursor, _ := pagination.Encode[FilteredMembersCursor](nextCursor)
+	result := &models.CursorPage[models.Member]{
+		NextCursor: encodedCursor,
+		Limit:      limit,
+		Items:      out,
+	}
+
+	return result, nil
 }

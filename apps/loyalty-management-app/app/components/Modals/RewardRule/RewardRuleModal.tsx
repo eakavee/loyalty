@@ -297,7 +297,7 @@ export default function RewardRuleModal(props: Props) {
     });
 
     return () => subscription.unsubscribe();
-  }, [methods.watch, formatProductList]);
+  }, [methods, formatProductList]);
 
   return (
     <Modal

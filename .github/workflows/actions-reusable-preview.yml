@@ -31,6 +31,12 @@ concurrency:
   group: deploy-preview-${{ github.head_ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+  packages: write
+  pull-requests: write
+  id-token: write
+
 jobs:
   release_packages:
     name: Release pre-release packages for the branch
@@ -50,7 +56,7 @@ jobs:
         run: |
           cat << EOF > "$HOME/.npmrc"
             @oolio-group:registry=https://npm.pkg.github.com
-            //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+            //npm.pkg.github.com/:_authToken=${{ secrets.GITOPS_TOKEN }}
           EOF
 
       - name: Check for changesets
@@ -73,7 +79,7 @@ jobs:
       - name: Published versioned packages (pre release snapshot)
         run: nix develop --command bun changeset publish --tag ${{ inputs.name }} --no-git-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITOPS_TOKEN }}
 
       - name: Upload package.json artifacts
         uses: actions/upload-artifact@v4
@@ -98,7 +104,7 @@ jobs:
       build_options: ${{ needs.release_packages.outputs.affected_packages }}
     secrets:
       npm_token: ${{ secrets.GITHUB_TOKEN }}
-      gitops_token: ${{ secrets.GITHUB_TOKEN }}
+      gitops_token: ${{ secrets.GITOPS_TOKEN }}
       aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
       aws_access_secret: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 

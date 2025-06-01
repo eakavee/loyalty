@@ -6,6 +6,7 @@ import {
   Select,
   SelectDateRange,
   SelectDate,
+  SegmentControl,
 } from '@oolio-group/design-ui-react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { AMOUNT_TYPE, CURRENCY } from '~/constants/common';
@@ -18,7 +19,6 @@ import {
 } from '~/models';
 import SelectMultiple from '~/components/Select/SelectMultiple';
 import { formatToDigitsStr } from '~/utils/common';
-import { SegmentControl } from '@oolio-group/design-ui-react';
 
 const REWARD_TYPE_OPTIONS = [
   {

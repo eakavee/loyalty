@@ -1,7 +1,12 @@
 import { Navigation } from '@oolio-group/design-ui-react';
-import { type LoaderFunctionArgs } from 'react-router';
-import { redirect } from 'react-router';
-import { Outlet, ShouldRevalidateFunction, useLoaderData, useLocation, useNavigate } from 'react-router';
+import { redirect, type LoaderFunctionArgs } from 'react-router';
+import {
+  Outlet,
+  ShouldRevalidateFunction,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { NavLink } from '~/components/NavLink/NavLink';
 import { SSO_LOGOUT_URL } from '~/config/config.server';
 import { processAuth } from '~/services/authentication.server';
@@ -102,6 +107,18 @@ export default function Admin() {
                 id: 'earning-rule',
                 title: 'Earning Rules',
                 route: '/admin/earning-rules',
+              },
+            ],
+          },
+          {
+            id: 'members',
+            icon: 'users-alt',
+            title: 'Members',
+            links: [
+              {
+                id: 'members',
+                title: 'Members',
+                route: '/admin/members',
               },
             ],
           },

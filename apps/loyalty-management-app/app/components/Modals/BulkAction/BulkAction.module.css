@@ -1,0 +1,43 @@
+/* BulkActionModal.module.css */
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 10px 0;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.customerInfoRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background-color: var(--grey1);
+  padding: 12px 16px;
+  border-radius: 8px;
+  gap: 12px;
+}
+
+.customerText {
+  margin: 0;
+  color: #333;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.customerText strong {
+  font-weight: 600;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  line-height: 20px;
+  margin-bottom: 4px;
+}

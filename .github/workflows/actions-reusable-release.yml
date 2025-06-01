@@ -47,12 +47,6 @@ on:
         required: true
         description: token used to update gitops. This must be a PAT
 
-permissions:
-  pull-requests: write
-  contents: write
-  packages: write
-  id-token: write
-
 jobs:
   # TODO: use the matrix strat to build and publish in parallel
   build_images:
@@ -69,7 +63,7 @@ jobs:
       - name: Setup environment
         uses: ./.github/actions/prepare-ci
         with:
-          npm_token: ${{ secrets.gitops_token }}
+          npm_token: ${{ secrets.npm_token }}
 
       - name: Download package.json version updates if available
         uses: actions/download-artifact@v4
@@ -79,7 +73,7 @@ jobs:
       - name: Build docker images of changed apps & services
         run: nix develop --command bun turbo run docker-build ${{ inputs.build_options != '' && inputs.build_options || format('--filter="{0}"', inputs.repo_filter) }}
         env:
-          GITHUB_TOKEN: ${{ secrets.gitops_token }}
+          GITHUB_TOKEN: ${{ secrets.GITOPS_TOKEN }}
           IS_LATEST_TAG: ${{ inputs.tag_latest }}
       - name: List generated docker images
         id: list_images
@@ -119,7 +113,7 @@ jobs:
         with:
           fetch-depth: 0
           repository: oolio-group/oolio-v2-gitops
-          token: ${{ secrets.gitops_token }}
+          token: ${{ secrets.GITOPS_TOKEN }}
           persist-credentials: false
 
       - name: Configure AWS credentials
@@ -149,4 +143,4 @@ jobs:
         with:
           branch: main
           repository: oolio-group/oolio-v2-gitops
-          github_token: ${{ secrets.gitops_token }}
+          github_token: ${{ secrets.GITOPS_TOKEN }}

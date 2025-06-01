@@ -12,6 +12,7 @@ import {
   Pageable,
   EarningRule,
   RewardRule,
+  Group,
 } from './types';
 
 export class ApiError extends Error {
@@ -342,5 +343,9 @@ export class LoyaltyApi {
     return this.request(`/members/reward-summary`, 'POST', {
       identifier,
     });
+  }
+
+  public getGroups() {
+    return this.request<Group[]>(`/members/groups`, 'GET');
   }
 }

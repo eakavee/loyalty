@@ -1,6 +1,8 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import '@oolio-group/design-ui-react/global.css';
 import '@oolio-group/design-ui-react/components.css';
+import { ThemeProvider } from '@oolio-group/design-ui-react';
+import { ExportProvider } from './contexts/ExportContext';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,7 +20,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        <ThemeProvider>
+          <ExportProvider>{children}</ExportProvider>
+        </ThemeProvider>
         <ScrollRestoration />
         <Scripts />
       </body>

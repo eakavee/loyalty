@@ -38,3 +38,10 @@ type EnrollCustomerInput struct {
 type UpdatePoints struct {
 	Points *int32 `json:"points" validate:"required"`
 }
+
+type ExportCustomersInput struct {
+	Groups              *[]string `json:"groups,omitempty"`
+	CustomerType        *string   `json:"customerType,omitempty"`
+	MarketingSubscriber *bool     `json:"marketingSubscriber,omitempty"`
+	EnrollmentSource    *string   `json:"enrollmentSource,omitempty"`
+}

@@ -18,6 +18,7 @@ import (
 	earningrules "oolio/loyalty-management-service/routes/earningRules"
 	"oolio/loyalty-management-service/routes/events"
 	googlewallets "oolio/loyalty-management-service/routes/googleWallets"
+	"oolio/loyalty-management-service/routes/groups"
 	"oolio/loyalty-management-service/routes/members"
 	"oolio/loyalty-management-service/routes/programs"
 	rewardrules "oolio/loyalty-management-service/routes/rewardRules"
@@ -72,6 +73,11 @@ func main() {
 			slog.Error("Could not subscribe to order_processor event", "error", err)
 			panic(err)
 		}
+		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.export.>"), workers.GetEventScriptionGroup("customer_export"), workers.CustomerExportWorker)
+		if err != nil {
+			slog.Error("Could not subscribe to export customers event", "error", err)
+			panic(err)
+		}
 
 		err = eb.Subscribe(workers.GetEventSubjectWithPrefix("Loyalty.rewards.>"), workers.GetEventScriptionGroup("reward_revision_uploader"), workers.RewardRevisionUploader)
 		if err != nil {
@@ -120,6 +126,7 @@ func main() {
 	r.Route("/organization/{orgId}/members", svc.Routes)
 	r.Route("/organization/{orgId}/program", programs.Routes)
 	r.Route("/organization/{orgId}/earning-rule", earningrules.Routes)
+	r.Route("/organization/{orgId}/members/groups", groups.Routes)
 	r.Route("/organization/{orgId}/reward-rule", rewardrules.Routes)
 	r.Route("/events/members", events.Routes)
 	r.Route("/apple-wallet/organization/{orgId}/members/{memberId}/v1", applewallets.Routes)

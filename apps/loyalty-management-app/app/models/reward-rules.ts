@@ -60,4 +60,9 @@ export type RewardRule = BaseModel & {
   expiry?: ExpiryOption;
 };
 
+export type RewardRuleList = {
+  availableRewards: RewardRule[];
+  availableBalance: number;
+};
+
 export type RewardRules = Pageable<RewardRule>;

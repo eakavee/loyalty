@@ -277,3 +277,11 @@ interface ApplicableItemsEarningRule extends BaseEarningRule {
 }
 
 export type EarningRule = AmountSpentEarningRule | ApplicableItemsEarningRule;
+
+export type Group = {
+  id: string;
+  name: string;
+  description?: string;
+  createdAt: number;
+  updatedAt: number;
+};

@@ -474,4 +474,14 @@ describe('API integrations - valid endpoints and methods', () => {
       expect.objectContaining({ message: 'Phone or email is required' }),
     );
   });
+
+  it('should fire a GET to get groups', async () => {
+    await api.getGroups();
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/groups',
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
+  });
 });

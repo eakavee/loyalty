@@ -27,6 +27,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
 	eventsLib "github.com/oolio-group/pkg/eventstreaming/events"
 
 	"github.com/go-chi/chi/v5"
@@ -45,6 +46,7 @@ func (s *service) Routes(router chi.Router) {
 		r.Get("/{memberId}/redemptions", s.getMemberRedemptions)
 		r.Get("/{memberId}/redemptions/search", s.searchMemberRedemptions)
 		r.Get("/{memberId}/activities", s.getMemberActivity)
+		r.Get("/export/{jobId}", s.getExportJobStatus)
 	})
 
 	router.Group(func(r chi.Router) {
@@ -55,6 +57,7 @@ func (s *service) Routes(router chi.Router) {
 		r.Post("/{memberId}/estimate-redemption", s.getEstimatedRedeemedPoints)
 		r.Post("/{memberId}/estimate", s.estimateSnapshot)
 		r.Post("/reward-summary", s.sendMemberRewardSummary)
+		r.Post("/export", s.exportMembers)
 	})
 
 	router.Group(func(r chi.Router) {
@@ -119,6 +122,8 @@ func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	memberGroupRepo := repositories.GetMemberGroupRepository()
+
 	member, err := repo.GetMemberById(ctx, orgId, locationId, memberId)
 
 	if err != nil {
@@ -158,6 +163,15 @@ func (s *service) getMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	member.Balance = balance
+
+	groupIds, err := memberGroupRepo.GetMemberGroups(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member groups: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	member.GroupIds = &groupIds
 
 	render.JSON(w, r, member)
 }
@@ -784,6 +798,26 @@ func bulkGetMembersBalance(ctx context.Context, members []models.Member) {
 	}
 }
 
+func bulkGetMembersGroup(ctx context.Context, members []models.Member) {
+	repo := repositories.GetMemberGroupRepository()
+	memberIds := utils.Map(members, func(member models.Member) string {
+		return member.ID
+	})
+
+	memberToGroupsMap, err := repo.BulkGetMemberGroup(ctx, memberIds)
+	if err != nil {
+		slog.Error("Error getting members' groups", slog.Any("err", err))
+		return
+	}
+
+	for i := 0; i < len(members); i++ {
+		member := &members[i]
+		if groupIds, exists := memberToGroupsMap[member.ID]; exists {
+			member.GroupIds = &groupIds
+		}
+	}
+}
+
 func (s *service) getMemberList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
@@ -809,6 +843,7 @@ func (s *service) getMemberList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	bulkGetMembersBalance(ctx, memberList.Items)
+	bulkGetMembersGroup(ctx, memberList.Items)
 
 	render.JSON(w, r, memberList)
 }
@@ -836,6 +871,7 @@ func (s *service) getAllMembers(w http.ResponseWriter, r *http.Request) {
 	if getBalance {
 		bulkGetMembersBalance(ctx, allMembers)
 	}
+	bulkGetMembersGroup(ctx, allMembers)
 	render.JSON(w, r, allMembers)
 }
 
@@ -844,7 +880,11 @@ func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 	orgId := chi.URLParam(r, "orgId")
 	query := r.URL.Query().Get("query")
 	cursor := r.URL.Query().Get("cursor")
-	group := r.URL.Query().Get("group")
+	group := r.URL.Query().Get("group")     // Keep this for ALL/LOYALTY/REGULAR
+	groupId := r.URL.Query().Get("groupId") // Parameters for Custom Groups
+	enrollmentSource := r.URL.Query().Get("enrollmentSource")
+	marketingSubscriber := r.URL.Query().Get("marketingSubscriber")
+
 	limit := int32(20)
 	if r.URL.Query().Has("limit") {
 		parsed, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 32)
@@ -852,8 +892,37 @@ func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	repo := repositories.GetMemberRepository()
+	var memberList *models.CursorPage[models.Member]
+	var err error
+	var memberIds []string
 
-	memberList, err := repo.SearchMember(ctx, orgId, query, cursor, limit, group)
+	// Get member IDs for specific group if groupId is provided
+	if groupId != "" && groupId != "undefined" && groupId != "null" {
+		memberGroupRepo := repositories.GetMemberGroupRepository()
+		memberIds, err = memberGroupRepo.GetMemberIDsForGroup(ctx, groupId)
+		if err != nil {
+			slog.Error("Error getting member IDs for group", slog.Any("error", err))
+			render.Status(r, http.StatusInternalServerError)
+			render.JSON(w, r, models.ErrorMessageResponse{
+				Status:  http.StatusText(http.StatusInternalServerError),
+				Message: "[searchMembers] An unexpected error occurred: " + err.Error(),
+			})
+			return
+		}
+
+		if len(memberIds) == 0 {
+			memberList = &models.CursorPage[models.Member]{
+				Items:      []models.Member{},
+				NextCursor: "",
+				Limit:      limit,
+			}
+			render.JSON(w, r, memberList)
+			return
+		}
+	}
+
+	memberList, err = repo.SearchMember(ctx, orgId, query, cursor, limit, group, enrollmentSource, marketingSubscriber, memberIds)
+
 	if err != nil {
 		slog.Error("Error getting member list ", slog.Any("error", err))
 		render.Status(r, http.StatusInternalServerError)
@@ -864,7 +933,10 @@ func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	bulkGetMembersBalance(ctx, memberList.Items)
+	if len(memberList.Items) > 0 {
+		bulkGetMembersBalance(ctx, memberList.Items)
+		bulkGetMembersGroup(ctx, memberList.Items)
+	}
 
 	render.JSON(w, r, memberList)
 }
@@ -1897,4 +1969,114 @@ func (s *service) sendMemberRewardSummary(w http.ResponseWriter, r *http.Request
 		"Status":  http.StatusText(http.StatusOK),
 		"Message": "Summary successfully sent!",
 	})
+}
+
+func (s *service) exportMembers(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+
+	var input inputs.ExportCustomersInput
+	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+
+	jobId := uuid.New().String()
+	now := time.Now().UnixMilli()
+
+	exportJob := &models.ExportJob{
+		ID:             jobId,
+		OrganizationID: orgId,
+		Status:         models.ExportJobStatusPending,
+		CreatedAt:      now,
+		UpdatedAt:      now,
+	}
+
+	// Save job to DynamoDB
+	exportJobRepo := repositories.GetExportJobRepository()
+	if err := exportJobRepo.CreateExportJob(ctx, exportJob); err != nil {
+		slog.Error("Error creating export job", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[exportMembers] " + err.Error(),
+		})
+		return
+	}
+
+	if eb := eventbroker.GetEventBroker(); eb != nil {
+		event := models.ExportEvent{
+			JobID:               jobId,
+			OrganizationId:      orgId,
+			Groups:              input.Groups,
+			CustomerType:        input.CustomerType,
+			MarketingSubscriber: input.MarketingSubscriber,
+			EnrollmentSource:    input.EnrollmentSource,
+		}
+
+		dataBytes, err := json.Marshal(event)
+
+		if err != nil {
+			slog.Error("Error serializing order event:", "error", err)
+		} else {
+			exportErr := eb.Publish(context.Background(), eventsLib.Message{
+				AggregateId:   fmt.Sprintf("org#%s#export", orgId),
+				AggregateType: workers.GetEventSubjectWithPrefix("Loyalty.export"),
+				Data:          dataBytes,
+			})
+
+			if exportErr != nil {
+				slog.Error("Error publishing customer export event:", "error", exportErr)
+			}
+		}
+	}
+	render.JSON(w, r, map[string]interface{}{
+		"jobId":  jobId,
+		"status": models.ExportJobStatusPending,
+	})
+}
+
+func (s *service) getExportJobStatus(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	jobId := chi.URLParam(r, "jobId")
+
+	exportJobRepo := repositories.GetExportJobRepository()
+	job, err := exportJobRepo.GetExportJob(ctx, orgId, jobId)
+	if err != nil {
+		slog.Error("Error getting export job", slog.Any("error", err))
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	if job == nil {
+		render.Status(r, http.StatusNotFound)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusNotFound),
+			Message: fmt.Sprintf("Export job with ID '%s' not found", jobId),
+		})
+		return
+	}
+
+	response := map[string]interface{}{
+		"jobId":  job.ID,
+		"status": job.Status,
+	}
+
+	if job.Status == models.ExportJobStatusCompleted && job.FileURL != nil {
+		// Generate presigned URL for S3 download
+		presignedURL, err := utils.GeneratePresignedURL(*job.FileURL)
+		if err != nil {
+			slog.Error("Error generating presigned URL", slog.Any("error", err))
+			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+			return
+		}
+		response["downloadUrl"] = presignedURL
+	}
+
+	if job.Status == models.ExportJobStatusFailed {
+		response["error"] = "Export failed"
+	}
+
+	render.JSON(w, r, response)
 }

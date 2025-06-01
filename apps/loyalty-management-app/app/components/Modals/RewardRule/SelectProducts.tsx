@@ -11,10 +11,10 @@ import {
   Identifier,
   ButtonIcon,
   LoadingIndicator,
+  Option,
 } from '@oolio-group/design-ui-react';
 import { capitalCase } from 'change-case';
 import { redemptionTypeMap } from '~/constants/rewardRule';
-import { Option } from '@oolio-group/design-ui-react';
 
 const COLUMN_WIDTH = '1fr 34px';
 

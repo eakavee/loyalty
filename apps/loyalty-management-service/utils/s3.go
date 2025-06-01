@@ -10,6 +10,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -87,4 +88,37 @@ func UploadToDataLake(ctx context.Context, path string, data interface{}) error 
 	}
 
 	return nil
+}
+
+func UploadRawToS3(ctx context.Context, path string, reader *bytes.Reader, contentType string) (string, error) {
+	putReq := &s3.PutObjectInput{
+		Bucket:      &STORAGE_BUCKET,
+		Key:         &path,
+		Body:        reader,
+		ContentType: &contentType,
+	}
+
+	_, err := s3Client.PutObject(ctx, putReq)
+	if err != nil {
+		return "", fmt.Errorf("failed to upload to S3: %w", err)
+	}
+
+	return getObjectUrl(path), nil
+}
+
+func GeneratePresignedURL(key string) (string, error) {
+	presignClient := s3.NewPresignClient(s3Client)
+
+	request, err := presignClient.PresignGetObject(context.TODO(), &s3.GetObjectInput{
+		Bucket: aws.String(STORAGE_BUCKET),
+		Key:    aws.String(key),
+	}, func(opts *s3.PresignOptions) {
+		opts.Expires = 24 * time.Hour // URL valid for 24 hours
+	})
+
+	if err != nil {
+		return "", fmt.Errorf("failed to generate presigned URL: %w", err)
+	}
+
+	return request.URL, nil
 }
