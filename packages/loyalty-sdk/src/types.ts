@@ -36,6 +36,7 @@ export type Member = {
   externalId?: string;
   enrolled: boolean;
   preferences?: Preferences;
+  groupIds?: string[];
 };
 
 export type Address = {
