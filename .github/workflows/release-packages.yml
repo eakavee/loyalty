@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/prepare-ci
         with:
-          npm_token: ${{ secrets.NPM_TOKEN }}
+          npm_token: ${{ secrets.GITOPS_TOKEN }}
 
       - name: Creating .npmrc
         run: |
