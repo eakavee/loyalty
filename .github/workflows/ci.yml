@@ -39,7 +39,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/prepare-ci
         with:
-          npm_token: ${{ secrets.NPM_TOKEN }}
+          npm_token: ${{ secrets.GITOPS_TOKEN }}
 
       - name: Run tests
         run: nix develop --command bun turbo run test --filter=[origin/main]
