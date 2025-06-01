@@ -24,7 +24,7 @@ runs:
       shell: bash
       if: steps.node_modules_cache.outputs.cache-hit != 'true'
       run: |
-        nix develop --command bun install --no-save
+        nix develop --command sh -c "bun install --no-save && go mod download -x"
       env:
         GITHUB_TOKEN: ${{inputs.npm_token}}
     - name: Set GOPRIVATE
