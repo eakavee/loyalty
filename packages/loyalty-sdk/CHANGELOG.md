@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.14
+
+### Patch Changes
+
+- [#525](https://github.com/oolio-group/loyalty/pull/525) [`6262d55`](https://github.com/oolio-group/loyalty/commit/6262d55be03f121e38ec6323658195750e6b8265) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore(loyalty-sdk): add groupIds to Member model
+
 ## 0.1.13
 
 ### Patch Changes
