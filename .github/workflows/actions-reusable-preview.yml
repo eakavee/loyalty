@@ -76,7 +76,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Published versioned packages (pre release snapshot)
+      - name: Publish versioned packages (pre release snapshot)
         run: nix develop --command bun changeset publish --tag ${{ inputs.name }} --no-git-tag
         env:
           GITHUB_TOKEN: ${{ secrets.GITOPS_TOKEN }}

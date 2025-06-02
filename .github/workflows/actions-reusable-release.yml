@@ -45,7 +45,7 @@ on:
         description: token used to publish packages
       gitops_token:
         required: true
-        description: token used to update gitops. This must be a PAT
+        description: token used to update gitops. This must be a gitops token
 
 jobs:
   # TODO: use the matrix strat to build and publish in parallel

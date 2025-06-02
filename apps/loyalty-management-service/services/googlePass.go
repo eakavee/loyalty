@@ -364,7 +364,7 @@ func UpdateExistingGooglePass(ctx context.Context, program models.Program, membe
 	gPassRepo := repositories.GetGooglePassRepository()
 	memberPass, err := gPassRepo.GetPassByMemberId(ctx, program.GetOrgId(), member.ID)
 	if err != nil {
-		slog.Error("Error during get Goole pass by member Id", "error", err)
+		slog.Error("Error during get Google pass by member Id", "error", err)
 		return err
 	}
 
