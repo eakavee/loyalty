@@ -636,6 +636,16 @@ func (s *service) enrollMember(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	memberGroupRepo := repositories.GetMemberGroupRepository()
+
+	groupIds, err := memberGroupRepo.GetMemberGroups(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member groups: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	member.GroupIds = &groupIds
 
 	if member.Enrolled == input.Enrolled {
 		render.Status(r, http.StatusOK)
@@ -980,6 +990,17 @@ func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	memberGroupRepo := repositories.GetMemberGroupRepository()
+
+	groupIds, err := memberGroupRepo.GetMemberGroups(ctx, member.ID)
+	if err != nil {
+		log.Printf("Error getting member groups: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	member.GroupIds = &groupIds
+
 	render.JSON(w, r, member)
 }
 
@@ -1099,6 +1120,17 @@ func (s *service) updateMember(w http.ResponseWriter, r *http.Request) {
 
 	member.Balance = balance
 
+	memberGroupRepo := repositories.GetMemberGroupRepository()
+
+	groupIds, err := memberGroupRepo.GetMemberGroups(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member groups: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	member.GroupIds = &groupIds
+
 	render.JSON(w, r, member)
 }
 
@@ -1159,6 +1191,17 @@ func (s *service) deactivateMember(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+
+	memberGroupRepo := repositories.GetMemberGroupRepository()
+
+	groupIds, err := memberGroupRepo.GetMemberGroups(ctx, memberId)
+	if err != nil {
+		log.Printf("Error getting member groups: %s", err.Error())
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	member.GroupIds = &groupIds
 
 	render.JSON(w, r, member)
 }
