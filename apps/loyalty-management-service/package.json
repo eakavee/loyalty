@@ -1,6 +1,6 @@
 {
   "name": "@oolio/loyalty-management-service",
-  "version": "0.3.36",
+  "version": "0.3.37",
   "private": true,
   "scripts": {
     "dev": "nodemon --exec go run main.go --signal SIGTERM --ext js,json,go,mod",

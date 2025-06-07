@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.37
+
+### Patch Changes
+
+- [#530](https://github.com/oolio-group/loyalty/pull/530) [`0f578a4`](https://github.com/oolio-group/loyalty/commit/0f578a4e74e1450a59cd1f3c05c3208508f31e4e) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: return groups on update
+
 ## 0.3.36
 
 ### Patch Changes
