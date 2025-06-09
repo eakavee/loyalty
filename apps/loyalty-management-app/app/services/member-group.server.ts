@@ -23,7 +23,6 @@ export const deleteMemberGroup = async (
   orgId: string,
   memberGroup: MemberGroupInput,
 ) => {
-  console.log('Deleting member group:', memberGroup);
   const response = await fetch(
     `${LOYALTY_SERVICE_HOST}/organization/${orgId}/members/groups/membership/replace`,
     {

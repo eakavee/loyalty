@@ -93,7 +93,6 @@ export default function MemberDetails() {
     activityData,
     groupOptions,
   } = loaderData || {};
-  console.log(groupOptions);
   const { revalidate } = useRevalidator();
   const formRef = useRef<HTMLFormElement>(null);
   const [activeTab, setActiveTab] = useState(TabType.DETAILS);

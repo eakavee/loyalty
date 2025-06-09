@@ -386,7 +386,6 @@ func (r MemberGroupRepository) RemoveAllAssociationsForMembers(ctx context.Conte
 		}
 	}
 
-	fmt.Printf("Removing all associations for members: %v\n", memberIds)
 	// Delete all associations if any exist
 	if len(allToDelete) > 0 {
 		if err := r.DeleteMemberGroupAssociations(ctx, allToDelete); err != nil {
