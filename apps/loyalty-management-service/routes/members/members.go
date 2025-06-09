@@ -953,13 +953,13 @@ func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {
 
 func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
 	slog.Info("                       API lookupMember")
-
 	ctx := r.Context()
 	orgId := chi.URLParam(r, "orgId")
 	email := r.URL.Query().Get("email")
 	phone := r.URL.Query().Get("phone")
-
+	code := r.URL.Query().Get("code")
 	locationId := r.URL.Query().Get("locationId")
+
 	repo, err := s.getProvider(locationId, orgId)
 	if err != nil {
 		slog.Error("Error getting provider: ", slog.Any("error", err))
@@ -971,16 +971,33 @@ func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	member, err := repo.GetMemberByPhoneOrEmail(ctx, orgId, locationId, phone, email)
-	if err != nil {
-		slog.Error("Error looking up member:", slog.Any("err", err))
-		render.Render(w, r, models.ErrorMessageResponse{
-			StatusCode: 500,
-			Status:     http.StatusText(http.StatusInternalServerError),
-			Message:    "Error looking up member",
-		})
-		return
+	var member *models.Member
+
+	// If code is provided, use code lookup
+	if code != "" {
+		member, err = repo.GetMemberByCode(ctx, orgId, locationId, code)
+		if err != nil {
+			slog.Error("Error looking up member by code:", slog.Any("err", err))
+			render.Render(w, r, models.ErrorMessageResponse{
+				StatusCode: 500,
+				Status:     http.StatusText(http.StatusInternalServerError),
+				Message:    "Error looking up member by code",
+			})
+			return
+		}
+	} else {
+		member, err = repo.GetMemberByPhoneOrEmail(ctx, orgId, locationId, phone, email)
+		if err != nil {
+			slog.Error("Error looking up member:", slog.Any("err", err))
+			render.Render(w, r, models.ErrorMessageResponse{
+				StatusCode: 500,
+				Status:     http.StatusText(http.StatusInternalServerError),
+				Message:    "Error looking up member",
+			})
+			return
+		}
 	}
+
 	if member == nil {
 		render.Render(w, r, models.ErrorMessageResponse{
 			StatusCode: 404,
@@ -991,16 +1008,18 @@ func (s *service) lookupMember(w http.ResponseWriter, r *http.Request) {
 	}
 
 	memberGroupRepo := repositories.GetMemberGroupRepository()
-
 	groupIds, err := memberGroupRepo.GetMemberGroups(ctx, member.ID)
 	if err != nil {
-		log.Printf("Error getting member groups: %s", err.Error())
-		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		slog.Error("Error getting member groups:", slog.Any("err", err))
+		render.Render(w, r, models.ErrorMessageResponse{
+			StatusCode: http.StatusInternalServerError,
+			Status:     http.StatusText(http.StatusInternalServerError),
+			Message:    "Error getting member groups",
+		})
 		return
 	}
 
 	member.GroupIds = &groupIds
-
 	render.JSON(w, r, member)
 }
 

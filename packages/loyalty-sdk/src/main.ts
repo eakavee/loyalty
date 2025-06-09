@@ -286,14 +286,17 @@ export class LoyaltyApi {
   public lookupMember(params: {
     phone?: string;
     email?: string;
+    code?: string;
     locationId?: string;
   }) {
     if (
       !params ||
-      (!params.phone && !params.email) ||
-      (params.phone?.trim() === '' && params.email?.trim() === '')
+      (!params.phone && !params.email && !params.code) ||
+      (params.phone?.trim() === '' &&
+        params.email?.trim() === '' &&
+        params.code?.trim() === '')
     ) {
-      throw new Error('Phone or email is required');
+      throw new Error('Phone, email or code is required');
     }
     return this.request<Member>(`/members/lookup`, 'GET', params);
   }

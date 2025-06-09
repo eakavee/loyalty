@@ -459,19 +459,29 @@ describe('API integrations - valid endpoints and methods', () => {
         method: 'GET',
       }),
     );
+
+    await api.lookupMember({ code: 'ly123456890' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `https://loyalty.oolio.dev/api/v0/organization/test-cafe/members/lookup?code=${encodeURIComponent(
+        'ly123456890',
+      )}`,
+      expect.objectContaining({
+        method: 'GET',
+      }),
+    );
   });
 
   it('should throw error when looking up member without query params', () => {
     expect(() => api.lookupMember({})).toThrow(
-      expect.objectContaining({ message: 'Phone or email is required' }),
+      expect.objectContaining({ message: 'Phone, email or code is required' }),
     );
 
     expect(() => api.lookupMember(undefined as never)).toThrow(
-      expect.objectContaining({ message: 'Phone or email is required' }),
+      expect.objectContaining({ message: 'Phone, email or code is required' }),
     );
 
-    expect(() => api.lookupMember({ email: '', phone: '' })).toThrow(
-      expect.objectContaining({ message: 'Phone or email is required' }),
+    expect(() => api.lookupMember({ email: '', phone: '', code: '' })).toThrow(
+      expect.objectContaining({ message: 'Phone, email or code is required' }),
     );
   });
 

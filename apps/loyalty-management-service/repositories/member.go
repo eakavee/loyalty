@@ -143,6 +143,13 @@ func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input 
 		indices.Gs2pk = &gs2pk
 		indices.Gs2sk = &sk.Value
 	}
+
+	gs4pk := fmt.Sprintf("org#%s#code#%s", orgId, strings.ToLower(code))
+	gs4sk := fmt.Sprintf("loyaltymember#%s", gs3sk)
+
+	indices.Gs4pk = &gs4pk
+	indices.Gs4sk = &gs4sk
+
 	member.BaseModel = indices
 
 	if err := db.PutItem(ctx, pk, sk, member); err != nil {
@@ -689,6 +696,29 @@ func (r MemberRepository) EnrolMember(ctx context.Context, member *models.Member
 	}
 
 	return member, nil
+}
+
+func (MemberRepository) GetMemberByCode(ctx context.Context, orgId string, code string) (*models.Member, error) {
+	// Query condition should use the GSI keys since you're querying gsi4
+	condition := "gs4pk = :gs4pk AND begins_with(gs4sk,:gs4sk)"
+	values := map[string]dynago.Attribute{
+		":gs4pk":     dynago.StringValue(fmt.Sprintf("org#%s#code#%s", orgId, code)),
+		":gs4sk":     dynago.StringValue("loyaltymember#"),
+		":isDeleted": dynago.BoolValue(true),
+	}
+	// Filter to exclude deleted items
+	filter := "isDeleted <> :isDeleted"
+
+	var out []models.Member
+	if _, err := db.Query(ctx, condition, values, &out,
+		dynago.WithIndex("gsi4"),
+		dynago.WithFilter(filter)); err != nil {
+		return nil, err
+	}
+	if len(out) > 0 {
+		return &out[0], nil
+	}
+	return nil, nil
 }
 
 func (MemberRepository) GetMemberByPhoneOrEmail(ctx context.Context, orgId string, phone string, email string) (*models.Member, error) {

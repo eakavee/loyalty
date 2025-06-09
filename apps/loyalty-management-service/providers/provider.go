@@ -18,4 +18,5 @@ type LoyaltyProvider interface {
 	UpdateMember(ctx context.Context, orgId string, locationId string, member *models.Member, input inputs.UpdateCustomerInput) (*models.Member, error)
 	GetProgram(ctx context.Context, orgId string, locationId string) (*models.Program, error)
 	GetAvailableRewards(ctx context.Context, orgId string, memberId string, locationId string) (*models.RewardList, error)
+	GetMemberByCode(ctx context.Context, orgId string, locationId string, code string) (*models.Member, error)
 }

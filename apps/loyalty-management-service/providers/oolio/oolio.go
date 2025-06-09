@@ -43,3 +43,7 @@ func (o OolioProvider) GetProgram(ctx context.Context, orgId string, locationId 
 func (o OolioProvider) GetAvailableRewards(ctx context.Context, orgId string, memberId string, locationId string) (*models.RewardList, error) {
 	return core.GetAvailableRewards(ctx, orgId, memberId, locationId)
 }
+
+func (o OolioProvider) GetMemberByCode(ctx context.Context, orgId string, locationId string, code string) (*models.Member, error) {
+	return repositories.GetMemberRepository().GetMemberByCode(ctx, orgId, code)
+}

@@ -872,3 +872,7 @@ func (o bepozProvider) isExternalIdPatternValid(externalId string) bool {
 	}
 	return matched
 }
+
+func (b *bepozProvider) GetMemberByCode(ctx context.Context, orgId string, location string, code string) (*models.Member, error) {
+	return nil, fmt.Errorf("GetMemberByCode is not supported by bepoz provider")
+}
