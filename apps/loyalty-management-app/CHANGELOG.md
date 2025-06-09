@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-app
 
+## 0.0.39
+
+### Patch Changes
+
+- [#532](https://github.com/oolio-group/loyalty/pull/532) [`c921b91`](https://github.com/oolio-group/loyalty/commit/c921b917c544a096380613304a34eac2895aa228) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: remove stray logs
+
 ## 0.0.38
 
 ### Patch Changes

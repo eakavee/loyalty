@@ -3,7 +3,7 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
-  "version": "0.0.38",
+  "version": "0.0.39",
   "scripts": {
     "build": "react-router build",
     "dev": "react-router dev",

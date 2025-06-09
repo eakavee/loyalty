@@ -1,5 +1,11 @@
 # @oolio-group/loyalty-sdk
 
+## 0.1.15
+
+### Patch Changes
+
+- [#534](https://github.com/oolio-group/loyalty/pull/534) [`bf62254`](https://github.com/oolio-group/loyalty/commit/bf62254cb8f775d5c15cdb45046907593e10d105) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add support for lookup using member code
+
 ## 0.1.14
 
 ### Patch Changes

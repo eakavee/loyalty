@@ -1,5 +1,13 @@
 # @oolio/loyalty-management-service
 
+## 0.3.38
+
+### Patch Changes
+
+- [#532](https://github.com/oolio-group/loyalty/pull/532) [`c921b91`](https://github.com/oolio-group/loyalty/commit/c921b917c544a096380613304a34eac2895aa228) Thanks [@adityanagar10](https://github.com/adityanagar10)! - chore: remove stray logs
+
+- [#534](https://github.com/oolio-group/loyalty/pull/534) [`bf62254`](https://github.com/oolio-group/loyalty/commit/bf62254cb8f775d5c15cdb45046907593e10d105) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add support for lookup using member code
+
 ## 0.3.37
 
 ### Patch Changes
