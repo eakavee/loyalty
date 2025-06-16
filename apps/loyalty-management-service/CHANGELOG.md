@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.39
+
+### Patch Changes
+
+- [#537](https://github.com/oolio-group/loyalty/pull/537) [`5b43d3b`](https://github.com/oolio-group/loyalty/commit/5b43d3b61d92dc65c56abe7cd87d881e15e8e14e) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - Add tracking reward details
+
 ## 0.3.38
 
 ### Patch Changes
