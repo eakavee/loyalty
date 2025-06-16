@@ -9,3 +9,8 @@ type EarningRule struct {
 	Locations    []string `json:"locations" dynamodbav:"locations"`
 	Payload      any      `json:"payload" dynamodbav:"payload"`
 }
+
+type EarningDetail struct {
+	Rule   *EarningRule `json:"rule" dynamodbav:"rule"`
+	Points int32        `json:"points" dynamodbav:"points"`
+}
