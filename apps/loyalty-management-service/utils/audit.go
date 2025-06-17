@@ -69,8 +69,8 @@ func AuditWebhookEvent(ctx context.Context, orgId string, orderId string, webhoo
 
 	logEntry := WebhookAuditEventLog{
 		BaseAuditEntry: BaseAuditEntry{
-			PK:        fmt.Sprintf("orgs/%s/audits", orgId),
-			SK:        fmt.Sprintf("order/%s/events/%s", orderId, eventId),
+			PK:        fmt.Sprintf("orgs#%s#audits", orgId),
+			SK:        fmt.Sprintf("order#%s#events#%s", orderId, eventId),
 			LogType:   "WebhookEvent",
 			Timestamp: now.Unix(),
 			TTL:       ttl,

@@ -105,6 +105,7 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 	var earningDetails = []models.EarningDetail{}
 	var points int32 = 0
 	for _, rule := range allRules {
+		var rulePoints int32 = 0
 		if !slices.Contains(rule.Locations, order.PosLocationId) {
 			// if rule does not apply to this location, skip
 			continue
@@ -143,7 +144,7 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 				earnableValue = utils.CentsToDollars(float64(netTotal) - totalTax)
 			}
 
-			points += int32(math.Floor((earnableValue / float64(payload.AmountSpent)) * float64(*rule.PointsEarned)))
+			rulePoints += int32(math.Floor((earnableValue / float64(payload.AmountSpent)) * float64(*rule.PointsEarned)))
 
 		case constants.PRODUCT_PURCHASE:
 			payload := untypedPayload.(inputs.ApplicableItem)
@@ -156,9 +157,9 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 				matched, found := productMaps[item.PosId]
 				if found && matched.Type == constants.PRODUCT {
 					if matched.PointsEarned != nil {
-						points += int32(*matched.PointsEarned) * int32(item.Quantity)
+						rulePoints += int32(*matched.PointsEarned) * int32(item.Quantity)
 					} else {
-						points += int32(*rule.PointsEarned) * int32(item.Quantity)
+						rulePoints += int32(*rule.PointsEarned) * int32(item.Quantity)
 					}
 				}
 				// item does not match with any earnable product
@@ -168,10 +169,11 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 			// payload := untypedPayload.(inputs.ApplicableItem)
 		}
 
-		if points > 0 {
+		if rulePoints != 0 {
+			points += rulePoints
 			earningDetails = append(earningDetails, models.EarningDetail{
 				Rule:   &rule,
-				Points: points,
+				Points: rulePoints,
 			})
 		}
 	}
