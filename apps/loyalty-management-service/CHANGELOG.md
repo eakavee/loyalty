@@ -1,5 +1,12 @@
 # @oolio/loyalty-management-service
 
+## 0.3.42
+
+### Patch Changes
+
+- [#545](https://github.com/oolio-group/loyalty/pull/545) [`3cbd43e`](https://github.com/oolio-group/loyalty/commit/3cbd43eacf711f2583bedc09a633fb82d9aa5373) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - Add all redemption items in LoyaltyRules
+  Add redeemed items details to Outcome
+
 ## 0.3.41
 
 ### Patch Changes
