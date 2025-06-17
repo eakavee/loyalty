@@ -196,6 +196,9 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 
 	var earnedDetails = []models.EarningDetail{}
 	for details := range earningDetailsChannel {
+		if len(details) == 0 {
+			continue
+		}
 		earnedDetails = append(earnedDetails, details...)
 	}
 
@@ -423,6 +426,21 @@ type AuditEventContext struct {
 	Member   *models.Member
 	Program  *models.Program
 	Order    *models.Order
+	Rules    []models.EarningRule
+}
+
+func getEarningRules(ctx context.Context, member *models.Member, order *models.Order) []models.EarningRule {
+	if member == nil || order == nil {
+		return []models.EarningRule{}
+	}
+
+	earningRulesRepo := repositories.GetEarningRuleRepository()
+	earningRules, err := earningRulesRepo.GetAllEarningRules(ctx, member.GetOrgId(), order.PosLocationId)
+	if err != nil {
+		slog.Error("Failed to retrieve earning rules", "error", err, "memberId", member.ID)
+		return []models.EarningRule{}
+	}
+	return earningRules
 }
 
 func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map[string]interface{}) {
@@ -451,6 +469,7 @@ func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map
 				"program":  ctx.Program,
 				"memberId": ctx.MemberID,
 			}
+			auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		}
 
 		if auditErr := utils.AuditWebhookEvent(context.Background(), ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, auditOutcome); auditErr != nil {
@@ -459,14 +478,13 @@ func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map
 	}()
 }
 
-// auditSuccessEvent logs a successful processing audit event asynchronously
 func auditSuccessEvent(ctx AuditEventContext, outcomeData map[string]interface{}) {
 	go func() {
 		auditRules := map[string]interface{}{
 			"program":  ctx.Program,
 			"memberId": ctx.MemberID,
 		}
-
+		auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		if auditErr := utils.AuditWebhookEvent(context.Background(), ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, outcomeData); auditErr != nil {
 			slog.Error("Failed to audit webhook event", "error", auditErr, "orderId", ctx.OrderID, "memberId", ctx.MemberID)
 		}
