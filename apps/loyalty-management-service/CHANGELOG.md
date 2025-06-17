@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.40
+
+### Patch Changes
+
+- [#540](https://github.com/oolio-group/loyalty/pull/540) [`3f6b553`](https://github.com/oolio-group/loyalty/commit/3f6b553aab639489d1e24d86f7dbaa3b9bfc5586) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - Changed PK and SK string formats to use "#" instead of "/" as delimiter
+
 ## 0.3.39
 
 ### Patch Changes
