@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.41
+
+### Patch Changes
+
+- [#543](https://github.com/oolio-group/loyalty/pull/543) [`06c2e4c`](https://github.com/oolio-group/loyalty/commit/06c2e4cf433a761c3265878cdb5a4443e863ca80) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - Add loyalty earned rules that apply to org and location to audit entry
+
 ## 0.3.40
 
 ### Patch Changes
