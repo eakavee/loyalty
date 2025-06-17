@@ -151,18 +151,20 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 	pointChannel := make(chan int32, 2)
 	errorChannel := make(chan error, 2)
 	earningDetailsChannel := make(chan []models.EarningDetail, 2)
+	redemptionDetailsChannel := make(chan []models.Redemption, 2)
 
 	handlePointAndDetailsOperation(func() (int32, []models.EarningDetail, error) {
 		return core.ClaimEarnedPointsAndDetails(ctx, member.GetOrgId(), order, memberId)
 	}, pointChannel, earningDetailsChannel, errorChannel, &wg)
-	handlePointOperation(func() (int32, error) {
+	handlePointAndRedeemOperation(func() (int32, []models.Redemption, error) {
 		return core.RedeemRewards(ctx, member.GetOrgId(), memberId, order)
-	}, pointChannel, errorChannel, &wg)
+	}, pointChannel, redemptionDetailsChannel, errorChannel, &wg)
 
 	wg.Wait()
 	close(pointChannel)
 	close(errorChannel)
 	close(earningDetailsChannel)
+	close(redemptionDetailsChannel)
 
 	if len(errorChannel) > 0 {
 		var processingErrors []string
@@ -200,6 +202,14 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		earnedDetails = append(earnedDetails, details...)
+	}
+
+	var redeemedDetails = []models.Redemption{}
+	for details := range redemptionDetailsChannel {
+		if len(details) == 0 {
+			continue
+		}
+		redeemedDetails = append(redeemedDetails, details...)
 	}
 
 	remainingPoints := memberBal.AvailableBalance + earnedPoints + redeemedPoints
@@ -259,6 +269,7 @@ func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
 		"earnedPoints":    earnedPoints,
 		"earnedDetails":   earnedDetails,
 		"redeemedPoints":  redeemedPoints,
+		"redeemedDetails": redeemedDetails,
 		"totalPoints":     totalPoints,
 		"remainingPoints": remainingPoints,
 		"memberId":        memberId,
@@ -406,15 +417,16 @@ func handlePointAndDetailsOperation(fn func() (int32, []models.EarningDetail, er
 	}()
 }
 
-func handlePointOperation(fn func() (int32, error), pointChannel chan int32, errorChannel chan error, wg *sync.WaitGroup) {
+func handlePointAndRedeemOperation(fn func() (int32, []models.Redemption, error), pointChannel chan int32, redemptionDetailsChannel chan []models.Redemption, errorChannel chan error, wg *sync.WaitGroup) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		points, err := fn()
+		points, redemption, err := fn()
 		if err != nil {
 			errorChannel <- err
 		} else {
 			pointChannel <- points
+			redemptionDetailsChannel <- redemption
 		}
 	}()
 }
@@ -443,6 +455,14 @@ func getEarningRules(ctx context.Context, member *models.Member, order *models.O
 	return earningRules
 }
 
+func getMemberRewards(ctx context.Context, memberId string) []models.MemberReward {
+	memberRewards, err := repositories.GetMemberRewardRepository().GetAllMemberRewards(ctx, memberId)
+	if err != nil {
+		return []models.MemberReward{}
+	}
+	return *memberRewards
+}
+
 func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map[string]interface{}) {
 	go func() {
 		auditOutcome := map[string]interface{}{
@@ -469,6 +489,7 @@ func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map
 				"program":  ctx.Program,
 				"memberId": ctx.MemberID,
 			}
+			auditRules["redeems"] = getMemberRewards(context.Background(), ctx.MemberID)
 			auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		}
 
@@ -484,6 +505,7 @@ func auditSuccessEvent(ctx AuditEventContext, outcomeData map[string]interface{}
 			"program":  ctx.Program,
 			"memberId": ctx.MemberID,
 		}
+		auditRules["redeems"] = getMemberRewards(context.Background(), ctx.MemberID)
 		auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		if auditErr := utils.AuditWebhookEvent(context.Background(), ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, outcomeData); auditErr != nil {
 			slog.Error("Failed to audit webhook event", "error", auditErr, "orderId", ctx.OrderID, "memberId", ctx.MemberID)

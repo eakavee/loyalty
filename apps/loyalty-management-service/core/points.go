@@ -106,6 +106,7 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 	var points int32 = 0
 	for _, rule := range allRules {
 		var rulePoints int32 = 0
+		var earningItems = []models.LoyaltyEarningItem{}
 		if !slices.Contains(rule.Locations, order.PosLocationId) {
 			// if rule does not apply to this location, skip
 			continue
@@ -156,11 +157,17 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 			for _, item := range order.Items {
 				matched, found := productMaps[item.PosId]
 				if found && matched.Type == constants.PRODUCT {
+					var productPoints int32 = 0
 					if matched.PointsEarned != nil {
-						rulePoints += int32(*matched.PointsEarned) * int32(item.Quantity)
+						productPoints = int32(*matched.PointsEarned) * int32(item.Quantity)
 					} else {
-						rulePoints += int32(*rule.PointsEarned) * int32(item.Quantity)
+						productPoints = int32(*rule.PointsEarned) * int32(item.Quantity)
 					}
+					earningItems = append(earningItems, models.LoyaltyEarningItem{
+						Items:  mapEarnableItemToModel(matched),
+						Points: productPoints,
+					})
+					rulePoints += productPoints
 				}
 				// item does not match with any earnable product
 			}
@@ -171,10 +178,14 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 
 		if rulePoints != 0 {
 			points += rulePoints
-			earningDetails = append(earningDetails, models.EarningDetail{
+			earningDetail := models.EarningDetail{
 				Rule:   &rule,
 				Points: rulePoints,
-			})
+			}
+			if len(earningItems) > 0 {
+				earningDetail.Items = earningItems
+			}
+			earningDetails = append(earningDetails, earningDetail)
 		}
 	}
 
@@ -274,4 +285,12 @@ func ApplyFreeItemQuantityReduction(ctx context.Context, orgId string, order mod
 	}
 
 	return order, nil
+}
+
+func mapEarnableItemToModel(item inputs.EarnableItem) models.EarnableItem {
+	return models.EarnableItem{
+		RefId:        item.RefId,
+		Type:         item.Type,
+		PointsEarned: item.PointsEarned,
+	}
 }

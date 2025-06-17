@@ -10,7 +10,19 @@ type EarningRule struct {
 	Payload      any      `json:"payload" dynamodbav:"payload"`
 }
 
-type EarningDetail struct {
-	Rule   *EarningRule `json:"rule" dynamodbav:"rule"`
+type EarnableItem struct {
+	RefId        string `json:"refId" dynamodbav:"refId"`
+	Type         string `json:"type" dynamodbav:"type"`
+	PointsEarned *int   `json:"pointsEarned" dynamodbav:"pointsEarned,omitempty"`
+}
+
+type LoyaltyEarningItem struct {
+	Items  EarnableItem `json:"item" dynamodbav:"item"`
 	Points int32        `json:"points" dynamodbav:"points"`
+}
+
+type EarningDetail struct {
+	Rule   *EarningRule         `json:"rule" dynamodbav:"rule"`
+	Points int32                `json:"points" dynamodbav:"points"`
+	Items  []LoyaltyEarningItem `json:"items,omitempty" dynamodbav:"items,omitempty"`
 }

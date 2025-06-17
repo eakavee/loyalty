@@ -10,11 +10,11 @@ import (
 	"oolio/loyalty-management-service/repositories"
 )
 
-func RedeemRewards(ctx context.Context, orgId string, memberId string, order models.Order) (int32, error) {
+func RedeemRewards(ctx context.Context, orgId string, memberId string, order models.Order) (int32, []models.Redemption, error) {
 	location := order.PosLocationId
 	slog.Info("Handling redemptions", "location", location, "order ID", order.Id)
-
 	memberRewardMap, err := GetMemberRewardMap(ctx, memberId)
+	var redemptions []models.Redemption
 
 	if err != nil {
 		slog.Error("Error getting reward rules: %s", "error", err)
@@ -23,14 +23,12 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 	rulesMap, err := GetRewardRulesMap(ctx, orgId)
 	if err != nil {
 		slog.Error("Error getting reward rules: %s", "error", err)
-		return 0, err
+		return 0, redemptions, err
 	}
-	var redemptions []models.Redemption
+
 	var totalPoints int32 = 0
 	for _, reward := range order.Loyalty.RedeemedRewards {
-
 		isEventBased := rulesMap[reward.RewardId].EventType != nil && *rulesMap[reward.RewardId].EventType != "" && *rulesMap[reward.RewardId].EventType != constants.NONE
-
 		memberReward, found := memberRewardMap[reward.RewardId]
 		if !found && isEventBased {
 			continue
@@ -58,10 +56,9 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 			}
 			_, err := repositories.GetMemberRewardRepository().UpdateMemberReward(ctx, memberReward, input)
 			if err != nil {
-				return 0, err
+				return 0, redemptions, err
 			}
 		}
-
 		totalPoints -= redemption.BalanceConsumed
 	}
 
@@ -69,11 +66,11 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 		redemptionRepo := repositories.GetRedemptionRepository()
 		if _, err := redemptionRepo.SaveRedemptions(ctx, orgId, memberId, order.Id, redemptions); err != nil {
 			slog.Error("Error persisting reward redemptions: %s", err)
-			return 0, err
+			return 0, redemptions, err
 		}
 	}
 
-	return totalPoints, nil
+	return totalPoints, redemptions, nil
 }
 
 func GenerateRedemptionRecord(ctx context.Context, location string, memberId string, orderId string, orderReward models.OrderReward, rule models.RewardRule) models.Redemption {
