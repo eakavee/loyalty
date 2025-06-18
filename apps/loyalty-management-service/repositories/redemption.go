@@ -102,6 +102,7 @@ func (r RedemptionRepository) SaveRedemptions(ctx context.Context, orgId string,
 			SortKeyValue:      dynago.StringValue(sk),
 			Item:              redemption,
 		}
+		redemptions[idx] = redemption
 	}
 
 	if err := db.TransactPutItems(ctx, putItems); err != nil {
