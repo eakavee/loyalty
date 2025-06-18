@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.44
+
+### Patch Changes
+
+- [#550](https://github.com/oolio-group/loyalty/pull/550) [`af89d5b`](https://github.com/oolio-group/loyalty/commit/af89d5b3df1ffe04ddd8a94bb0abe61b167f24fe) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - fix: redemption not return saved items after save
+
 ## 0.3.43
 
 ### Patch Changes
