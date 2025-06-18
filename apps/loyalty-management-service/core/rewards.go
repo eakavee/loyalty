@@ -67,7 +67,7 @@ func CalculateAvailableRewards(ctx context.Context, orgId string, balance int32,
 	rewardRepo := repositories.GetRewardRuleRepository()
 	rewardRules, err := rewardRepo.GetAllRewardRules(ctx, orgId)
 	if err != nil {
-		slog.Error("Error getting reward rules:", err)
+		slog.Error("Error getting reward rules:", "error", err)
 		return make([]models.RewardRule, 0), err
 	}
 

@@ -63,9 +63,11 @@ func RedeemRewards(ctx context.Context, orgId string, memberId string, order mod
 	}
 
 	if len(redemptions) > 0 {
+		var err error
 		redemptionRepo := repositories.GetRedemptionRepository()
-		if _, err := redemptionRepo.SaveRedemptions(ctx, orgId, memberId, order.Id, redemptions); err != nil {
-			slog.Error("Error persisting reward redemptions: %s", err)
+		redemptions, err = redemptionRepo.SaveRedemptions(ctx, orgId, memberId, order.Id, redemptions)
+		if err != nil {
+			slog.Error("Error persisting reward redemptions:", "error", err)
 			return 0, redemptions, err
 		}
 	}
@@ -97,7 +99,7 @@ func GetRewardRulesMap(ctx context.Context, orgId string) (map[string]models.Rew
 	}
 
 	if memberRewardJSON, err := json.MarshalIndent(rewardRules, "", "  "); err != nil {
-		slog.Error("Error marshalling memberReward: %v\n", err)
+		slog.Error("Error marshalling memberReward:", "error", err)
 	} else {
 		slog.Info("Member Reward:\n", "memberRewardJSON", memberRewardJSON)
 	}

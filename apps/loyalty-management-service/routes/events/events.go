@@ -455,12 +455,12 @@ func getEarningRules(ctx context.Context, member *models.Member, order *models.O
 	return earningRules
 }
 
-func getMemberRewards(ctx context.Context, memberId string) []models.MemberReward {
-	memberRewards, err := repositories.GetMemberRewardRepository().GetAllMemberRewards(ctx, memberId)
+func getRewardRules(ctx context.Context, orgId string) []models.RewardRule {
+	rewardRules, err := repositories.GetRewardRuleRepository().GetAllRewardRules(ctx, orgId)
 	if err != nil {
-		return []models.MemberReward{}
+		return []models.RewardRule{}
 	}
-	return *memberRewards
+	return rewardRules
 }
 
 func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map[string]interface{}) {
@@ -489,7 +489,11 @@ func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map
 				"program":  ctx.Program,
 				"memberId": ctx.MemberID,
 			}
-			auditRules["redeems"] = getMemberRewards(context.Background(), ctx.MemberID)
+
+			if ctx.OrgID != "" {
+				auditRules["redeems"] = getRewardRules(context.Background(), ctx.OrgID)
+			}
+
 			auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		}
 
@@ -505,7 +509,11 @@ func auditSuccessEvent(ctx AuditEventContext, outcomeData map[string]interface{}
 			"program":  ctx.Program,
 			"memberId": ctx.MemberID,
 		}
-		auditRules["redeems"] = getMemberRewards(context.Background(), ctx.MemberID)
+
+		if ctx.OrgID != "" {
+			auditRules["redeems"] = getRewardRules(context.Background(), ctx.OrgID)
+		}
+
 		auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		if auditErr := utils.AuditWebhookEvent(context.Background(), ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, outcomeData); auditErr != nil {
 			slog.Error("Failed to audit webhook event", "error", auditErr, "orderId", ctx.OrderID, "memberId", ctx.MemberID)
