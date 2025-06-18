@@ -1,5 +1,12 @@
 # @oolio/loyalty-management-service
 
+## 0.3.43
+
+### Patch Changes
+
+- [#547](https://github.com/oolio-group/loyalty/pull/547) [`8ed8e90`](https://github.com/oolio-group/loyalty/commit/8ed8e900d14049009bf5b81cd794fbd443f03998) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - Fix: fetch correct org redeem rules
+  Fix: get redemtions after save to DB
+
 ## 0.3.42
 
 ### Patch Changes
