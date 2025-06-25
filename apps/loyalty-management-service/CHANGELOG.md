@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.45
+
+### Patch Changes
+
+- [#556](https://github.com/oolio-group/loyalty/pull/556) [`742d19a`](https://github.com/oolio-group/loyalty/commit/742d19a930d6469fe83dc8fb9fe796b7930f5e34) Thanks [@Santosh1608](https://github.com/Santosh1608)! - chore: bulk members api to fix on-account issue
+
 ## 0.3.44
 
 ### Patch Changes
