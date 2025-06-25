@@ -30,6 +30,10 @@ type UpdateCustomerInput struct {
 	Enrolled         *bool               `json:"enrolled"`
 }
 
+type BulkGetMembers struct {
+	Ids []string `json:"ids"`
+}
+
 type EnrollCustomerInput struct {
 	EnrolledThrough string `json:"enrolledThrough" validate:"required_if=Enrolled true,omitempty,oneof=BACK_OFFICE POS MPOS Kiosk CDS 'Online Store' 'Loyalty App'"`
 	Enrolled        bool   `json:"enrolled"`

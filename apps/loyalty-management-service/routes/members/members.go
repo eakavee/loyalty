@@ -58,6 +58,7 @@ func (s *service) Routes(router chi.Router) {
 		r.Post("/{memberId}/estimate", s.estimateSnapshot)
 		r.Post("/reward-summary", s.sendMemberRewardSummary)
 		r.Post("/export", s.exportMembers)
+		r.Post("/bulk", s.bulkGetMembers)
 	})
 
 	router.Group(func(r chi.Router) {
@@ -883,6 +884,38 @@ func (s *service) getAllMembers(w http.ResponseWriter, r *http.Request) {
 	}
 	bulkGetMembersGroup(ctx, allMembers)
 	render.JSON(w, r, allMembers)
+}
+
+func (s *service) bulkGetMembers(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	orgId := chi.URLParam(r, "orgId")
+	repo := repositories.GetMemberRepository()
+
+	var input inputs.BulkGetMembers
+	if validationError := utils.ValidateRequestBody(r, &input); validationError != nil {
+		render.JSON(w, r, validationError)
+		return
+	}
+
+	memberList, err := repo.BulkGetMembers(ctx, orgId, input.Ids)
+
+	if err != nil {
+		slog.Error("Error getting bulk members", slog.Any("error", err))
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Status:  http.StatusText(http.StatusInternalServerError),
+			Message: "[bulkGetMembers] An unexpected error occurred: " + err.Error(),
+		})
+		return
+	}
+
+	if len(memberList) > 0 {
+		bulkGetMembersBalance(ctx, memberList)
+		bulkGetMembersGroup(ctx, memberList)
+	}
+
+	render.JSON(w, r, memberList)
+
 }
 
 func (s *service) searchMembers(w http.ResponseWriter, r *http.Request) {

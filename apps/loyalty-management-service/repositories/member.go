@@ -84,6 +84,31 @@ func (MemberRepository) BulkGetMemberBalances(ctx context.Context, memberIds []s
 	return out, nil
 }
 
+func (MemberRepository) BulkGetMembers(ctx context.Context, orgId string, memberIds []string) ([]models.Member, error) {
+	var out []models.Member
+	input := make([]dynago.AttributeRecord, len(memberIds))
+	for i, memberId := range memberIds {
+		input[i] = dynago.AttributeRecord{
+			"pk": dynago.StringValue(fmt.Sprintf("org#%s", orgId)),
+			"sk": dynago.StringValue(fmt.Sprintf("loyaltymember#%s", memberId)),
+		}
+	}
+	err := db.BatchGetItems(ctx, input, &out)
+	if err != nil {
+		return nil, err
+	}
+
+	var filteredMembers = make([]models.Member, 0, len(out))
+
+	for _, member := range out {
+		if member.IsDeleted == nil || !*member.IsDeleted {
+			filteredMembers = append(filteredMembers, member)
+		}
+	}
+
+	return filteredMembers, nil
+}
+
 func (r MemberRepository) CreateMember(ctx context.Context, orgId string, input inputs.CreateCustomerInput) (*models.Member, error) {
 	id := uuid.New()
 	pk := dynago.StringValue(fmt.Sprintf("org#%s", orgId))
