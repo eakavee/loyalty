@@ -25,6 +25,7 @@ func main() {
 
 	r.Get("/metrics", handlers.Metrics)
 	r.Post("/events/order-paid", handlers.OrderPaidHandler)
+	r.Post("/events/order-on-account", handlers.OrderOnAccountHandler)
 
 	httpServer := &http.Server{
 		Addr:    fmt.Sprintf(":%s", port),

@@ -29,6 +29,7 @@ import (
 
 func Routes(r chi.Router) {
 	r.Post("/{memberId}/order-paid", handlePaidEvent)
+	r.Post("/{memberId}/order-on-account", handleOnAccountEvent)
 }
 
 func handlePaidEvent(w http.ResponseWriter, r *http.Request) {
