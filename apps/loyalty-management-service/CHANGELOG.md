@@ -1,5 +1,12 @@
 # @oolio/loyalty-management-service
 
+## 0.3.46
+
+### Patch Changes
+
+- [#558](https://github.com/oolio-group/loyalty/pull/558) [`ca13a8e`](https://github.com/oolio-group/loyalty/commit/ca13a8e2d87c9b3f4715f9f7ea8b5ec3f5399c7a) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - - Add on account event handle
+  - Claim member reward when meet condition
+
 ## 0.3.45
 
 ### Patch Changes
