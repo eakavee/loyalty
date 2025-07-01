@@ -1,5 +1,11 @@
 # @oolio/loyalty-management-service
 
+## 0.3.47
+
+### Patch Changes
+
+- [#560](https://github.com/oolio-group/loyalty/pull/560) [`49f1cf8`](https://github.com/oolio-group/loyalty/commit/49f1cf8f7075845e7171b5de552118cee40ed6a9) Thanks [@adityanagar10](https://github.com/adityanagar10)! - feat: add support to earn points on variant products
+
 ## 0.3.46
 
 ### Patch Changes
