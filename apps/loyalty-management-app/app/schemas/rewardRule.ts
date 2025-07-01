@@ -7,13 +7,32 @@ const schema = yup.object({
   rewardType: yup.string().required('Reward type is required'),
   pointsRequired: yup
     .number()
-    .when('eventType', (eventType: EventType, schema) => {
-      if (eventType === EventType.NONE) {
-        return schema
-          .required('Points are required')
-          .min(1, 'Must be greater than zero');
+    .nullable()
+    .transform((value, originalValue) => {
+      if (
+        originalValue === '' ||
+        originalValue === null ||
+        originalValue === undefined
+      ) {
+        return null;
       }
-      return schema.notRequired();
+      return value;
+    })
+    .test('points-validation', function (value) {
+      const { eventType } = this.parent;
+
+      // Allow 0/null for event-based rewards (SIGN_UP, BIRTHDAY, etc.)
+      if (eventType && eventType !== EventType.NONE) {
+        return true;
+      }
+
+      if (value === null || value === undefined || value <= 0) {
+        return this.createError({
+          message: 'Points are required and must be greater than zero',
+        });
+      }
+
+      return true;
     }),
   maximumDiscount: yup
     .number()

@@ -25,15 +25,21 @@ type Order struct {
 }
 
 type OrderItem struct {
-	PosId                string      `json:"posId"`
-	Quantity             float64     `json:"quantity"`
-	UnitPrice            int32       `json:"unitPrice"`
-	Type                 string      `json:"type,omitempty"`
-	TotalAfterSurcounts  int32       `json:"totalAfterSurcounts,omitempty"`
-	TotalBeforeSurcounts int32       `json:"totalBeforeSurcounts,omitempty"`
-	Taxes                []OrderTax  `json:"taxes,omitempty"`
-	Status               string      `json:"status"`
-	Surcounts            []Surcounts `json:"surcounts"`
+	PosId                string         `json:"posId"`
+	Quantity             float64        `json:"quantity"`
+	UnitPrice            int32          `json:"unitPrice"`
+	Type                 string         `json:"type,omitempty"`
+	TotalAfterSurcounts  int32          `json:"totalAfterSurcounts,omitempty"`
+	TotalBeforeSurcounts int32          `json:"totalBeforeSurcounts,omitempty"`
+	Taxes                []OrderTax     `json:"taxes,omitempty"`
+	Status               string         `json:"status"`
+	Surcounts            []Surcounts    `json:"surcounts"`
+	IncludedItems        []IncludedItem `json:"includedItems"`
+}
+
+type IncludedItem struct {
+	PosId    string `json:"posId"`
+	Quantity int32  `json:"quantity"`
 }
 
 type OrderTax struct {

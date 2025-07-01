@@ -35,3 +35,13 @@ func MapBy[Element any](arr []Element, byFn func(element Element) string) map[st
 	}
 	return result
 }
+
+func FindFirstMatch[T any](posIds []string, productMaps map[string]T) (T, bool) {
+	for _, posId := range posIds {
+		if val, exists := productMaps[posId]; exists {
+			return val, true
+		}
+	}
+	var zero T
+	return zero, false
+}

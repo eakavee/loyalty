@@ -76,7 +76,15 @@ func CalculatePointsForOrder(ctx context.Context, orgId string, order models.Ord
 			}
 			// iterate thru all the item to find matching ones
 			for _, item := range order.Items {
-				matched, found := productMaps[item.PosId]
+				var itemIds []string
+
+				itemIds = append(itemIds, item.PosId)
+
+				for _, includedItem := range item.IncludedItems {
+					itemIds = append(itemIds, includedItem.PosId)
+				}
+
+				matched, found := utils.FindFirstMatch(itemIds, productMaps)
 				if found && matched.Type == constants.PRODUCT {
 					if matched.PointsEarned != nil {
 						points += int32(*matched.PointsEarned) * int32(item.Quantity)
@@ -155,7 +163,15 @@ func CalculateEarningDetailsForOrder(ctx context.Context, orgId string, order mo
 			}
 			// iterate thru all the item to find matching ones
 			for _, item := range order.Items {
-				matched, found := productMaps[item.PosId]
+				var itemIds []string
+
+				itemIds = append(itemIds, item.PosId)
+
+				for _, includedItem := range item.IncludedItems {
+					itemIds = append(itemIds, includedItem.PosId)
+				}
+
+				matched, found := utils.FindFirstMatch(itemIds, productMaps)
 				if found && matched.Type == constants.PRODUCT {
 					var productPoints int32 = 0
 					if matched.PointsEarned != nil {
@@ -266,8 +282,15 @@ func ApplyFreeItemQuantityReduction(ctx context.Context, orgId string, order mod
 
 			var rewardQuantity float64 = float64(matchedRule.Quantity)
 			for i, item := range order.Items {
-				matched, found := productMaps[item.PosId]
+				var itemIds []string
 
+				itemIds = append(itemIds, item.PosId)
+
+				for _, includedItem := range item.IncludedItems {
+					itemIds = append(itemIds, includedItem.PosId)
+				}
+
+				matched, found := utils.FindFirstMatch(itemIds, productMaps)
 				if found && matched.Type == constants.PRODUCT && rewardQuantity > 0 {
 					if order.Items[i].Quantity <= rewardQuantity {
 						// If item quantity is less than or equal to reward quantity, subtract the entire quantity
