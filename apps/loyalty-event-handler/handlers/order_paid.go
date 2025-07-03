@@ -15,13 +15,13 @@ import (
 func OrderPaidHandler(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		slog.Error("Error reading order payload", err)
+		slog.Error("Error reading order payload", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	var data models.Event[models.Order]
 	if err := json.Unmarshal(body, &data); err != nil {
-		slog.Error("Error decoding order payload", err)
+		slog.Error("Error decoding order payload", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -37,13 +37,13 @@ func OrderPaidHandler(w http.ResponseWriter, r *http.Request) {
 	slog.Info(fmt.Sprintf("Event found for member of ID \"%s\", forwarding to loyalty processor", order.Loyalty.MemberId))
 	var rawOrder models.Event[map[string]any] // full, un-cut version of the order, used to forward to loyalty API
 	if err := json.Unmarshal(body, &rawOrder); err != nil {
-		slog.Error("Failed to extract raw order data: ", err)
+		slog.Error("Failed to extract raw order data: ", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	b := new(bytes.Buffer)
 	if err := json.NewEncoder(b).Encode(rawOrder.Data); err != nil {
-		slog.Error("Failed to convert raw order to buffer: ", err)
+		slog.Error("Failed to convert raw order to buffer: ", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -52,7 +52,7 @@ func OrderPaidHandler(w http.ResponseWriter, r *http.Request) {
 		"application/json", b)
 
 	if err != nil {
-		slog.Error("Error requesting to Loyalty: ", err)
+		slog.Error("Error requesting to Loyalty: ", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}

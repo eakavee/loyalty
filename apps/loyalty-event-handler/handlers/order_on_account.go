@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"oolio/loyalty-event-handler/constants"
 	"oolio/loyalty-event-handler/models"
 	"os"
 )
@@ -15,35 +16,49 @@ import (
 func OrderOnAccountHandler(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		slog.Error("Error reading order payload", err)
+		slog.Error("Error reading order payload", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	var data models.Event[models.Order]
+
+	var data models.Event[models.OrderWithTransaction]
 	if err := json.Unmarshal(body, &data); err != nil {
-		slog.Error("Error decoding order payload", err)
+		slog.Error("Error decoding order payload", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	order := data.Data
+
+	found := false
+	for _, txn := range order.Transactions {
+		if txn.Method == constants.PAYMENT_TYPE_ON_ACCOUNT {
+			found = true
+			break
+		}
+	}
+	if !found {
+		slog.Info("Order not on account")
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+
 	slog.Info(fmt.Sprintf("Handling order \"%s\" of status \"%s\"", order.Id, order.Status))
 	if order.Loyalty == nil || order.Loyalty.MemberId == "" {
-		// not applicable, filtered
 		slog.Info(fmt.Sprintf("Order \"%s\" does not have loyalty enabled, skipping", order.Id))
 		w.WriteHeader(http.StatusAccepted)
 		return
 	}
 
 	slog.Info(fmt.Sprintf("Event found for member of ID \"%s\", forwarding to loyalty processor", order.Loyalty.MemberId))
-	var rawOrder models.Event[map[string]any] // full, un-cut version of the order, used to forward to loyalty API
+	var rawOrder models.Event[map[string]any]
 	if err := json.Unmarshal(body, &rawOrder); err != nil {
-		slog.Error("Failed to extract raw order data: ", err)
+		slog.Error("Failed to extract raw order data: ", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	b := new(bytes.Buffer)
 	if err := json.NewEncoder(b).Encode(rawOrder.Data); err != nil {
-		slog.Error("Failed to convert raw order to buffer: ", err)
+		slog.Error("Failed to convert raw order to buffer: ", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -52,7 +67,7 @@ func OrderOnAccountHandler(w http.ResponseWriter, r *http.Request) {
 		"application/json", b)
 
 	if err != nil {
-		slog.Error("Error requesting to Loyalty: ", err)
+		slog.Error("Error requesting to Loyalty: ", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}

@@ -8,6 +8,7 @@ type CreateMemberReward struct {
 }
 
 type UpdateMemberReward struct {
-	IsClaimed bool `json:"isClaimed"`
-	IsActive  bool `json:"isActive"`
+	IsClaimed      bool   `json:"isClaimed"`
+	IsActive       bool   `json:"isActive"`
+	ClaimedOrderID string `json:"claimedOrderId,omitempty"`
 }

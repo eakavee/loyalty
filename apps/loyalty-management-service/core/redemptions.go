@@ -12,14 +12,26 @@ import (
 
 func RedeemRewards(ctx context.Context, orgId string, memberId string, order models.Order) (int32, []models.Redemption, error) {
 	location := order.PosLocationId
+
 	slog.Info("Handling redemptions", "location", location, "order ID", order.Id)
 	memberRewardMap, err := GetMemberRewardMap(ctx, memberId)
-	var redemptions []models.Redemption
-
 	if err != nil {
 		slog.Error("Error getting reward rules: %s", "error", err)
 	}
 
+	// Merge claimed rewards for 'on account' that are not yet calculated until the order is completed
+	if order.Id != "" {
+		memberRewardMapWithOrder, err := GetMemberRewardMapClaimedByOrder(ctx, memberId, order.Id)
+		if err != nil {
+			slog.Error("Error getting reward rules claimed by order", "error", err)
+		} else {
+			for k, v := range memberRewardMapWithOrder {
+				memberRewardMap[k] = v
+			}
+		}
+	}
+
+	var redemptions []models.Redemption
 	rulesMap, err := GetRewardRulesMap(ctx, orgId)
 	if err != nil {
 		slog.Error("Error getting reward rules: %s", "error", err)
@@ -114,6 +126,20 @@ func GetRewardRulesMap(ctx context.Context, orgId string) (map[string]models.Rew
 
 func GetMemberRewardMap(ctx context.Context, memberId string) (map[string]models.MemberReward, error) {
 	memberRewards, err := repositories.GetMemberRewardRepository().GetAllMemberRewards(ctx, memberId)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make(map[string]models.MemberReward)
+	for _, memberReward := range *memberRewards {
+		result[memberReward.GetRewardRuleId()] = memberReward
+	}
+
+	return result, nil
+}
+
+func GetMemberRewardMapClaimedByOrder(ctx context.Context, memberId string, orderId string) (map[string]models.MemberReward, error) {
+	memberRewards, err := repositories.GetMemberRewardRepository().GetAllMemberRewardsClaimedByOrder(ctx, memberId, orderId)
 	if err != nil {
 		return nil, err
 	}

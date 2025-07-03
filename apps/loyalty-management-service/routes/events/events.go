@@ -27,6 +27,11 @@ import (
 	"github.com/go-chi/render"
 )
 
+const (
+	WebhookEventOrderCompleted = "WebhookEvent"
+	WebhookEventOrderOnAccount = "WebhookEventOnAccount"
+)
+
 func Routes(r chi.Router) {
 	r.Post("/{memberId}/order-paid", handlePaidEvent)
 	r.Post("/{memberId}/order-on-account", handleOnAccountEvent)
@@ -498,7 +503,7 @@ func auditErrorEvent(ctx AuditEventContext, errorType string, additionalData map
 			auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
 		}
 
-		if auditErr := utils.AuditWebhookEvent(context.Background(), ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, auditOutcome); auditErr != nil {
+		if auditErr := utils.AuditWebhookEvent(context.Background(), WebhookEventOrderCompleted, ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, auditOutcome); auditErr != nil {
 			slog.Error("Failed to audit event", "error", auditErr, "errorType", errorType, "memberId", ctx.MemberID)
 		}
 	}()
@@ -516,7 +521,20 @@ func auditSuccessEvent(ctx AuditEventContext, outcomeData map[string]interface{}
 		}
 
 		auditRules["rules"] = getEarningRules(context.Background(), ctx.Member, ctx.Order)
-		if auditErr := utils.AuditWebhookEvent(context.Background(), ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, outcomeData); auditErr != nil {
+		if auditErr := utils.AuditWebhookEvent(context.Background(), WebhookEventOrderCompleted, ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, outcomeData); auditErr != nil {
+			slog.Error("Failed to audit webhook event", "error", auditErr, "orderId", ctx.OrderID, "memberId", ctx.MemberID)
+		}
+	}()
+}
+
+func auditSuccessOnAccountEvent(ctx AuditEventContext, outcomeData map[string]interface{}) {
+	go func() {
+		auditRules := map[string]interface{}{
+			"program":  ctx.Program,
+			"memberId": ctx.MemberID,
+		}
+
+		if auditErr := utils.AuditWebhookEvent(context.Background(), WebhookEventOrderOnAccount, ctx.OrgID, ctx.OrderID, ctx.Order, auditRules, outcomeData); auditErr != nil {
 			slog.Error("Failed to audit webhook event", "error", auditErr, "orderId", ctx.OrderID, "memberId", ctx.MemberID)
 		}
 	}()

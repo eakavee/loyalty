@@ -1,6 +1,7 @@
 package events
 
 import (
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -43,7 +44,6 @@ func handleOnAccountEvent(w http.ResponseWriter, r *http.Request) {
 
 	auditCtx.Member = member
 	auditCtx.OrgID = member.GetOrgId()
-
 	if !member.Enrolled || member.Status == constants.INACTIVE {
 		auditErrorEvent(auditCtx, "member_inactive_or_unenrolled", map[string]interface{}{
 			"memberEnrolled": member.Enrolled,
@@ -57,7 +57,6 @@ func handleOnAccountEvent(w http.ResponseWriter, r *http.Request) {
 	program, err := programRepo.GetProgram(ctx, member.GetOrgId())
 	if err != nil {
 		auditErrorEvent(auditCtx, "program_retrieval_failed", nil)
-
 		render.Status(r, http.StatusInternalServerError)
 		render.JSON(w, r, models.ErrorMessageResponse{
 			Message: "Error getting program's info",
@@ -72,8 +71,20 @@ func handleOnAccountEvent(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		return
 	}
+	auditCtx.Program = program
 
 	var order models.Order
+	if err := json.NewDecoder(r.Body).Decode(&order); err != nil {
+		slog.Error("Failed to decode order payload", "error", err, "memberId", memberId)
+		auditErrorEvent(auditCtx, "invalid_payload", nil)
+
+		render.Status(r, http.StatusBadRequest)
+		render.JSON(w, r, models.ErrorMessageResponse{
+			Message: "Invalid order payload",
+			Status:  http.StatusText(http.StatusBadRequest),
+		})
+		return
+	}
 	auditCtx.Order = &order
 	auditCtx.OrderID = order.Id
 
@@ -84,7 +95,7 @@ func handleOnAccountEvent(w http.ResponseWriter, r *http.Request) {
 	redemptionDetailsChannel := make(chan []models.Redemption, 2)
 
 	handlePointAndMemberRedeemOperation(func() (int32, []models.Redemption, error) {
-		return core.RedeemSignedUpRewards(ctx, member.GetOrgId(), memberId, order)
+		return core.RedeemSignUpRewards(ctx, member.GetOrgId(), memberId, order)
 	}, redemptionDetailsChannel, errorChannel, &wg)
 
 	wg.Wait()
@@ -109,7 +120,7 @@ func handleOnAccountEvent(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	var redeemedPoints int32 = 0
+
 	var redeemedDetails = []models.Redemption{}
 	for details := range redemptionDetailsChannel {
 		if len(details) == 0 {
@@ -118,7 +129,17 @@ func handleOnAccountEvent(w http.ResponseWriter, r *http.Request) {
 		redeemedDetails = append(redeemedDetails, details...)
 	}
 
-	slog.Info("Webhook event processed successfully", "memberId", memberId, "remainingPoints", redeemedPoints)
+	go core.PersistActivitiesFromCtx(ctx)
+
+	// Audit the successful webhook event processing
+	auditSuccessOnAccountEvent(auditCtx, map[string]interface{}{
+		"redeemedDetails": redeemedDetails,
+		"memberId":        memberId,
+		"memberEnrolled":  member.Enrolled,
+		"memberStatus":    member.Status,
+		"programEnabled":  program.Enabled,
+	})
+
 	w.WriteHeader(http.StatusOK)
 }
 

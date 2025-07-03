@@ -57,7 +57,7 @@ func init() {
 	}
 }
 
-func AuditWebhookEvent(ctx context.Context, orgId string, orderId string, webhookPayload interface{}, loyaltyRules interface{}, outcome interface{}) error {
+func AuditWebhookEvent(ctx context.Context, logType string, orgId string, orderId string, webhookPayload interface{}, loyaltyRules interface{}, outcome interface{}) error {
 	if dbAuditClient == nil {
 		slog.Warn("Webhook event auditing is disabled as DynamoDB client for audit logging is not initialized.")
 		return nil
@@ -91,6 +91,6 @@ func AuditWebhookEvent(ctx context.Context, orgId string, orderId string, webhoo
 		return fmt.Errorf("failed to save webhook audit event: %w", err)
 	}
 
-	slog.Info("Successfully saved webhook audit event", "orgId", orgId, "orderId", orderId, "eventId", eventId)
+	slog.Info("Successfully saved webhook audit event", "orgId", orgId, "orderId", orderId, "eventId", eventId, "PK", logEntry.PK, "SK", logEntry.SK)
 	return nil
 }
