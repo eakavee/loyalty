@@ -1,5 +1,14 @@
 # @oolio/loyalty-event-handler
 
+## 0.0.6
+
+### Patch Changes
+
+- [#561](https://github.com/oolio-group/loyalty/pull/561) [`f23fe5e`](https://github.com/oolio-group/loyalty/commit/f23fe5ef988ecc0e1938b55feccdb07fe7c59c28) Thanks [@tai-le-oolio](https://github.com/tai-le-oolio)! - - feat(event-handler): find and process `ON_ACCOUNT` events, others event early exist
+  - feat(service): add audit log for `ON_ACCOUNT` events
+  - feat(service): mark `SIGN_UP` rewards as claimed with `orderClaimedId` when `ON_ACCOUNT`, add `activities`
+  - feat(service): retrieve marked claimed rewards calculate points when `ORDER_COMPLETED`
+
 ## 0.0.5
 
 ### Patch Changes
