@@ -299,28 +299,11 @@ export default function Members() {
           (groupId: string) => !newGroups.includes(groupId),
         );
 
-        // Add new groups first
-        if (groupsToAssign.length > 0) {
-          const assignData = {
-            assignGroup: groupsToAssign.map(groupId => ({
-              groupId,
-              memberId: id,
-            })),
-            selectAll: false,
-          };
-
-          updateFetcher.submit(assignData, {
-            method: 'POST',
-            action: `/admin/member-group/action/extend?orgId=${orgId}`,
-            encType: 'application/json',
-          });
-        }
-
-        // Then remove groups
-        if (groupsToUnassign.length > 0) {
+        // replace api will remove all associates and change to new
+        if (groupsToAssign.length > 0 || groupsToUnassign.length > 0) {
           setTimeout(() => {
             const unassignData = {
-              assignGroup: groupsToUnassign.map((groupId: string) => ({
+              assignGroup: newGroups.map((groupId: string) => ({
                 groupId,
                 memberId: id,
               })),
@@ -334,7 +317,6 @@ export default function Members() {
             });
           }, 500);
         }
-
         return;
       }
 
